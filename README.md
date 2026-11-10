@@ -6,7 +6,7 @@
 
 Create: Advanced Frequency Network
 
-**AFN 1.8.3 · Minecraft 1.21.1 · NeoForge · Create 6.0.0+**
+**AFN 1.8.6 · Minecraft 1.21.1 · NeoForge · Create 6.0.0+**
 
 Wireless redstone with addresses, permissions and data. Read instruments through Mailboxes, configure machines over a channel, build a control screen, and connect portable maps, pagers and computers to the same network.
 
@@ -104,7 +104,7 @@ ${strength($.Sensor)}
 
 Text-match example: `${switch($.Mode,"Forward","Running","Stop","Idle","Unknown")}` returns `Running` for `Mode="Forward"`. The full function cards list input, output and limits for every function.
 
-In these examples, Fuel and Mode are native numeric channels, Enabled is Boolean, and Stress is text. `add` accepts multiple arguments. Native single-number channels need no `[0]`; JSON arrays need an index even when they contain one item, and multi-value arrays need indexing or aggregation. `number` extracts the first number and removes its grouping commas: `1,234,211 su` becomes `1234211`. `if` requires a Boolean condition; `switch` distinguishes numbers from text. Both evaluate only the selected result branch. See AFN WIKI for exact argument rules, JSON paths and copyable examples.
+In these examples, Fuel and Mode are native numeric channels, Enabled is Boolean, and Stress is text. `add` accepts multiple arguments. Scalar functions accept single-value channels and one-item JSON arrays without `[0]`, for example `${number($.Stock)}`. Larger arrays require selection or aggregation; structural and collection functions retain arrays. `number` extracts the first number and removes its grouping commas: `1,234,211 su` becomes `1234211`. `if` requires a Boolean condition; `switch` distinguishes numbers from text. Both evaluate only the selected result branch. See AFN WIKI for exact argument rules, JSON paths and copyable examples.
 
 ### Activation and power
 
@@ -173,7 +173,7 @@ Display targets receive text. Machine targets accept a plain primary value or JS
 | --- | --- | --- |
 | Nixie Tube / Display Board | `Warehouse online` | Display text; boards also support segment widths, colors and cycling |
 | Rotation Speed Controller | `128` or `{"speed":128}` | Set target RPM |
-| Cannon Mount / Fixed Cannon Mount | `{"target":[100,64,200],"fire_count":1}` | Aim directly at integer world coordinates and fire, or set `yaw/pitch`. Ordinary mounts support decimals and full-circle headings, hold while active without RPM, and release/cancel pending shots on inactivity. Fixed mounts retain integer ±45-degree settings. Neither compensates ballistics |
+| Cannon Mount / Fixed Cannon Mount | `{"target":[100,64,200],"fire_count":1}` | Aim directly at integer world coordinates and fire, or set `yaw/pitch`. Ordinary mounts support decimals and full-circle headings, turn at each input speed (bottom for yaw, side for pitch), and reject the whole command if an axis that must turn has no effective RPM. Inactivity releases control and cancels pending shots. Fixed mounts retain integer ±45-degree settings. Neither compensates ballistics |
 | Crafts & Additions Electric Motor | `-64` or `{"speed":64,"direction":"reverse"}` | Set integer RPM/direction; 0 stops. Range, power and redstone shutoff follow the motor's own rules |
 | Diesel Generators engines and Powered Engine Shaft | `1` or `{"direction":"counter_clockwise"}` | Change direction for modular groups / engines on a shared shaft |
 | Diesel Generators Chemical Turret | `{"yaw":90,"pitch":-20,"spray":true}` | Smooth aiming and sustained spraying; send `{"spray":false}` to stop |

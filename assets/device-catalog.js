@@ -1080,7 +1080,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "机械动力：雷达",
       "description": "读取该设备的报告点集，保留干扰造成的偏移与合成目标；不是绕过雷达重新扫描世界。另可读取运行、范围、当前扫角、扫角速度、输入 RPM 与雷达碟数量。",
       "example": "[[128,64,-32],[160,70,-20]]",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "读数说明",
@@ -1131,7 +1131,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "机械动力：雷达",
       "description": "读取该设备的报告点集，保留干扰造成的偏移与合成目标；不是绕过雷达重新扫描世界。另可读取运行、范围与扫角；朝向跟随设备所在结构。",
       "example": "[[128,64,-32],[160,70,-20]]",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "读数说明",
@@ -1182,7 +1182,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "机械动力：雷达",
       "description": "读取该设备的报告点集，保留干扰造成的偏移与合成目标；不是绕过雷达重新扫描世界。另可读取范围、扫角、输入 RPM、雷达碟数量、组装状态与手动朝向状态。",
       "example": "[[128,64,-32],[160,70,-20]]",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "读数说明",
@@ -1233,7 +1233,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "机械动力：雷达",
       "description": "读取该设备的报告点集，保留干扰造成的偏移与合成目标；不是绕过雷达重新扫描世界。另可读取范围、扫角、输入 RPM、传感器数量、组装与结构有效性。",
       "example": "[[128,64,-32],[160,70,-20]]",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "读数说明",
@@ -1284,7 +1284,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "机械动力：雷达",
       "description": "读取实际显示缓存的融合点集、当前目标、连接状态及所连设备数量。多方块显示器自动读取控制块；显示缓存与原始雷达报告可能不同。",
       "example": "{\"points\":[{\"position\":[128,64,-32]}],\"total_count\":1,\"returned_count\":1,\"truncated\":false}",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "读数说明",
@@ -1358,7 +1358,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "机械动力：雷达",
       "description": "读取所连雷达的报告点集、当前目标与是否自动选敌，以及雷达、显示器与武器数量。目标还可单独读取坐标、ID、速度、类别与友方标记；不存在的目标或元信息为空。",
       "example": "contact_id",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "读数说明",
@@ -1428,7 +1428,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "机械动力：雷达",
       "description": "当前运行、输入 RPM、目标／请求角度、最小／最大角度、是否到位／对准、是否受到限位约束及网络连接数量。角度单位为度。",
       "example": "90",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "读数说明",
@@ -1450,7 +1450,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "机械动力：雷达",
       "description": "与自动偏航控制器相同，并可读交战距离。只读实际设备状态，不在信箱内额外求解弹道。",
       "example": "90",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "读数说明",
@@ -1472,7 +1472,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "机械动力：雷达",
       "description": "读取是否激活、是否射击。该状态由原生火控负责。",
       "example": "false",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "读数说明",
@@ -1491,7 +1491,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "机械动力：雷达",
       "description": "读取开启／放电状态、当前与目标水平角／俯仰角、选中的辐射源与其坐标、连接状态和干扰档案。未选目标时对应读数为空。",
       "example": "false",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "读数说明",
@@ -1517,7 +1517,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "机械动力：雷达",
       "description": "读取告警强度、威胁数量与详细告警。包含辐射源、雷达类型、方位、信号强度、锁定／交战／友方等可用信息；这是告警列表，不是普通实体坐标点集。",
       "example": "15",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "读数说明",
@@ -1539,7 +1539,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "机械动力：雷达",
       "description": "读取所在 Sable 结构的显示名称与身份是否登记；不输出识别码。设备必须处于已加载结构。",
       "example": "airship",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "读数说明",
@@ -2448,7 +2448,7 @@ window.AFN_DEVICE_CATALOG = {
     {
       "name": "火炮底座",
       "group": "机械动力：火炮",
-      "description": "普通火炮底座支持远程调角、按世界坐标直接瞄准和顺序发射。将信箱自动输出指向底座，或在底座上配置隐藏式信道终端；来源持续激活时保持角度，无需输入转速。",
+      "description": "普通火炮底座支持远程调角、按世界坐标直接瞄准和顺序发射。将信箱自动输出指向底座，或在底座上配置隐藏式信道终端；来源持续激活时，按底部偏航轴、侧向俯仰轴各自的有效转速逐步到位并保持目标。",
       "example": "{\"yaw\":120.5,\"pitch\":30,\"fire_count\":1}",
       "fields": "yaw（局部方位 −360～360°，小数）、pitch（仰角 −90～90°，小数）、target（世界整数坐标 [x,y,z]，覆盖角度）、fire_count（0～64 发）",
       "mod": "Create Big Cannons",
@@ -2457,7 +2457,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "接线与首次测试",
           "paragraphs": [
-            "先按 CBC 的原生方式组装火炮。使用信箱时，把自动输出方向指向底座，并让它接收发送端的同频信号；使用隐藏式信道终端时，把终端配置在底座表面。",
+            "先按 CBC 的原生方式组装火炮，并向底部偏航轴、侧向俯仰轴接入动力。需转动的轴没有有效转速时，整条配置不执行。使用信箱时，把自动输出方向指向底座，并让它接收发送端的同频信号；使用隐藏式信道终端时，把终端配置在底座表面。",
             "发送下例并保持信号激活：底座转到局部水平角 90°、仰角 20°。这一步只测试调角，不发射；需要发射时再添加 fire_count。AFN 不负责组装火炮或提供弹药。"
           ],
           "code": "{\"yaw\":90,\"pitch\":20}"
@@ -2502,7 +2502,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "激活与控制释放",
           "paragraphs": [
-            "需要已组装且可控制的火炮。自动输出来源保持激活时，AFN 直接保持目标角度并优先于外部角度写入；无需 RPM，不修改原生动力网络。",
+            "需要已组装且可控制的火炮。自动输出来源保持激活时，AFN 按两轴各自有效 RPM 的绝对值逐步趋近目标并保持到位，优先于外部角度写入，不修改原生动力网络。每 tick 最大转角为对应 RPM × 0.0375°；停动力或过载时该轴暂停，恢复后继续。",
             "来源失活、卸载、拆炮或更换火炮后释放控制，并取消这个普通底座的 AFN 待发请求。重新设置角度或目标但不追加射击，也会取消待发；单独发送 {\"fire_count\":0} 不取消。"
           ]
         },
@@ -3223,7 +3223,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "机械动力：雷达",
       "description": "修改角度、限位与移动／停止／回零动作；支持裸数值、完整或残缺 JSON。原生传动条件继续有效。",
       "example": "90",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "fields": "angle、min_angle、max_angle、action",
       "sections": [
         {
@@ -3249,7 +3249,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "机械动力：雷达",
       "description": "调整角度与限位，或把原生火控目标切换为世界坐标／已发现的目标 ID。可归还雷达控制。",
       "example": "{\"target\":[128,64,-32],\"mode\":\"aim_only\"}",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "fields": "angle、min_angle、max_angle、action、target、target_id、mode",
       "sections": [
         {
@@ -3305,7 +3305,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "机械动力：雷达",
       "description": "调整角度与限位，或把原生火控目标切换为世界坐标／已发现的目标 ID。可归还雷达控制。",
       "example": "{\"target\":[128,64,-32],\"mode\":\"aim_only\"}",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "fields": "angle、min_angle、max_angle、action、target、target_id、mode",
       "sections": [
         {
@@ -3361,7 +3361,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "机械动力：雷达",
       "description": "远程指定雷达目标、修改实际安装的过滤器和网络安全区。显示器自动转到其控制块与所属网络；不绕过原生火控。",
       "example": "{\"clear_target\":true}",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "fields": "target_id、clear_target、detect_*、ignore_names、identification_code、target_*、auto_target、line_of_sight、prefer_high_arc、safe_zones、clear_safe_zones",
       "sections": [
         {
@@ -3425,7 +3425,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "机械动力：雷达",
       "description": "远程指定雷达目标、修改实际安装的过滤器和网络安全区。显示器自动转到其控制块与所属网络；不绕过原生火控。",
       "example": "{\"clear_target\":true}",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "fields": "target_id、clear_target、detect_*、ignore_names、identification_code、target_*、auto_target、line_of_sight、prefer_high_arc、safe_zones、clear_safe_zones",
       "sections": [
         {
@@ -3489,7 +3489,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "机械动力：雷达",
       "description": "裸数值或 yaw 设置手动水平角。resume_rotation=true 恢复传动轴旋转；不要在一条消息中同时要求两个动作。",
       "example": "{\"yaw\":90}",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "fields": "yaw、resume_rotation",
       "sections": [
         {
@@ -3517,7 +3517,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "机械动力：雷达",
       "description": "配置目标水平角、俯仰角与开关。仍需旋转动力、红石、充能完成及选中的辐射源才能实际放电。",
       "example": "{\"yaw\":90,\"pitch\":0,\"enabled\":true}",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "fields": "yaw、pitch、enabled",
       "sections": [
         {
@@ -3539,7 +3539,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "机械动力：雷达",
       "description": "裸文本修改所在 Sable 结构名称；JSON 支持 name 与 code。名称最多 20 字符，识别码最多 10 字符，要求设备位于已加载结构。name 只改当前结构；code 同步到已加载的连接结构，并保留各自名称。",
       "example": "{\"name\":\"airship\",\"code\":\"fleet_1\"}",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "fields": "name、code",
       "sections": [
         {
@@ -3561,7 +3561,7 @@ window.AFN_DEVICE_CATALOG = {
       "description": "裸 true／false 或 powered 设置开火状态。true 仅在来源信道保持激活时维持，信号失活或目标卸载后释放；false 不是阻止原生自动火控再次开火的永久停火。推荐用于未被自动火控接管的开火控制器；瞄准后射击优先使用俯仰控制器的 manual_target。",
       "example": "{\"powered\":true}",
       "fields": "powered",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "字段说明",

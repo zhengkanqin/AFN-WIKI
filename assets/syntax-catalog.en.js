@@ -756,7 +756,7 @@ window.AFN_SYNTAX_CATALOG = {
     },
     {
       "title": "Handle text and numbers separately",
-      "description": "Ordinary text is read as a single-element array containing the entire text. Use $[0] to access it, then number() to extract a number. A native numeric value with one component can be used directly in calculations. JSON arrays require an explicit [0] even when they contain only one element."
+      "description": "Ordinary text is read as a one-item array. Use number($) to extract a number or text($) to read the text, without [0]. Scalar functions, comparisons and conditions unwrap one array level; larger arrays need selection or aggregation. Structural and collection functions retain arrays."
     },
     {
       "title": "When templates preserve value types",
@@ -768,7 +768,11 @@ window.AFN_SYNTAX_CATALOG = {
     },
     {
       "title": "Condition expressions",
-      "description": "Conditions support comparisons, parentheses and logical operations. They must reference channel data and produce a boolean. Precedence is parentheses, comparison, AND, then OR. Ordinary output syntax does not support infix arithmetic, pipes or scripts."
+      "description": "Output expressions, if arguments and activation conditions support comparisons, !, &&, || and parentheses. Precedence is parentheses, !, comparison, AND, then OR. Logic and branches short-circuit; convert numeric text with number(). Ordinary output syntax does not support infix arithmetic, pipes or scripts."
+    },
+    {
+      "title": "Editing shortcuts",
+      "description": "One gray completion appears at the caret; Tab accepts it. Enter starts an indented line; Ctrl+Shift+F formats expressions. Previews sit below the input, with only a short error category and position. Full-width （ ） ， work as expression punctuation outside quotes; strings and literal template text stay unchanged."
     },
     {
       "title": "Convert signal strength separately",
@@ -803,6 +807,10 @@ window.AFN_SYNTAX_CATALOG = {
     {
       "symbol": "||",
       "description": "OR: true when at least one side is true."
+    },
+    {
+      "symbol": "!",
+      "description": "Logical NOT: reverses a boolean condition."
     },
     {
       "symbol": "( ... )",

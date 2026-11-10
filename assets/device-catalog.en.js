@@ -1100,7 +1100,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "Create: Radar",
       "description": "Read the device reported contacts, retaining jamming offsets and synthetic contacts rather than independently scanning the world. Also exposes running state, range, sweep angle/speed, input RPM and dish count.",
       "example": "[[128,64,-32],[160,70,-20]]",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "Coordinate Array",
@@ -1147,7 +1147,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "Create: Radar",
       "description": "Read the device reported contacts, retaining jamming offsets and synthetic contacts rather than independently scanning the world. Also exposes running state, range and sweep angle; orientation follows the containing structure.",
       "example": "[[128,64,-32],[160,70,-20]]",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "Coordinate Array",
@@ -1193,7 +1193,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "Create: Radar",
       "description": "Read the device reported contacts, retaining jamming offsets and synthetic contacts rather than independently scanning the world. Also exposes range, sweep angle, input RPM, dish count, assembly and manual-orientation state.",
       "example": "[[128,64,-32],[160,70,-20]]",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "Coordinate Array",
@@ -1240,7 +1240,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "Create: Radar",
       "description": "Read the device reported contacts, retaining jamming offsets and synthetic contacts rather than independently scanning the world. Also exposes range, sweep angle, input RPM, sensor count, assembly and structure validity.",
       "example": "[[128,64,-32],[160,70,-20]]",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "Coordinate Array",
@@ -1287,7 +1287,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "Create: Radar",
       "description": "Read merged contacts from the actual display cache, selected target, link state and linked device counts. Joined monitors resolve their controller; the display cache can differ from individual radar reports.",
       "example": "{\"points\":[{\"position\":[128,64,-32]}],\"total_count\":1,\"returned_count\":1,\"truncated\":false}",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "Coordinate Array",
@@ -1337,7 +1337,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "Create: Radar",
       "description": "Read reported contacts from linked radars, the selected target, whether it was automatically selected, and radar/monitor/weapon counts. Target position, ID, velocity, category and friendliness can be selected separately; missing targets or metadata produce empty values.",
       "example": "contact_id",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "Coordinate Array",
@@ -1387,7 +1387,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "Create: Radar",
       "description": "Running state, input RPM, target/requested angle, minimum/maximum angle, arrival/alignment, limit constraints and linked device counts. Angles use degrees.",
       "example": "90",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "Readout reference",
@@ -1410,7 +1410,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "Create: Radar",
       "description": "The same readings as Auto Yaw Controllers, plus engagement range. Reads existing device state without solving additional ballistics in the Mailbox.",
       "example": "90",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "Readout reference",
@@ -1435,7 +1435,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "Create: Radar",
       "description": "Read powered and firing state, as maintained by the original fire-control system.",
       "example": "false",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "Readout reference",
@@ -1454,7 +1454,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "Create: Radar",
       "description": "Read enabled/discharging states, current and target yaw/pitch, selected emitter and position, connection state and jamming profile. Emitter fields are empty when no target is selected.",
       "example": "false",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "Readout reference",
@@ -1479,7 +1479,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "Create: Radar",
       "description": "Read warning strength, threat count and detailed warnings: emitter, radar type, bearing, signal strength and available lock/engagement/friendly information. This is a warning list, not a normal entity point cloud.",
       "example": "15",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "Readout reference",
@@ -1501,7 +1501,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "Create: Radar",
       "description": "Read the display name and identity-registration state of the containing loaded Sable structure. Identification codes are not exposed.",
       "example": "airship",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "Readout reference",
@@ -2365,7 +2365,7 @@ window.AFN_DEVICE_CATALOG = {
     {
       "name": "Cannon Mount",
       "group": "Create Big Cannons",
-      "description": "The ordinary Cannon Mount supports remote angles, direct world-coordinate aiming and queued firing. Point Mailbox automatic output at the mount or configure a Hidden Channel Terminal on it. An active source holds the angles without requiring RPM.",
+      "description": "The ordinary Cannon Mount supports remote angles, direct world-coordinate aiming and queued firing. Point Mailbox automatic output at the mount or configure a Hidden Channel Terminal on it. An active source approaches and holds the target using the effective RPM of the bottom yaw input and side pitch input independently.",
       "example": "{\"yaw\":120.5,\"pitch\":30,\"fire_count\":1}",
       "fields": "yaw (decimal local heading −360–360 degrees), pitch (decimal elevation −90–90 degrees), target (integer world [x,y,z], overrides angles), fire_count (0–64 shots)",
       "mod": "Create Big Cannons",
@@ -2374,7 +2374,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Wiring and first test",
           "paragraphs": [
-            "Assemble the cannon using CBC's native procedure first. With a Mailbox, point automatic output at the mount and receive a matching-frequency signal from the sender. With a Hidden Channel Terminal, configure it on a face of the mount.",
+            "Assemble the cannon using CBC's native procedure first and power the bottom yaw input and side pitch input. The whole command is rejected if any axis that must turn has no effective RPM. With a Mailbox, point automatic output at the mount and receive a matching-frequency signal from the sender. With a Hidden Channel Terminal, configure it on a face of the mount.",
             "Send the example below and keep the signal active. The mount turns to local yaw 90 degrees and elevation 20 degrees. This tests aiming without firing; add fire_count when firing is required. AFN does not assemble the cannon or supply ammunition."
           ],
           "code": "{\"yaw\":90,\"pitch\":20}"
@@ -2419,7 +2419,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Activation and control release",
           "paragraphs": [
-            "Requires an assembled, controllable cannon. While the automatic-output source is active, AFN directly holds the requested angles and takes priority over external angle writes. It requires no RPM and does not modify the native kinetic network.",
+            "Requires an assembled, controllable cannon. While the source is active, AFN approaches the target using each axis effective RPM magnitude and holds on arrival, taking priority over external angle writes without modifying the kinetic network. Each tick turns at most RPM × 0.0375 degrees. Power loss or overstress pauses that axis; restoring power resumes it.",
             "Source inactivity, unloading, disassembly or cannon replacement releases control and cancels pending AFN shots for this ordinary mount. Changing angles or target without appending shots also cancels them. Sending only {\"fire_count\":0} does not cancel the queue."
           ]
         },
@@ -3137,7 +3137,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "Create: Radar",
       "description": "Set angle, limits and move/stop/reset actions using a bare number or complete/partial JSON. Original rotational-power requirements remain.",
       "example": "90",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "fields": "angle, min_angle, max_angle, action",
       "sections": [
         {
@@ -3163,7 +3163,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "Create: Radar",
       "description": "Set angles/limits or give the original fire-control system a world position or detected target ID; radar control can be restored.",
       "example": "{\"target\":[128,64,-32],\"mode\":\"aim_only\"}",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "fields": "angle, min_angle, max_angle, action, target, target_id, mode",
       "sections": [
         {
@@ -3209,7 +3209,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "Create: Radar",
       "description": "Set angles/limits or give the original fire-control system a world position or detected target ID; radar control can be restored.",
       "example": "{\"target\":[128,64,-32],\"mode\":\"aim_only\"}",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "fields": "angle, min_angle, max_angle, action, target, target_id, mode",
       "sections": [
         {
@@ -3256,7 +3256,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "Create: Radar",
       "description": "Select a radar target, update real installed filters and set network safe zones. A monitor resolves its controller and network; original fire-control rules remain.",
       "example": "{\"clear_target\":true}",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "fields": "target_id, clear_target, detect_*, ignore_names, identification_code, target_*, auto_target, line_of_sight, prefer_high_arc, safe_zones, clear_safe_zones",
       "sections": [
         {
@@ -3331,7 +3331,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "Create: Radar",
       "description": "Select a radar target, update real installed filters and set network safe zones. A monitor resolves its controller and network; original fire-control rules remain.",
       "example": "{\"clear_target\":true}",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "fields": "target_id, clear_target, detect_*, ignore_names, identification_code, target_*, auto_target, line_of_sight, prefer_high_arc, safe_zones, clear_safe_zones",
       "sections": [
         {
@@ -3406,7 +3406,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "Create: Radar",
       "description": "A bare number or yaw sets manual yaw. resume_rotation=true resumes shaft-driven rotation; do not request both actions in one message.",
       "example": "{\"yaw\":90}",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "fields": "yaw, resume_rotation",
       "sections": [
         {
@@ -3434,7 +3434,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "Create: Radar",
       "description": "Set target yaw, pitch and enabled state. Actual discharge still requires rotation, redstone, a completed charge and a selected emitter.",
       "example": "{\"yaw\":90,\"pitch\":0,\"enabled\":true}",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "fields": "yaw, pitch, enabled",
       "sections": [
         {
@@ -3456,7 +3456,7 @@ window.AFN_DEVICE_CATALOG = {
       "group": "Create: Radar",
       "description": "Bare text changes the containing Sable structure name; JSON accepts name and code. Names allow up to 20 characters and codes up to 10. The structure must be loaded. name changes only that structure; code is shared with loaded connected structures while preserving their individual names.",
       "example": "{\"name\":\"airship\",\"code\":\"fleet_1\"}",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "fields": "name, code",
       "sections": [
         {
@@ -3478,7 +3478,7 @@ window.AFN_DEVICE_CATALOG = {
       "description": "Bare true/false or powered sets firing state. true is maintained only while the source channel stays active; inactivity or target unloading releases it. false does not permanently prevent original automatic fire control from firing again. Prefer an independently controlled Fire Controller, or manual_target on a Pitch Controller for aimed firing.",
       "example": "{\"powered\":true}",
       "fields": "powered",
-      "mod": "Create: Radar 5.0.3+",
+      "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
           "heading": "Field reference",

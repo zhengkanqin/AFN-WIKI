@@ -1,6 +1,6 @@
 # AFN Compact Agent Reference
 
-**AFN 1.8.3 · Create: Advanced Frequency Network · Connect everything. Let data flow your way.**
+**AFN 1.8.6 · Create: Advanced Frequency Network · Connect everything. Let data flow your way.**
 
 For Agents to understand features, design player solutions and generate configurations; this is not a developer handover. [Illustrated WIKI](./index.en.html) · [Lua function manual](./FUNCTIONS.en.md) · [Public Channel API](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API) · [Chinese reference](./AGENT.md). Device names refer to in-game items; do not freely translate JSON keys, function names or commands. The actual interface and server settings take precedence over the defaults below.
 
@@ -21,7 +21,7 @@ Install on both client and server. Base environment: Minecraft **1.21.1**, NeoFo
 | Create: Connected | Machine parameters/readings for clutches, kinetic batteries and kinetic bridges |
 | Create Crafts & Additions | Electric Motor speed/direction; exact Accumulator FE values, percentage and progress-bar reading |
 | Create Diesel Generators | Engine/Burner/Turret state and fluid readings; engine direction, turret aiming/spraying, valve opening and crank size |
-| Create: Radar | **5.0.3+**; radar contacts, targets, fire-control and warning readings; angles, targets, installed filters, safe zones, jammers and transponders |
+| Create: Radar | **5.0.0+**; radar contacts, targets, fire-control and warning readings; angles, targets, installed filters, safe zones, jammers and transponders |
 | Create Big Cannons | Cannon readings, angles, aiming and firing |
 | NetMusic | Record-player state/song/lyrics reading; speaker reading and control |
 | Xaero's World Map | Client terrain source; not required on the server; maps/grids remain available without it |
@@ -71,11 +71,15 @@ Output syntax transforms the **effective output** without changing the raw value
 
 | Context | Reference rules |
 | --- | --- |
-| Mailboxes, Stock Mailboxes, hidden terminals | `$` is the device's own input; `$[0]` reads an entire plain-text value; use `$.field`, `$.items[0]` for JSON |
+| Mailboxes, Stock Mailboxes, hidden terminals | `$` is the device's own input; plain text works with `number($)` and `text($)`. `$[0]` still reads the entire text; use `$.field`, `$.items[0]` for JSON |
 | Bridges / DP panel modules | `${channel_name}`, `${channel_name[0]}`; use `$.channel_name` inside functions. Bridges do not support bare `$`; a name is not a wireless frequency |
 | Special keys/spaces | `$["minecraft:apple"]`, `$["door state"]`; indices start at 0 and must be static |
 | Own / other channels | Referencing your own name reads the raw value; other channels supply their effective output; cross-channel cycles are invalid |
-| Arrays / numbers | A native single number can be used directly in calculations; even a one-item JSON array requires an index or an aggregation function |
+| Arrays / scalars | Scalar functions, comparisons and conditions unwrap one level of a one-item array without `[0]`. Larger arrays require selection or aggregation. Structural and collection functions retain arrays |
+
+Output expressions and `if` conditions support `=`/`==`, `!=`, `<`, `>`, `<=`/`≤`, `>=`/`≥`, `!`, `&`/`&&`, `||` and parentheses. Precedence: parentheses → `!` → comparison → AND → OR; logical operators short-circuit. Example: `${if(number($.Stock)>90 && $.Enabled,100,number($.Stock))}`. Comparisons do not coerce text; `number()` extracts `93` from `93%`. Computing an output value does not itself activate the channel.
+
+Expression editors show one gray completion at the caret; press `Tab` to accept it. `Enter` starts an indented line; `Ctrl+Shift+F` formats expressions. Previews sit directly below the input, with only a short error category and position. Outside quoted text, expressions also accept full-width `（ ） ，`; strings and literal template text remain unchanged.
 
 | Category | Signatures and key meaning |
 | --- | --- |
@@ -90,7 +94,7 @@ Output syntax transforms the **effective output** without changing the raw value
 Function names are case-insensitive. Ordinary functions take a static path or nested function as their first argument, with configuration arguments as JSON literals. Arithmetic requires at least one argument from a path/function; it is not a constant-only calculator. `if` does not infer booleans from numbers; numeric `1` differs from text `"1"` in `switch`. `json` encodes values rather than parsing strings. `default` does not hide format/type/division-by-zero/budget errors.
 
 ```text
-Raw text 1,234,211 su   → ${number($[0])}                          → 1234211
+Raw text 1,234,211 su   → ${number($)}                             → 1234211
 Numeric channels a=2,b=3,c=5 → ${add($.a,$.b,$.c)}                 → 10
 JSON {"enabled":true} → ${if($.enabled,"Running","Stopped")}      → Running
 JSON {"mode":1}       → ${switch($.mode,0,"Stop",1,"Go","Unknown")} → Go
@@ -169,7 +173,7 @@ Mailbox reception → output syntax → attached device; hidden terminals share 
 | Portable Engine, Universal Joint/Optical/Speed Sensor, Laser Pointer | `rotation_direction`, `axis`, `range`, `max_speed`, `max_range` |
 | Steering Wheel/Torsion Spring; Rotation Bearing; Redstone Accumulator/Inductor | `max_angle`; `locking`; `delay` |
 | Aeronautics Propeller/Gyro Propeller Bearing; Hot Air Burner; Steam Exhaust; Wheel Mount | `thrust_direction`; `hot_air_amount`; `steam_amount`; `suspension_strength` |
-| CBC Cannon Mount | Decimal local `yaw` ±360 degrees (0 south/90 west/180 north/270 east), decimal `pitch` ±90 degrees within native cannon limits; integer world `target` overrides angles, `fire_count` 0–64. Shorthand `120.5,30,1`. No RPM; active source holds angles. Inactivity/unload/disassembly/replacement releases and cancels shots. No ballistics; both mounts share limits of 64 shots/mount, 256 pending mounts/server and 1200 ticks |
+| CBC Cannon Mount | Decimal local `yaw` ±360 degrees (0 south/90 west/180 north/270 east), decimal `pitch` ±90 degrees within native cannon limits; integer world `target` overrides angles, `fire_count` 0–64. Shorthand `120.5,30,1`. Turning requires effective RPM per moving axis: bottom yaw/side pitch, capped at RPM×0.0375 degrees/tick; an active source holds the goal. Inactivity/unload/disassembly/replacement releases and cancels shots. No ballistics; both mounts share limits of 64 shots/mount, 256 pending mounts/server and 1200 ticks |
 | CBC fixed Cannon Mount | `yaw/pitch/fire_count` or integer world `target:[x,y,z]`; target takes priority over angles, then fires after turning. Angle-only/target-only writes cancel pending shots; at most 64 queued shots retained for 1200 ticks; no ballistic compensation |
 | Connected Gauge Board, Centrifugal/Flywheel/Overstress Clutch, Kinetic Battery/Bridge | Display content, `speed_threshold/direction/delay`, `direction/stress_multiplier` |
 | Crafts & Additions Electric Motor | Signed integer `speed` RPM, 0 stops; `direction` forward/reverse or 0/1 overrides the sign and alone preserves speed magnitude. Bare `-64` or `{"speed":64,"direction":"reverse"}`; range follows motor configuration |
