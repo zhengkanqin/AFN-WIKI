@@ -21,13 +21,14 @@ Install on both client and server. Base environment: Minecraft **1.21.1**, NeoFo
 | Create: Connected | Machine parameters/readings for clutches, kinetic batteries and kinetic bridges |
 | Create Crafts & Additions | Electric Motor speed/direction; exact Accumulator FE values, percentage and progress-bar reading |
 | Create Diesel Generators | Engine/Burner/Turret state and fluid readings; engine direction, turret aiming/spraying, valve opening and crank size |
+| Create: Electro Energetics | Motor, component and transformer configuration; raw electrical measurements, not FE |
 | Create: Radar | **5.0.0+**; radar contacts, targets, fire-control and warning readings; angles, targets, installed filters, safe zones, jammers and transponders |
 | Create Big Cannons | Cannon readings, angles, aiming and firing |
 | NetMusic | Record-player state/song/lyrics reading; speaker reading and control |
 | Xaero's World Map | Client terrain source; not required on the server; maps/grids remain available without it |
 | SFN / Touhou Little Maid: Butler | External addon using the channel/logistics API; currently requires AFN **1.2.1+** and Touhou Little Maid **1.5.2+** |
 
-All integrations except Create are optional; an unspecified requirement does not mean every version has been verified. Important-dependency recommendation popups can be closed or silenced for the current AFN version. In-game help shows chapters for loaded mods and supports search, collapsing, favorites and code copying.
+All integrations except Create are optional; an unspecified requirement does not mean every version has been verified. Mod recommendations can be closed or disabled for the current version or all future versions. In-game help shows chapters for loaded mods and supports search, collapsing, favorites and code copying.
 
 ## 2. Frequencies: addresses, selectors and two slots
 
@@ -142,6 +143,7 @@ Attach a mailbox to the target and enable automatic reading; select specific rea
 | Connected Kinetic Battery / Horizontal Boiler Tank | Battery/boiler readings |
 | Crafts & Additions Accumulator | Exact integer FE for stored/capacity/remaining capacity, percentage or progress bar; any member block reads the whole structure |
 | Diesel Generators engines / Powered Engine Shaft | Actual RPM, production state and current SU capacity; engines also expose direction 0=clockwise/1=counterclockwise and fuel mB/capacity/name/ID. Modular members read their controller; Huge Engine RPM/capacity come from the shared shaft |
+| Electro Energetics | Meters: V/A/W/kWh/Hz, native phase/phase-order state. Accumulators: total/per-cell C, capacity C and SOC %. Components: configured R/C/L, turns/ratio/opening; motor/pump/brush RPM and voltage; switch requested state/arcing and fuse rating. Only selected fields are sampled; numeric outputs omit units. |
 | Diesel Generators Chemical Turret / Burner / Pumpjack Hole | Current/target yaw/pitch, actual spraying and fluid readings; valve opening 0–1, heat, output 0–15 and fluid; original oil reserves in integer B |
 | Radar Bearing / Plane Radar / Sky Radar / Sonar Bearing; Monitor / Network Controller | World point arrays, map JSON, detailed contacts and counts. Monitors use display caches; others preserve reported/jammed contacts. Target ID/position/velocity/category/friendly plus applicable operating/range/sweep/power/structure/network readings |
 | Radar controllers; RWR / Directional Jammer / Identification Transponder | Angles, limits, alignment/firing; warning strength and threats; jammer orientation/discharge/emitter; structure name and identity-registration state (not identification codes) |
@@ -179,6 +181,7 @@ Mailbox reception → output syntax → attached device; hidden terminals share 
 | Crafts & Additions Electric Motor | Signed integer `speed` RPM, 0 stops; `direction` forward/reverse or 0/1 overrides the sign and alone preserves speed magnitude. Bare `-64` or `{"speed":64,"direction":"reverse"}`; range follows motor configuration |
 | Diesel Generators engines / Powered Engine Shaft | `direction=clockwise/counter_clockwise` (0/1); bare `1` or `{"direction":"counter_clockwise"}`. Whole modular groups / engines on one shaft change together; an empty shaft cannot be configured |
 | Diesel Generators Chemical Turret | `yaw/pitch/spray/spray_once`; bare `90,-20` or `{"yaw":90,"pitch":-20,"spray":true,"spray_once":false}`. Yaw normalizes 0–360, pitch −50–11. Sustained spraying needs `spray=false` to stop, not a falling channel signal; single spray does not wait for aiming. Fluid/power remain required |
+| Electro Energetics configuration | Bare values or partial JSON. `speed` integer -256–256 RPM; `resistance` 0–1000000 ohms; `capacitance` 0–1 F including HV capacitors; `inductance` 0–1 H; `voltage` 0–1000000 V, converter 0–4320 V in 10-V steps; `ratio` 0.02–50 or variac 0.1–2, nearest native preset; `turns` integer 1–100; HV switch `connected` boolean, using native motion/arcing with no reset on signal loss. Potentiometer/variac input sets the configured maximum, not the live wiper position. |
 | Diesel Generators Burner / Pumpjack Crank | `burn_rate` valve opening 0–1, bare `0.5`; crank `size=normal/large` (0/1). Original mechanical, redstone and assembly conditions remain active |
 | Radar Auto Yaw / Auto Pitch / T-Pitch | `angle/min_angle/max_angle/action`; yaw angle±360°, limits±180° relative to neutral; all pitch angles±90°, subject to native limits. Pitch also accepts world `target:[x,y,z]` or `target_id`, defaulting to `aim_only`; `mode=manual_target` fires under original conditions, `auto/release` restores radar control; coordinate modes require an active signal and release on inactivity/source or target unload |
 | Radar Network Controller / Monitor | `target_id/clear_target`; `detect_*`, `ignore_names/identification_code`, `target_*/auto_target/line_of_sight/prefer_high_arc` require corresponding installed filters. `safe_zones` from/to are world coordinates, or storage-local when a structure UUID is supplied; empty arrays clear zones |
@@ -291,3 +294,5 @@ assert(afn.pulse("notice", 15, 20).success)
 ## 15. Agent solution-checking order
 
 Confirm devices/mods/versions → check both slots and sender/receiver matching direction → if authorized, check real boards and Owner/ACL → distinguish **raw value, effective output and activation strength** → choose own-source/cross-channel paths → generate minimal expressions/JSON and verify types/coordinate systems → check whether activation is needed in addition to changing the value → for long signals, check both ends are enabled and the actual quota. Prefer events/dependency changes and selected sampling; avoid world scans every tick, unconfigured polling and same-frequency feedback. All configurations retain security/budget/target-device restrictions; do not remove validation to obtain “compatibility”.
+
+Xaero receiver: with World Map installed, the AFN button above the left map controls opens two frequency references (at least one AFN board), inventory, enabled/minimap/long-signal toggles. Persistent per player, no handheld device; receives bridge point/line/area formats and names/colours. Minimap is optional and separately enabled. Long signal uses one stable player-device identity and the normal Owner quota, shared by both maps. Receiver snapshots only change on new values/power changes; no extra terrain rendering or chunk scans.

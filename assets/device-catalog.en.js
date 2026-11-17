@@ -311,57 +311,60 @@ window.AFN_DEVICE_CATALOG = {
     {
       "name": "Mailbox",
       "group": "AFN",
-      "description": "Received or locally configured channel content",
-      "example": "ready",
+      "description": "Attach a reading Mailbox to this device to read its current effective channel content.",
+      "example": "{\"fuel\":64}",
       "sections": [
         {
           "heading": "Readout reference",
           "paragraphs": [
-            "Channel content: the device’s current effective content, returned as its original text. This readout does not require the device to be active.",
-            "JSON content remains the original JSON text from this one source; it is not split into separately selectable fields. No content returns an empty value."
+            "Channel content: the source device’s effective output, including its output syntax result, rather than an unsubmitted draft, frequency or redstone strength.",
+            "The source need not be active; no content returns empty. JSON remains one source and is not split into selectable fields. Extract individual fields with output syntax.",
+            "In this example, fuel is a sender-defined field and 64 is its value, not a built-in Mailbox reading."
           ]
         },
         {
           "heading": "Example",
-          "code": "ready"
+          "code": "{\"fuel\":64}"
         }
       ]
     },
     {
       "name": "Directional Receiver",
       "group": "AFN",
-      "description": "The channel content currently received by this directional receiver",
-      "example": "ready",
+      "description": "Attach a reading Mailbox to this device to read its current effective channel content.",
+      "example": "{\"fuel\":64}",
       "sections": [
         {
           "heading": "Readout reference",
           "paragraphs": [
-            "Channel content: the device’s current effective content, returned as its original text. This readout does not require the device to be active.",
-            "JSON content remains the original JSON text from this one source; it is not split into separately selectable fields. No content returns an empty value."
+            "Channel content: the source device’s effective output, including its output syntax result, rather than an unsubmitted draft, frequency or redstone strength.",
+            "The source need not be active; no content returns empty. JSON remains one source and is not split into selectable fields. Extract individual fields with output syntax.",
+            "In this example, fuel is a sender-defined field and 64 is its value, not a built-in Mailbox reading."
           ]
         },
         {
           "heading": "Example",
-          "code": "ready"
+          "code": "{\"fuel\":64}"
         }
       ]
     },
     {
       "name": "Modulated Receiver",
       "group": "AFN",
-      "description": "The channel content currently received by this modulated receiver",
-      "example": "ready",
+      "description": "Attach a reading Mailbox to this device to read its current effective channel content.",
+      "example": "{\"fuel\":64}",
       "sections": [
         {
           "heading": "Readout reference",
           "paragraphs": [
-            "Channel content: the device’s current effective content, returned as its original text. This readout does not require the device to be active.",
-            "JSON content remains the original JSON text from this one source; it is not split into separately selectable fields. No content returns an empty value."
+            "Channel content: the source device’s effective output, including its output syntax result, rather than an unsubmitted draft, frequency or redstone strength.",
+            "The source need not be active; no content returns empty. JSON remains one source and is not split into selectable fields. Extract individual fields with output syntax.",
+            "In this example, fuel is a sender-defined field and 64 is its value, not a built-in Mailbox reading."
           ]
         },
         {
           "heading": "Example",
-          "code": "ready"
+          "code": "{\"fuel\":64}"
         }
       ]
     },
@@ -577,25 +580,20 @@ window.AFN_DEVICE_CATALOG = {
     {
       "name": "Navigation Terminal",
       "group": "Flight Control",
-      "description": "Read current target index (starting at 1), target world coordinates x,y,z, current navigation-segment completion (0–100), and all saved route waypoints. Select only the required readings; absent targets and undefined progress return empty text.",
+      "description": "Read the current navigation target index, world coordinates, leg progress and complete waypoint array. One selection keeps its original value; multiple selections form JSON.",
       "example": "{\"Navigation_waypoint_number\":2,\"Navigation_target_coordinates\":\"128,64,-32\",\"Navigation_leg_progress\":62.5}",
       "mod": "Create: Flight Control 0.8.3+",
       "sections": [
         {
           "heading": "Readout reference",
           "paragraphs": [
-            "Navigation waypoint number: one-based index of the current target in the active navigation route.",
-            "Navigation target coordinates: current target world position as x,y,z. It is empty when no valid target is active.",
-            "Navigation leg progress: completion percentage of the current distance-defined segment, 0–100; undefined-progress modes return empty text.",
-            "All navigation waypoints: saved route positions as [[x,y,z],...]. Active routes use the native resolved route when available; selecting this alone produces an array suitable for a map."
-          ]
-        },
-        {
-          "heading": "Show the whole route",
-          "paragraphs": [
-            "Select only All navigation waypoints in Automatic Read. The result below is a route array rather than the combined-reading wrapper; send it directly to a Bridge map or AFN Radar."
+            "Navigation waypoint number: the current target’s one-based index in the active route. Target-related readings are empty when no valid target exists.",
+            "Navigation target coordinates: the current target’s world position as x,y,z text.",
+            "Navigation leg progress: current segment completion from 0 to 100, without a % suffix. Follow, continuous-orbit and other modes without defined segment progress return empty.",
+            "All navigation waypoints: positions in route order as [[x,y,z],...], using the active resolved route when available. This is not the current target or an ID list. An overlong route returns {\"error\":\"content_limit\"}, not coordinates.",
+            "Select only All navigation waypoints to send the coordinate array directly to a Bridge map or AFN Radar. Multiple selections add localized outer keys; extract the route field first and use the keys shown in the preview."
           ],
-          "code": "[[128,64,-32],[160,70,-20],[192,64,0]]"
+          "code": "[[128,64,-32],[160,70,-20]]"
         },
         {
           "heading": "Example",
@@ -1084,13 +1082,9 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Readout reference",
           "paragraphs": [
-            "url: configured live-stream source URL.",
-            "name: configured display name. range: configured broadcast radius in blocks.",
-            "broadcasting: true while the native speaker is broadcasting, false otherwise. These four keys are returned together in one JSON object; they are not four independent dropdown selections."
-          ]
-        },
-        {
-          "heading": "Example",
+            "url: configured live-stream URL (text). name: display name (text). range: broadcast radius in whole blocks. broadcasting: true while broadcasting, false otherwise.",
+            "These keys are one JSON reading, not four selectable sources. Extract a field with output syntax, such as ${$.url} for the URL or ${$.broadcasting} for playback state."
+          ],
           "code": "{\"url\":\"https://example.com/radio.m3u8\",\"name\":\"Factory Radio\",\"range\":64,\"broadcasting\":true}"
         }
       ]
@@ -1103,6 +1097,18 @@ window.AFN_DEVICE_CATALOG = {
       "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
+          "heading": "Readout reference",
+          "paragraphs": [
+            "Coordinate Array: [[x,y,z],...] using world positions only, without names or target IDs. Map JSON stores the same positions as points:[{position:[x,y,z]},...].",
+            "Detailed Contacts returns tracks. id identifies a real contact; position is its world [x,y,z], velocity is [vx,vy,vz] in blocks/tick, category is its native category, scanned_time its scan game tick, entity_type its reported entity type, friendly its friendly flag and synthetic its generated-contact flag. Unavailable fields are omitted.",
+            "total_count counts all source contacts; returned_count counts entries returned; truncated=true means the quantity or length budget omitted contacts. Point Count/Total Point Count report the source total. Returned Point Count/Points Truncated/Points Summary use Coordinate Array capacity, which can differ from Detailed Contacts capacity.",
+            "Target Position/ID/Velocity/Category/Is Friendly describe the selected contact, not the first candidate. Monitors use their own selection; scanning radars and Network Controllers use the network selection. Missing selections or metadata return empty.",
+            "Linked reports whether a radar network resolves. Radar Count/Monitor Count/Weapon Count count its endpoints. A standalone device can report contacts without a network or selected target.",
+            "Running: radar operation. Detection Range: blocks. Current Angle: sweep degrees. Sweep Angular Speed: degrees/tick. Input RPM: rotational input. Dish Count: recognized dishes in the assembled structure.",
+            "Points Summary returns total_count, returned_count, truncated and format; format=\"points_array\" means the counts use Coordinate Array capacity."
+          ]
+        },
+        {
           "heading": "Coordinate Array",
           "paragraphs": [
             "Select only Coordinate Array under automatic reading. Its world x,y,z positions feed directly into a Bridge map or AFN Radar; no conversion syntax is needed."
@@ -1125,20 +1131,12 @@ window.AFN_DEVICE_CATALOG = {
           "code": "{\"tracks\":[{\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"position\":[128,64,-32],\"velocity\":[0,0,0],\"category\":\"PLAYER\",\"friendly\":false}],\"total_count\":1,\"returned_count\":1,\"truncated\":false}"
         },
         {
-          "heading": "Readout reference",
+          "heading": "Detailed Contacts JSON: fields and extraction",
           "paragraphs": [
-            "Coordinate Array: [[x,y,z],...] using absolute world positions. It carries coordinates only, with no IDs or per-contact metadata.",
-            "Map JSON: points contains objects whose position is [x,y,z]. total_count is the total reported count, returned_count counts complete returned entries, and truncated reports whether some entries were omitted for capacity limits.",
-            "Detailed Contacts: tracks is the returned contact array. Each tracks[i].id is that contact’s real identity text; position is its world position and velocity is [vx,vy,vz] in blocks per tick.",
-            "Additional detailed fields appear only when available: category is the native category, scanned_time is the native scan game-tick timestamp, entity_type identifies the reported entity/contact type, friendly is the friendly-identification result, and synthetic marks a generated/false contact.",
-            "Point Count/Total Point Count count all reported contacts. Returned Point Count/Points Truncated describe how many fit in Coordinate Array; Map JSON and Detailed Contacts carry their own returned_count/truncated values.",
-            "Points Summary: format identifies points_array; total_count is the report total, returned_count is the coordinate-array count and truncated signals omitted points.",
-            "Target ID identifies only the currently selected contact, not every detected contact. Target Position is its x,y,z; Target Velocity is vx,vy,vz in blocks/tick; Target Category is its native category and Target Is Friendly is the available identification result. Missing selections/metadata return empty text.",
-            "Detailed lists are ordered by ID and may be truncated. Index [0] means the first returned entry, not the closest, most dangerous or selected contact. Select only Detailed Contacts to use the direct $.tracks path; multiple readings add a localized outer wrapper.",
-            "Running: whether the native radar is operating. Detection Range: native detection distance in blocks.",
-            "Current Angle: current sweep angle in degrees. Sweep Angular Speed: degrees per tick. Input RPM: available rotational input. Dish Count: native assembled dish count.",
-            "Linked and Radar Count/Monitor Count/Weapon Count describe the connected network when a valid connection exists; they do not force distant chunks to load."
-          ]
+            "The example contains one candidate. id is a real target identity string, not a frequency, item ID, player name or list index. Replace the illustrative UUID with an actual returned ID.",
+            "With only Detailed Contacts selected, ${$.tracks[0].id} reads the first ID; indexing starts at 0. Lists are sorted by ID, so [0] is not necessarily nearest, most dangerous or selected. truncated=true means the list is incomplete."
+          ],
+          "code": "{\"tracks\":[{\"position\":[128,64,-32],\"id\":\"f3b1a6a0-1dbd-4d59-9bd0-0d27bb230f79\",\"velocity\":[0.2,0,0],\"category\":\"PLAYER\",\"friendly\":false,\"synthetic\":false}],\"total_count\":1,\"returned_count\":1,\"truncated\":false}"
         }
       ]
     },
@@ -1150,6 +1148,18 @@ window.AFN_DEVICE_CATALOG = {
       "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
+          "heading": "Readout reference",
+          "paragraphs": [
+            "Coordinate Array: [[x,y,z],...] using world positions only, without names or target IDs. Map JSON stores the same positions as points:[{position:[x,y,z]},...].",
+            "Detailed Contacts returns tracks. id identifies a real contact; position is its world [x,y,z], velocity is [vx,vy,vz] in blocks/tick, category is its native category, scanned_time its scan game tick, entity_type its reported entity type, friendly its friendly flag and synthetic its generated-contact flag. Unavailable fields are omitted.",
+            "total_count counts all source contacts; returned_count counts entries returned; truncated=true means the quantity or length budget omitted contacts. Point Count/Total Point Count report the source total. Returned Point Count/Points Truncated/Points Summary use Coordinate Array capacity, which can differ from Detailed Contacts capacity.",
+            "Target Position/ID/Velocity/Category/Is Friendly describe the selected contact, not the first candidate. Monitors use their own selection; scanning radars and Network Controllers use the network selection. Missing selections or metadata return empty.",
+            "Linked reports whether a radar network resolves. Radar Count/Monitor Count/Weapon Count count its endpoints. A standalone device can report contacts without a network or selected target.",
+            "Running: radar operation. Detection Range: blocks. Current Angle: sweep degrees. Sweep Angular Speed: degrees/tick. Input RPM: available rotational input.",
+            "Points Summary returns total_count, returned_count, truncated and format; format=\"points_array\" means the counts use Coordinate Array capacity."
+          ]
+        },
+        {
           "heading": "Coordinate Array",
           "paragraphs": [
             "Select only Coordinate Array under automatic reading. Its world x,y,z positions feed directly into a Bridge map or AFN Radar; no conversion syntax is needed."
@@ -1172,19 +1182,12 @@ window.AFN_DEVICE_CATALOG = {
           "code": "{\"tracks\":[{\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"position\":[128,64,-32],\"velocity\":[0,0,0],\"category\":\"PLAYER\",\"friendly\":false}],\"total_count\":1,\"returned_count\":1,\"truncated\":false}"
         },
         {
-          "heading": "Readout reference",
+          "heading": "Detailed Contacts JSON: fields and extraction",
           "paragraphs": [
-            "Coordinate Array: [[x,y,z],...] using absolute world positions. It carries coordinates only, with no IDs or per-contact metadata.",
-            "Map JSON: points contains objects whose position is [x,y,z]. total_count is the total reported count, returned_count counts complete returned entries, and truncated reports whether some entries were omitted for capacity limits.",
-            "Detailed Contacts: tracks is the returned contact array. Each tracks[i].id is that contact’s real identity text; position is its world position and velocity is [vx,vy,vz] in blocks per tick.",
-            "Additional detailed fields appear only when available: category is the native category, scanned_time is the native scan game-tick timestamp, entity_type identifies the reported entity/contact type, friendly is the friendly-identification result, and synthetic marks a generated/false contact.",
-            "Point Count/Total Point Count count all reported contacts. Returned Point Count/Points Truncated describe how many fit in Coordinate Array; Map JSON and Detailed Contacts carry their own returned_count/truncated values.",
-            "Points Summary: format identifies points_array; total_count is the report total, returned_count is the coordinate-array count and truncated signals omitted points.",
-            "Target ID identifies only the currently selected contact, not every detected contact. Target Position is its x,y,z; Target Velocity is vx,vy,vz in blocks/tick; Target Category is its native category and Target Is Friendly is the available identification result. Missing selections/metadata return empty text.",
-            "Detailed lists are ordered by ID and may be truncated. Index [0] means the first returned entry, not the closest, most dangerous or selected contact. Select only Detailed Contacts to use the direct $.tracks path; multiple readings add a localized outer wrapper.",
-            "Detection Range: native configured detection distance in blocks. Current Angle and Sweep Angular Speed describe its orientation/sweep using degrees and degrees per tick; Input RPM is its native available rotational input.",
-            "Linked and Radar Count/Monitor Count/Weapon Count describe the connected network when a valid connection exists; they do not force distant chunks to load."
-          ]
+            "The example contains one candidate. id is a real target identity string, not a frequency, item ID, player name or list index. Replace the illustrative UUID with an actual returned ID.",
+            "With only Detailed Contacts selected, ${$.tracks[0].id} reads the first ID; indexing starts at 0. Lists are sorted by ID, so [0] is not necessarily nearest, most dangerous or selected. truncated=true means the list is incomplete."
+          ],
+          "code": "{\"tracks\":[{\"position\":[128,64,-32],\"id\":\"f3b1a6a0-1dbd-4d59-9bd0-0d27bb230f79\",\"velocity\":[0.2,0,0],\"category\":\"PLAYER\",\"friendly\":false,\"synthetic\":false}],\"total_count\":1,\"returned_count\":1,\"truncated\":false}"
         }
       ]
     },
@@ -1196,6 +1199,18 @@ window.AFN_DEVICE_CATALOG = {
       "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
+          "heading": "Readout reference",
+          "paragraphs": [
+            "Coordinate Array: [[x,y,z],...] using world positions only, without names or target IDs. Map JSON stores the same positions as points:[{position:[x,y,z]},...].",
+            "Detailed Contacts returns tracks. id identifies a real contact; position is its world [x,y,z], velocity is [vx,vy,vz] in blocks/tick, category is its native category, scanned_time its scan game tick, entity_type its reported entity type, friendly its friendly flag and synthetic its generated-contact flag. Unavailable fields are omitted.",
+            "total_count counts all source contacts; returned_count counts entries returned; truncated=true means the quantity or length budget omitted contacts. Point Count/Total Point Count report the source total. Returned Point Count/Points Truncated/Points Summary use Coordinate Array capacity, which can differ from Detailed Contacts capacity.",
+            "Target Position/ID/Velocity/Category/Is Friendly describe the selected contact, not the first candidate. Monitors use their own selection; scanning radars and Network Controllers use the network selection. Missing selections or metadata return empty.",
+            "Linked reports whether a radar network resolves. Radar Count/Monitor Count/Weapon Count count its endpoints. A standalone device can report contacts without a network or selected target.",
+            "Running: current operation. Detection Range: blocks. Current Angle: sweep degrees. Sweep Angular Speed: degrees/tick. Input RPM: rotational input. Dish Count: dishes in the structure. Assembled: structure assembled. Manual Orientation: whether manual yaw overrides shaft-driven rotation.",
+            "Points Summary returns total_count, returned_count, truncated and format; format=\"points_array\" means the counts use Coordinate Array capacity."
+          ]
+        },
+        {
           "heading": "Coordinate Array",
           "paragraphs": [
             "Select only Coordinate Array under automatic reading. Its world x,y,z positions feed directly into a Bridge map or AFN Radar; no conversion syntax is needed."
@@ -1218,20 +1233,12 @@ window.AFN_DEVICE_CATALOG = {
           "code": "{\"tracks\":[{\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"position\":[128,64,-32],\"velocity\":[0,0,0],\"category\":\"PLAYER\",\"friendly\":false}],\"total_count\":1,\"returned_count\":1,\"truncated\":false}"
         },
         {
-          "heading": "Readout reference",
+          "heading": "Detailed Contacts JSON: fields and extraction",
           "paragraphs": [
-            "Coordinate Array: [[x,y,z],...] using absolute world positions. It carries coordinates only, with no IDs or per-contact metadata.",
-            "Map JSON: points contains objects whose position is [x,y,z]. total_count is the total reported count, returned_count counts complete returned entries, and truncated reports whether some entries were omitted for capacity limits.",
-            "Detailed Contacts: tracks is the returned contact array. Each tracks[i].id is that contact’s real identity text; position is its world position and velocity is [vx,vy,vz] in blocks per tick.",
-            "Additional detailed fields appear only when available: category is the native category, scanned_time is the native scan game-tick timestamp, entity_type identifies the reported entity/contact type, friendly is the friendly-identification result, and synthetic marks a generated/false contact.",
-            "Point Count/Total Point Count count all reported contacts. Returned Point Count/Points Truncated describe how many fit in Coordinate Array; Map JSON and Detailed Contacts carry their own returned_count/truncated values.",
-            "Points Summary: format identifies points_array; total_count is the report total, returned_count is the coordinate-array count and truncated signals omitted points.",
-            "Target ID identifies only the currently selected contact, not every detected contact. Target Position is its x,y,z; Target Velocity is vx,vy,vz in blocks/tick; Target Category is its native category and Target Is Friendly is the available identification result. Missing selections/metadata return empty text.",
-            "Detailed lists are ordered by ID and may be truncated. Index [0] means the first returned entry, not the closest, most dangerous or selected contact. Select only Detailed Contacts to use the direct $.tracks path; multiple readings add a localized outer wrapper.",
-            "Running: native operating state. Detection Range: blocks. Current Angle: degrees. Sweep Angular Speed: degrees per tick. Input RPM: native rotational input.",
-            "Dish Count: assembled dish count. Assembled: whether the radar structure is assembled. Manual Orientation: whether manual yaw is overriding shaft-driven rotation.",
-            "Linked and Radar Count/Monitor Count/Weapon Count describe the connected network when a valid connection exists; they do not force distant chunks to load."
-          ]
+            "The example contains one candidate. id is a real target identity string, not a frequency, item ID, player name or list index. Replace the illustrative UUID with an actual returned ID.",
+            "With only Detailed Contacts selected, ${$.tracks[0].id} reads the first ID; indexing starts at 0. Lists are sorted by ID, so [0] is not necessarily nearest, most dangerous or selected. truncated=true means the list is incomplete."
+          ],
+          "code": "{\"tracks\":[{\"position\":[128,64,-32],\"id\":\"f3b1a6a0-1dbd-4d59-9bd0-0d27bb230f79\",\"velocity\":[0.2,0,0],\"category\":\"PLAYER\",\"friendly\":false,\"synthetic\":false}],\"total_count\":1,\"returned_count\":1,\"truncated\":false}"
         }
       ]
     },
@@ -1243,6 +1250,18 @@ window.AFN_DEVICE_CATALOG = {
       "mod": "Create: Radar 5.0.0+",
       "sections": [
         {
+          "heading": "Readout reference",
+          "paragraphs": [
+            "Coordinate Array: [[x,y,z],...] using world positions only, without names or target IDs. Map JSON stores the same positions as points:[{position:[x,y,z]},...].",
+            "Detailed Contacts returns tracks. id identifies a real contact; position is its world [x,y,z], velocity is [vx,vy,vz] in blocks/tick, category is its native category, scanned_time its scan game tick, entity_type its reported entity type, friendly its friendly flag and synthetic its generated-contact flag. Unavailable fields are omitted.",
+            "total_count counts all source contacts; returned_count counts entries returned; truncated=true means the quantity or length budget omitted contacts. Point Count/Total Point Count report the source total. Returned Point Count/Points Truncated/Points Summary use Coordinate Array capacity, which can differ from Detailed Contacts capacity.",
+            "Target Position/ID/Velocity/Category/Is Friendly describe the selected contact, not the first candidate. Monitors use their own selection; scanning radars and Network Controllers use the network selection. Missing selections or metadata return empty.",
+            "Linked reports whether a radar network resolves. Radar Count/Monitor Count/Weapon Count count its endpoints. A standalone device can report contacts without a network or selected target.",
+            "Running: sonar operation. Detection Range: blocks. Current Angle: sweep degrees. Sweep Angular Speed: degrees/tick. Input RPM: rotational input. Sensor Count: recognized sonar sensors. Assembled: structure assembled. Structure Valid: native structure-validation result.",
+            "Points Summary returns total_count, returned_count, truncated and format; format=\"points_array\" means the counts use Coordinate Array capacity."
+          ]
+        },
+        {
           "heading": "Coordinate Array",
           "paragraphs": [
             "Select only Coordinate Array under automatic reading. Its world x,y,z positions feed directly into a Bridge map or AFN Radar; no conversion syntax is needed."
@@ -1265,20 +1284,12 @@ window.AFN_DEVICE_CATALOG = {
           "code": "{\"tracks\":[{\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"position\":[128,64,-32],\"velocity\":[0,0,0],\"category\":\"PLAYER\",\"friendly\":false}],\"total_count\":1,\"returned_count\":1,\"truncated\":false}"
         },
         {
-          "heading": "Readout reference",
+          "heading": "Detailed Contacts JSON: fields and extraction",
           "paragraphs": [
-            "Coordinate Array: [[x,y,z],...] using absolute world positions. It carries coordinates only, with no IDs or per-contact metadata.",
-            "Map JSON: points contains objects whose position is [x,y,z]. total_count is the total reported count, returned_count counts complete returned entries, and truncated reports whether some entries were omitted for capacity limits.",
-            "Detailed Contacts: tracks is the returned contact array. Each tracks[i].id is that contact’s real identity text; position is its world position and velocity is [vx,vy,vz] in blocks per tick.",
-            "Additional detailed fields appear only when available: category is the native category, scanned_time is the native scan game-tick timestamp, entity_type identifies the reported entity/contact type, friendly is the friendly-identification result, and synthetic marks a generated/false contact.",
-            "Point Count/Total Point Count count all reported contacts. Returned Point Count/Points Truncated describe how many fit in Coordinate Array; Map JSON and Detailed Contacts carry their own returned_count/truncated values.",
-            "Points Summary: format identifies points_array; total_count is the report total, returned_count is the coordinate-array count and truncated signals omitted points.",
-            "Target ID identifies only the currently selected contact, not every detected contact. Target Position is its x,y,z; Target Velocity is vx,vy,vz in blocks/tick; Target Category is its native category and Target Is Friendly is the available identification result. Missing selections/metadata return empty text.",
-            "Detailed lists are ordered by ID and may be truncated. Index [0] means the first returned entry, not the closest, most dangerous or selected contact. Select only Detailed Contacts to use the direct $.tracks path; multiple readings add a localized outer wrapper.",
-            "Running: native operating state. Detection Range: blocks. Current Angle: degrees. Sweep Angular Speed: degrees per tick. Input RPM: native rotational input.",
-            "Assembled: structure assembled; Structure Valid: native assembly-validity result; Sensor Count: number of sonar sensors.",
-            "Linked and Radar Count/Monitor Count/Weapon Count describe the connected network when a valid connection exists; they do not force distant chunks to load."
-          ]
+            "The example contains one candidate. id is a real target identity string, not a frequency, item ID, player name or list index. Replace the illustrative UUID with an actual returned ID.",
+            "With only Detailed Contacts selected, ${$.tracks[0].id} reads the first ID; indexing starts at 0. Lists are sorted by ID, so [0] is not necessarily nearest, most dangerous or selected. truncated=true means the list is incomplete."
+          ],
+          "code": "{\"tracks\":[{\"position\":[128,64,-32],\"id\":\"f3b1a6a0-1dbd-4d59-9bd0-0d27bb230f79\",\"velocity\":[0.2,0,0],\"category\":\"PLAYER\",\"friendly\":false,\"synthetic\":false}],\"total_count\":1,\"returned_count\":1,\"truncated\":false}"
         }
       ]
     },
@@ -1327,6 +1338,30 @@ window.AFN_DEVICE_CATALOG = {
           ]
         },
         {
+          "heading": "Detailed Contacts JSON: fields and extraction",
+          "paragraphs": [
+            "This example shows one candidate. id is a real target identity string, not a frequency, item ID, player name or list index. Replace the illustrative UUID below with an actual returned ID; do not invent one.",
+            "With only Detailed Contacts selected, ${$.tracks[0].id} reads the first returned ID; indexing starts at 0. Entries are sorted by ID, so [0] does not imply the nearest, most dangerous or selected target. truncated=true means the list is incomplete."
+          ],
+          "code": "{\"tracks\":[{\"position\":[128,64,-32],\"id\":\"f3b1a6a0-1dbd-4d59-9bd0-0d27bb230f79\",\"velocity\":[0.2,0,0],\"category\":\"PLAYER\",\"friendly\":false,\"synthetic\":false}],\"total_count\":1,\"returned_count\":1,\"truncated\":false}"
+        },
+        {
+          "heading": "Example: relay the selected target",
+          "paragraphs": [
+            "Select a detected target in the native Radar Monitor. Attach a reading Mailbox to that monitor or its Network Controller and select only Target ID. Empty means no readable selection; use the returned identity rather than a player name.",
+            "Send it to a receiving Mailbox with Automatic Output pointing at the destination Network Controller or Radar Monitor. Use the syntax below and activate the signal. The destination network must still resolve that contact; native targeting and firing rules apply to the whole network."
+          ],
+          "code": "{\"target_id\":\"${$[0]}\"}"
+        },
+        {
+          "heading": "Example: choose a candidate",
+          "paragraphs": [
+            "Select only Detailed Contacts and identify the desired track by position or category. The example selects tracks[0]; use the required index or an actual returned id instead.",
+            "Coordinate Array and Map JSON have no IDs. Multiple readings add localized outer keys, so $.tracks is no longer at the root; use the preview’s keys or keep this example on a single reading."
+          ],
+          "code": "{\"target_id\":\"${$.tracks[0].id}\"}"
+        },
+        {
           "heading": "Example",
           "code": "{\"points\":[{\"position\":[128,64,-32]}],\"total_count\":1,\"returned_count\":1,\"truncated\":false}"
         }
@@ -1372,13 +1407,33 @@ window.AFN_DEVICE_CATALOG = {
             "Points Summary: format identifies points_array; total_count is the report total, returned_count is the coordinate-array count and truncated signals omitted points.",
             "Target ID identifies only the currently selected contact, not every detected contact. Target Position is its x,y,z; Target Velocity is vx,vy,vz in blocks/tick; Target Category is its native category and Target Is Friendly is the available identification result. Missing selections/metadata return empty text.",
             "Detailed lists are ordered by ID and may be truncated. Index [0] means the first returned entry, not the closest, most dangerous or selected contact. Select only Detailed Contacts to use the direct $.tracks path; multiple readings add a localized outer wrapper.",
-            "Automatically Selected Target: whether the current selection was made automatically, rather than a manual selection.",
+            "Automatically Selected Target: whether the current target was selected automatically; this is not the auto_target filter switch.",
             "Linked: native network connection state. Radar Count/Monitor Count/Weapon Count: the corresponding connected endpoint counts."
           ]
         },
         {
-          "heading": "Example",
-          "code": "contact_id"
+          "heading": "Detailed Contacts JSON: fields and extraction",
+          "paragraphs": [
+            "This example shows one candidate. id is a real target identity string, not a frequency, item ID, player name or list index. Replace the illustrative UUID below with an actual returned ID; do not invent one.",
+            "With only Detailed Contacts selected, ${$.tracks[0].id} reads the first returned ID; indexing starts at 0. Entries are sorted by ID, so [0] does not imply the nearest, most dangerous or selected target. truncated=true means the list is incomplete."
+          ],
+          "code": "{\"tracks\":[{\"position\":[128,64,-32],\"id\":\"f3b1a6a0-1dbd-4d59-9bd0-0d27bb230f79\",\"velocity\":[0.2,0,0],\"category\":\"PLAYER\",\"friendly\":false,\"synthetic\":false}],\"total_count\":1,\"returned_count\":1,\"truncated\":false}"
+        },
+        {
+          "heading": "Example: relay the selected target",
+          "paragraphs": [
+            "Select a detected target in the native Radar Monitor. Attach a reading Mailbox to that monitor or its Network Controller and select only Target ID. Empty means no readable selection; use the returned identity rather than a player name.",
+            "Send it to a receiving Mailbox with Automatic Output pointing at the destination Network Controller or Radar Monitor. Use the syntax below and activate the signal. The destination network must still resolve that contact; native targeting and firing rules apply to the whole network."
+          ],
+          "code": "{\"target_id\":\"${$[0]}\"}"
+        },
+        {
+          "heading": "Example: choose a candidate",
+          "paragraphs": [
+            "Select only Detailed Contacts and identify the desired track by position or category. The example selects tracks[0]; use the required index or an actual returned id instead.",
+            "Coordinate Array and Map JSON have no IDs. Multiple readings add localized outer keys, so $.tracks is no longer at the root; use the preview’s keys or keep this example on a single reading."
+          ],
+          "code": "{\"target_id\":\"${$.tracks[0].id}\"}"
         }
       ]
     },
@@ -1459,14 +1514,15 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Readout reference",
           "paragraphs": [
-            "Jammer Enabled: saved enabled state. Jammer Discharging: whether its native jamming discharge is active.",
-            "Jammer Current Yaw/Jammer Current Pitch: actual orientation in degrees. Jammer Target Yaw/Jammer Target Pitch: requested orientation in degrees.",
-            "Selected Emitter: native emitter identity text. Emitter Position: available world coordinates as x,y,z text, without JSON brackets. Jammer Linked: native connection state. Missing selected-emitter information returns empty text.",
-            "Jamming Status: native Profile[...] diagnostic text, not JSON or a single state label. The record contains the following twelve values.",
-            "jammerRpm: jammer rotational speed; powerFraction: normalized power; fullPowerRpm: speed needed for full power; alignmentDegrees: alignment error in degrees; alignmentFactor: alignment effectiveness.",
-            "clusterSize: cooperating jammer count; stackingFactor: clustering multiplier; effectivenessFactor: overall effectiveness multiplier.",
-            "outerStrength: outer-area jamming strength; directionalStrength: directional jamming strength; severeStrength: severe jamming strength; severeProgress: native progression through the severe jamming stage."
-          ]
+            "Jammer Enabled: whether operation is allowed. Jammer Discharging: whether it is currently discharging. Current Yaw/Pitch are actual angles; Target Yaw/Pitch are requested angles, all in degrees.",
+            "Selected Emitter: native emitter identity. Emitter Position: available world x,y,z text, not a JSON array. Jammer Linked: connection to the anti-radiation network. Missing emitter information returns empty.",
+            "Jamming Status is native Profile[...] text, not JSON or a single state label. Select the boolean readings to check enabled or discharging states directly.",
+            "jammerRpm: absolute input RPM. powerFraction: power relative to full-power RPM, 0–1. fullPowerRpm: RPM required for full power in the native settings.",
+            "alignmentDegrees: angle to the target direction, 0–180 degrees. alignmentFactor: alignment coefficient, 0–1; higher when better aligned.",
+            "clusterSize: size of the group sharing the jamming effect. stackingFactor: group-sharing coefficient. effectivenessFactor: native effect coefficient. These are algorithm results, not writable AFN parameters.",
+            "outerStrength: base/guidance jamming strength. directionalStrength: directional jamming strength. severeStrength: severe jamming strength. severeProgress: progress into the severe-jamming range. These are native normalized results, not 0–15 redstone strength."
+          ],
+          "code": "Profile[jammerRpm=128.0, powerFraction=1.0, fullPowerRpm=128.0, alignmentDegrees=0.0, alignmentFactor=1.0, clusterSize=1, stackingFactor=1.0, effectivenessFactor=1.0, outerStrength=1.0, directionalStrength=1.0, severeStrength=1.0, severeProgress=1.0]"
         },
         {
           "heading": "Example",
@@ -1514,6 +1570,236 @@ window.AFN_DEVICE_CATALOG = {
           "code": "airship"
         }
       ]
+    },
+    {
+      "name": "Electric Motor",
+      "group": "Electro Energetics",
+      "description": "Actual and target speed (RPM), unlocked mode, load percentage and voltage (V). Target speed is empty in unlocked mode; internal codes are not RPM.",
+      "example": "64",
+      "sections": [
+        {
+          "heading": "Readings",
+          "paragraphs": [
+            "Actual and target speed (RPM), unlocked mode, load percentage and voltage (V). Target speed is empty in unlocked mode; internal codes are not RPM."
+          ]
+        },
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Attach a mailbox and select the required readings. Only selected fields are sampled. Numbers have no unit suffix; multi-select uses the standard mailbox JSON. No circuit resimulation or chunk loading is performed."
+          ]
+        },
+        {
+          "heading": "Example single-field output",
+          "code": "64"
+        }
+      ]
+    },
+    {
+      "name": "Resistor / Potentiometers / Capacitor / High Voltage Capacitor / Inductor",
+      "group": "Electro Energetics",
+      "description": "Configured resistance (ohms), capacitance (F, including High Voltage Capacitors) or inductance (H). Potentiometers also expose opening percentage; their resistance reading is the configured maximum, not instantaneous equivalent resistance.",
+      "example": "100",
+      "sections": [
+        {
+          "heading": "Readings",
+          "paragraphs": [
+            "Configured resistance (ohms), capacitance (F, including High Voltage Capacitors) or inductance (H). Potentiometers also expose opening percentage; their resistance reading is the configured maximum, not instantaneous equivalent resistance."
+          ]
+        },
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Attach a mailbox and select the required readings. Only selected fields are sampled. Numbers have no unit suffix; multi-select uses the standard mailbox JSON. No circuit resimulation or chunk loading is performed."
+          ]
+        },
+        {
+          "heading": "Example single-field output",
+          "code": "100"
+        }
+      ]
+    },
+    {
+      "name": "Creative Battery / Voltage Regulator / Converter",
+      "group": "Electro Energetics",
+      "description": "Target voltage (V). The regulator also exposes input/output voltage (V) and active power (W); the converter also exposes active power (W), preserving its native sign.",
+      "example": "230",
+      "sections": [
+        {
+          "heading": "Readings",
+          "paragraphs": [
+            "Target voltage (V). The regulator also exposes input/output voltage (V) and active power (W); the converter also exposes active power (W), preserving its native sign."
+          ]
+        },
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Attach a mailbox and select the required readings. Only selected fields are sampled. Numbers have no unit suffix; multi-select uses the standard mailbox JSON. No circuit resimulation or chunk loading is performed."
+          ]
+        },
+        {
+          "heading": "Example single-field output",
+          "code": "230"
+        }
+      ]
+    },
+    {
+      "name": "Transformer / Transformer Core / Variacs",
+      "group": "Electro Energetics",
+      "description": "Transformers expose configured ratio, primary/secondary voltage (V) and active power (W). Cores expose local winding turns, voltages and power. Both variacs expose maximum ratio and opening percentage.",
+      "example": "0.5",
+      "sections": [
+        {
+          "heading": "Readings",
+          "paragraphs": [
+            "Transformers expose configured ratio, primary/secondary voltage (V) and active power (W). Cores expose local winding turns, voltages and power. Both variacs expose maximum ratio and opening percentage."
+          ]
+        },
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Attach a mailbox and select the required readings. Only selected fields are sampled. Numbers have no unit suffix; multi-select uses the standard mailbox JSON. No circuit resimulation or chunk loading is performed."
+          ]
+        },
+        {
+          "heading": "Example single-field output",
+          "code": "0.5"
+        }
+      ]
+    },
+    {
+      "name": "Energy Meter / Tri-polar Energy Meter",
+      "group": "Electro Energetics",
+      "description": "Active power (W), total energy (kWh) and disconnected state (true/false). Read-only; billing totals and ownership are unchanged.",
+      "example": "1.25",
+      "sections": [
+        {
+          "heading": "Readings",
+          "paragraphs": [
+            "Active power (W), total energy (kWh) and disconnected state (true/false). Read-only; billing totals and ownership are unchanged."
+          ]
+        },
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Attach a mailbox and select the required readings. Only selected fields are sampled. Numbers have no unit suffix; multi-select uses the standard mailbox JSON. No circuit resimulation or chunk loading is performed."
+          ]
+        },
+        {
+          "heading": "Example single-field output",
+          "code": "1.25"
+        }
+      ]
+    },
+    {
+      "name": "Voltmeter / Ammeter / Frequency Meter / Synchroscope",
+      "group": "Electro Energetics",
+      "description": "Voltage magnitude (V), current magnitude (A) or frequency (Hz). The synchroscope exposes native phase offset (degrees) and phase-order match (true/false).",
+      "example": "230",
+      "sections": [
+        {
+          "heading": "Readings",
+          "paragraphs": [
+            "Voltage magnitude (V), current magnitude (A) or frequency (Hz). The synchroscope exposes native phase offset (degrees) and phase-order match (true/false)."
+          ]
+        },
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Attach a mailbox and select the required readings. Only selected fields are sampled. Numbers have no unit suffix; multi-select uses the standard mailbox JSON. No circuit resimulation or chunk loading is performed."
+          ]
+        },
+        {
+          "heading": "Example single-field output",
+          "code": "230"
+        }
+      ]
+    },
+    {
+      "name": "Accumulator",
+      "group": "Electro Energetics",
+      "description": "Total charge, nominal capacity and per-cell charge (C), plus state of charge (0–100%). Double-cell totals include both cells; cell 2 is 0 on single-cell devices. Charge is not FE or Wh.",
+      "example": "75",
+      "sections": [
+        {
+          "heading": "Readings",
+          "paragraphs": [
+            "Total charge, nominal capacity and per-cell charge (C), plus state of charge (0–100%). Double-cell totals include both cells; cell 2 is 0 on single-cell devices. Charge is not FE or Wh."
+          ]
+        },
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Attach a mailbox and select the required readings. Only selected fields are sampled. Numbers have no unit suffix; multi-select uses the standard mailbox JSON. No circuit resimulation or chunk loading is performed."
+          ]
+        },
+        {
+          "heading": "Example single-field output",
+          "code": "75"
+        }
+      ]
+    },
+    {
+      "name": "Electric Pump",
+      "group": "Electro Energetics",
+      "description": "Voltage magnitude (V) and actual speed (RPM). Speed follows native electrical supply; AFN does not fake power or target speed.",
+      "example": "32",
+      "sections": [
+        {
+          "heading": "Readings",
+          "paragraphs": [
+            "Voltage magnitude (V) and actual speed (RPM). Speed follows native electrical supply; AFN does not fake power or target speed."
+          ]
+        },
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Attach a mailbox and select the required readings. Only selected fields are sampled. Numbers have no unit suffix; multi-select uses the standard mailbox JSON. No circuit resimulation or chunk loading is performed."
+          ]
+        },
+        {
+          "heading": "Example single-field output",
+          "code": "32"
+        }
+      ]
+    },
+    {
+      "name": "High-voltage Switch / Fuse",
+      "group": "Electro Energetics",
+      "description": "The switch exposes the requested closed state and arcing as true/false. Closure is not immediate electrical connection: native movement/arcing still applies. Fuses expose rated current (A); reading does not repair a broken fuse.",
+      "example": "true",
+      "sections": [
+        {
+          "heading": "Readings",
+          "paragraphs": [
+            "The switch exposes the requested closed state and arcing as true/false. Closure is not immediate electrical connection: native movement/arcing still applies. Fuses expose rated current (A); reading does not repair a broken fuse."
+          ]
+        },
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Attach a mailbox and select the required readings. Only selected fields are sampled. Numbers have no unit suffix; multi-select uses the standard mailbox JSON. No circuit resimulation or chunk loading is performed."
+          ]
+        },
+        {
+          "heading": "Example single-field output",
+          "code": "true"
+        }
+      ]
+    },
+    {
+      "name": "Alternator Brushes / Three-phase Alternator Brushes",
+      "group": "Electro Energetics",
+      "description": "actual speed (RPM) and the native measured voltage magnitude (V). Reuses published readings without scanning the generator structure.",
+      "example": "230",
+      "sections": [
+        {
+          "heading": "Readings",
+          "paragraphs": [
+            "actual speed (RPM) and the native measured voltage magnitude (V). Reuses published readings without scanning the generator structure."
+          ]
+        }
+      ]
     }
   ],
   "write": [
@@ -1521,7 +1807,19 @@ window.AFN_DEVICE_CATALOG = {
       "name": "Nixie Tube",
       "group": "Create",
       "description": "Display a single column of text or numbers.",
-      "example": "Speed 128 RPM"
+      "example": "Speed 128 RPM",
+      "sections": [
+        {
+          "heading": "Content",
+          "paragraphs": [
+            "Display plain text or numbers. Display Board segment markers such as [w=...] do not apply."
+          ]
+        },
+        {
+          "heading": "Example",
+          "code": "Speed 128 RPM"
+        }
+      ]
     },
     {
       "name": "Display Board",
@@ -1532,13 +1830,11 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Line and segment arguments",
           "paragraphs": [
-            "[green], [red] and other dye-color prefixes set a line’s text color; [default] clears the assigned line color. [glow] enables glow and [noglow] disables it. Line breaks create separate display lines.",
-            "[manual] marks a handwritten line; [auto] returns that line to automatic text updates. Plain automatic text preserves an existing manual line; explicit formatting can take over that line.",
-            "{ ... | ... } splits a line into segments. Each segment may begin with [w=N,...]; w is width in character cells, 1–128. Chinese characters commonly require two cells.",
-            "cycle selects native character behavior: alphabet for ordinary text, numeric for digits, pixel for pixel/bar characters, instant for direct updates, and arrival_time/fluid_units/shortened_numbers for the corresponding native formats. Omitting cycle uses alphabet.",
-            "right aligns to the right edge; wide uses wider character cells; gap enables native section spacing; single enables the native single-flap option. Omitted flags are false."
+            "Each line break starts a display line. A leading color marker such as [red] or [红色] sets that line’s dye color; [default] restores the default. [glow]/[noglow] toggle glow; [manual]/[auto] select handwritten/automatic mode. Omitted line markers preserve existing settings.",
+            "{ segment | segment } splits one line into sections. A leading [w=N] sets a segment’s width to 1–128 character cells; omitted w uses its character count. Chinese characters usually occupy two cells. right right-aligns; wide uses wide character cells; gap adds trailing spacing; single treats the segment as one flap section.",
+            "cycle selects the character wheel: alphabet (default), numeric (digits), pixel (pixel graphics), arrival_time (arrival times), fluid_units (fluid units), shortened_numbers (abbreviated numbers) or instant (instant text). [numeric] is also accepted as shorthand. Match the width and wheel to the displayed text."
           ],
-          "code": "[green]{ [w=10,cycle=pixel] ██████▒▒▒▒ | [w=4,right] 60% }\n{ [w=4,cycle=numeric] 03 | [w=12,right] Copper Ingot | [w=6] Left }"
+          "code": "[green]{ [w=10,cycle=pixel] ██████▒▒▒▒ | [w=4,right] 60% }\n[red]Warning: bearing overheating\n[glow]Running\n{ [w=4,cycle=numeric] 03 | [w=12,right]Copper Ingot | [w=6] Left }"
         },
         {
           "heading": "Example",
@@ -1550,26 +1846,74 @@ window.AFN_DEVICE_CATALOG = {
       "name": "Sign",
       "group": "Vanilla",
       "description": "Write four lines through the display target, with up to 15 characters per line.",
-      "example": "Warehouse\nCopper Ingot\n128\nSufficient"
+      "example": "Warehouse\nCopper Ingot\n128\nSufficient",
+      "sections": [
+        {
+          "heading": "Content",
+          "paragraphs": [
+            "Line breaks produce up to four lines, each limited to 15 characters by the display target."
+          ]
+        },
+        {
+          "heading": "Example",
+          "code": "Warehouse\nCopper Ingot\n128\nSufficient"
+        }
+      ]
     },
     {
       "name": "Lectern",
       "group": "Vanilla",
       "description": "Write content into book pages. The display target splits long text into pages.",
-      "example": "Arrival notice\nNext: Factory"
+      "example": "Arrival notice\nNext: Factory",
+      "sections": [
+        {
+          "heading": "Content",
+          "paragraphs": [
+            "Write text into book pages, preserving line breaks. The display target paginates long text; no page JSON field is needed."
+          ]
+        },
+        {
+          "heading": "Example",
+          "code": "Arrival notice\nNext: Factory"
+        }
+      ]
     },
     {
       "name": "Display Link",
       "group": "Create",
       "description": "Relay content between a Mailbox and a display target. The link can also write content from other sources into a Mailbox.",
-      "example": "Attach a Display Link to the Mailbox, then point it at a Nixie Tube or Display Board."
+      "example": "Attach a Display Link to the Mailbox, then point it at a Nixie Tube or Display Board.",
+      "sections": [
+        {
+          "heading": "Content",
+          "paragraphs": [
+            "The attached face selects the source; the pointed end selects the display target. Mailbox content is passed as text. The target still controls capacity, line count and operating conditions."
+          ]
+        },
+        {
+          "heading": "Example",
+          "code": "Attach a Display Link to the Mailbox, then point it at a Nixie Tube or Display Board."
+        }
+      ]
     },
     {
       "name": "Dashboard",
       "group": "Create: Connected",
       "description": "Multiple editable pages, each displaying automatic output in a grid.",
       "example": "Stock 128",
-      "mod": "Create: Connected"
+      "mod": "Create: Connected",
+      "sections": [
+        {
+          "heading": "Content",
+          "paragraphs": [
+            "Write text into the selected dashboard page. Configure pages and grid cells on the Dashboard itself; channel text is not page-configuration JSON."
+          ]
+        },
+        {
+          "heading": "Example",
+          "code": "Stock 128"
+        }
+      ]
     },
     {
       "name": "Stock Ticker",
@@ -1657,16 +2001,9 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Field reference",
           "paragraphs": [
-            "items: requested stock list; each object uses id for a registry ID or name for a unique localized item name, and count for the requested quantity. A stock map such as {Apple:4} is also accepted.",
-            "items[].count: 1–4096 items per entry; at most 256 entries and 65536 items per request. Counts request new packaging, rather than setting an inventory value.",
-            "address: destination printed on the package; omitted address uses the Packager’s existing sign-based address.",
-            "allow_partial: true permits packaging available items when the complete order cannot be fulfilled; false is the default and rejects an incomplete order."
-          ]
-        },
-        {
-          "heading": "Example: request four apples",
-          "paragraphs": [
-            "Attach the receiving Mailbox to the Packager and enable Automatic Output. Deliver this command on its receive frequency and activate the channel. id identifies the item; count is the quantity for this request. A later request with count:2 requests two new apples."
+            "items: item requests using id for a registry ID or name for a unique item name, plus integer count from 1 to 4096. Up to 256 entries and 65536 items per request. A stock map such as {Apple:4} also works.",
+            "address: package destination, up to 25 characters. Omitted or empty text preserves the Packager’s sign- or computer-set address.",
+            "allow_partial: true permits partial packaging; omitted or false requires the full order. Unknown or ambiguous items reject the request and do not execute the previous item list."
           ],
           "code": "{\"items\":[{\"id\":\"minecraft:apple\",\"count\":4}],\"address\":\"East Warehouse\",\"allow_partial\":false}"
         }
@@ -1965,8 +2302,8 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Field reference",
           "paragraphs": [
-            "mode: tunnel_pave paves the tunnel floor, straight_fill fills directly below, and wide_fill fills a wider area.",
-            "material: registry ID of a valid placeable full block used for paving. Empty text or minecraft:air clears the filter; supplying material does not supply actual blocks."
+            "mode: tunnel_pave (0) clears blocks and paves; straight_fill (1) fills vertically below; wide_fill (2) fills below along the slope.",
+            "material: registry ID of a valid placeable full block used for paving. Empty text or minecraft:air clears the filter; actual materials must still be carried in the contraption. Omitted fields keep their current settings."
           ]
         },
         {
@@ -2016,27 +2353,23 @@ window.AFN_DEVICE_CATALOG = {
     {
       "name": "Sequenced Gearshift",
       "group": "Create",
-      "description": "Replace the program remotely. Use shorthand separated by newlines or semicolons, or steps JSON. Instructions are rotate, drive, delay, await and end; directions support forward/backward/fast_forward/fast_back. Up to five steps, including any automatically appended end step. Rotation: 1-360 degrees; drive: 1-128; delay: 1-600 ticks. Writing stops the old program without starting the new one; supply a separate redstone pulse.",
-      "example": "rotate 90 forward; delay 20; end",
+      "description": "Replace the program using newline- or semicolon-separated shorthand, or steps JSON. Commands: rotate, drive, delay, await, stop; directions: forward/back/fast_forward/fast_back. Up to five steps, including an appended stop. Rotation: 1–360 degrees; drive: 1–128 blocks; delay: 1–600 ticks. Writing stops the old program; use a separate redstone pulse to start.",
+      "example": "rotate 90 forward; delay 20; stop",
       "fields": "steps",
       "sections": [
         {
           "heading": "Field reference",
           "paragraphs": [
-            "steps: an array of instruction objects or a program string separated by semicolons/newlines. A replacement program stops the previous one; a separate redstone pulse starts it.",
-            "steps[].instruction: rotate rotates through an angle; drive moves a distance; delay waits for time; await waits for a new signal; end terminates the program.",
-            "steps[].value: rotate uses 1–360 degrees (default 90), drive uses 1–128 distance units (default 5), and delay uses 1–600 ticks (default 10). await/end need no value.",
-            "steps[].direction: forward, backward, fast_forward or fast_back for rotate/drive. Ordinary directions use the input speed; fast directions use twice that speed. Omitted movement direction uses forward.",
-            "At most five steps are stored. A missing end is appended automatically and counts toward that limit."
-          ]
-        },
-        {
-          "heading": "JSON program example",
-          "code": "{\"steps\":[{\"instruction\":\"rotate\",\"value\":90,\"direction\":\"forward\"},{\"instruction\":\"delay\",\"value\":20},{\"instruction\":\"end\"}]}"
+            "steps: a complete instruction string or object array. Writing replaces and stops the previous program; start it with a separate redstone pulse. At most five steps, including any automatically appended stop.",
+            "steps[].instruction: rotate turns through an angle; drive moves a distance; delay waits for time; await waits for redstone; stop ends the program.",
+            "steps[].value: rotate uses 1–360 degrees (default 90), drive 1–128 blocks (default 5), delay 1–600 ticks (default 10). await/stop omit value.",
+            "steps[].direction: forward, back, fast_forward or fast_back; defaults to forward. Only rotate/drive take a direction."
+          ],
+          "code": "{\"steps\":[{\"instruction\":\"rotate\",\"value\":90,\"direction\":\"forward\"},{\"instruction\":\"delay\",\"value\":20},{\"instruction\":\"stop\"}]}"
         },
         {
           "heading": "Example",
-          "code": "rotate 90 forward; delay 20; end"
+          "code": "rotate 90 forward; delay 20; stop"
         }
       ]
     },
@@ -2052,7 +2385,7 @@ window.AFN_DEVICE_CATALOG = {
           "heading": "Field reference",
           "paragraphs": [
             "name: displayed text, up to 32 characters, with newlines supported.",
-            "text_color: one of the native 16 dye/text colors, as an English color name or its device index 0–15.",
+            "text_color: native text-color name or index 0–15, such as yellow; arbitrary RGB values are not supported.",
             "glow: true enables glowing text; false disables it. Omitted fields retain their settings."
           ]
         },
@@ -2895,6 +3228,19 @@ window.AFN_DEVICE_CATALOG = {
       "anchor": "dynamic-filter",
       "sections": [
         {
+          "heading": "Field reference",
+          "paragraphs": [
+            "mode: disj (0) permits any matching rule; conj (1) requires all; deny (2) rejects matches. Omission keeps the saved mode; no saved mode defaults to disj.",
+            "names: item-name strings, such as [\"Apple\",\"Dirt\"]. items: registry-ID strings, such as [\"minecraft:apple\"]. tags: item-tag strings, such as [\"minecraft:logs\"]. Names and IDs use different fields.",
+            "attributes: complete Create attribute entries copied from the attribute editor. attribute is the native attribute object; inverted negates its test. Type-specific keys depend on the attribute; copy the exported object instead of guessing.",
+            "Quota rules are separate from matching rules: items may contain objects with id/name and count. id is a registry ID, name is an item name, and count is the maximum quantity allowed through, 1–4096. quota objects or item:quantity Maps also work; at most 32 entries.",
+            "total: combined quota, 0–65536; omitted or −1 adds no total limit. Quotas decrease by the quantity actually passed and reset when rewritten. truncated is stock-readout metadata, not a filtering rule.",
+            "Do not mix ordinary names/items/tags/attributes with quota rules or count lists. Empty rules permit nothing; invalid updates keep the old rules.",
+            "Ordinary names/items/tags lists and attributes each allow up to 32 entries. Names allow 64 characters; the complete rule document allows 4096 characters."
+          ],
+          "code": "{\"mode\":\"disj\",\"names\":[\"Apple\"],\"items\":[\"minecraft:bread\"],\"tags\":[\"minecraft:logs\"]}"
+        },
+        {
           "heading": "Item matching rules",
           "code": "mode:disj\nApple\nid:minecraft:bread\ntag:minecraft:logs"
         },
@@ -2910,25 +3256,6 @@ window.AFN_DEVICE_CATALOG = {
           "paragraphs": [
             "The filter does not receive while held. Empty rules allow nothing; invalid new rules preserve the previous configuration. Unconfigured output rules do not create evaluation work."
           ]
-        },
-        {
-          "heading": "Field reference",
-          "paragraphs": [
-            "mode: disj matches any rule, conj requires all rules, and deny rejects matches. Without a stored mode, matching defaults to disj.",
-            "names: array of displayed item names. items: array of item registry IDs. tags: array of item-tag IDs, with an optional leading #.",
-            "attributes: array of Create attribute entries copied from the filter’s attribute editor. Each entry contains an attribute object and its native inversion flag; the attribute type determines its additional fields.",
-            "attributes[].attribute: a Create attribute object; attribute.type is its registered type and remaining keys depend on that type. attributes[].inverted: true negates this attribute test, false tests normally. Copy exported attributes rather than guessing type-specific data.",
-            "Quota form: items becomes an array of objects with id/item/name selecting an item and count setting its allowance. A quota object or a plain stock map {Apple:2} is also accepted.",
-            "count: allowance per quota entry, 1–4096; total: additional combined passage limit, 0–65536; −1 or omission applies only individual allowances. Quota rules and ordinary mode/names/items/tags/attributes rules must not be mixed.",
-            "truncated: stock-list metadata accepted for compatibility; it is not another quota. An empty rule document permits nothing; an invalid update preserves existing rules."
-          ]
-        },
-        {
-          "heading": "JSON matching and quota examples",
-          "paragraphs": [
-            "The first document matches listed item IDs/tags. The second is a separate quota document: at most four apples may pass, with a combined total cap of three. Send one document at a time."
-          ],
-          "code": "{\"mode\":\"disj\",\"items\":[\"minecraft:apple\"],\"tags\":[\"minecraft:logs\"]}\n\n{\"items\":[{\"id\":\"minecraft:apple\",\"count\":4}],\"total\":3}"
         },
         {
           "heading": "Example",
@@ -3063,21 +3390,33 @@ window.AFN_DEVICE_CATALOG = {
       "mod": "Create: Flight Control ≥ 0.8.3",
       "sections": [
         {
-          "heading": "Field reference",
+          "heading": "Base and mouse-control fields",
           "paragraphs": [
-            "enabled: default controller-enabled state. forward: body-forward direction, north/east/south/west.",
-            "sensitivity: mouse sensitivity, 0.01–1. max_aim_angle: maximum mouse aim angle in degrees, 10–89.",
-            "pitch_p/pitch_d: pitch proportional/damping gains; yaw_p/yaw_d: yaw gains; roll_p/roll_d: roll gains. Each accepts 0–100.",
-            "max_pitch_acceleration/max_yaw_acceleration/max_roll_acceleration: native angular-acceleration caps for pitch/yaw/roll, each 0–100.",
-            "max_pitch_velocity/max_yaw_velocity/max_roll_velocity: pitch/yaw/roll native angular-speed caps, each 0–4π (approximately 12.5664).",
-            "max_bank_angle: maximum bank angle in degrees, 0–89. aggressive_turn_angle: angle at which full banking is reached, 1–180 degrees.",
-            "crosshair_distance: nose-crosshair distance, 0–1024.",
-            "redstone_pitch_p/redstone_pitch_d: redstone-control pitch gains; redstone_yaw_p/redstone_yaw_d: redstone-control yaw gains; redstone_roll_p/redstone_roll_d: redstone-control roll gains. Each accepts 0–100.",
-            "redstone_max_pitch_velocity/redstone_max_yaw_velocity/redstone_max_roll_velocity: redstone-control native angular-speed caps for each axis, 0–4π.",
-            "camera_y_offset: camera-center vertical offset, −16–16. target_y_offset: vertical reference offset for the mouse target circle, −0.4–0.4.",
-            "sync_max_angular_velocity: true enables native synchronization of redstone maximum angular speeds; false keeps the independent settings.",
-            "A bare pair such as 2,0.5 configures redstone_pitch_p/redstone_pitch_d. The other gains require their JSON keys or named axis groups; omitted fields retain their settings."
+            "enabled: default enabled state, true/false. forward: nose direction, north/east/south/west. Omitted fields keep their settings.",
+            "sensitivity: mouse sensitivity, 0.01–1. max_aim_angle: maximum aim angle, 10–89 degrees.",
+            "pitch_p/pitch_d, yaw_p/yaw_d and roll_p/roll_d: pitch, yaw and roll P/D gains, each 0–100. P responds to error; D damps changes and oscillation.",
+            "max_pitch_acceleration, max_yaw_acceleration, max_roll_acceleration: corresponding angular-acceleration caps, each 0–100 in native control units.",
+            "max_bank_angle: maximum bank, 0–89 degrees. aggressive_turn_angle: turn angle producing full banking, 1–180 degrees. crosshair_distance: nose-crosshair distance, 0–1024 blocks.",
+            "max_pitch_velocity, max_yaw_velocity, max_roll_velocity: corresponding angular-speed caps, each 0–4π in native units, not RPM."
           ]
+        },
+        {
+          "heading": "Redstone and camera fields",
+          "paragraphs": [
+            "redstone_pitch_p/redstone_pitch_d, redstone_yaw_p/redstone_yaw_d and redstone_roll_p/redstone_roll_d: independent redstone P/D gains for each axis, each 0–100.",
+            "redstone_max_pitch_velocity, redstone_max_yaw_velocity, redstone_max_roll_velocity: corresponding redstone angular-speed caps, 0–4π in native units.",
+            "camera_y_offset: camera-center vertical offset, −16–16. target_y_offset: mouse-target-circle reference offset, −0.4–0.4.",
+            "sync_max_angular_velocity: true enables native maximum-angular-speed synchronization; false disables it. Related behavior follows the Flight Control GUI.",
+            "Bare 2,0.4 sets redstone_pitch_p/redstone_pitch_d. Six values set redstone pitch P,D, yaw P,D, roll P,D in that order. pitch_pd/yaw_pd/roll_pd instead configure the mouse-control gain groups."
+          ],
+          "code": "{\"redstone_pitch_p\":2,\"redstone_pitch_d\":0.4,\"redstone_yaw_p\":2,\"redstone_yaw_d\":0.4,\"redstone_roll_p\":2,\"redstone_roll_d\":0.4}"
+        },
+        {
+          "heading": "Complete JSON field example",
+          "paragraphs": [
+            "These values demonstrate all keys, not recommended tuning. Remove keys you do not want to change."
+          ],
+          "code": "{\"enabled\":true,\"forward\":\"north\",\"sensitivity\":0.5,\"max_aim_angle\":45,\"pitch_p\":2,\"pitch_d\":0.4,\"yaw_p\":2,\"yaw_d\":0.4,\"roll_p\":2,\"roll_d\":0.4,\"max_pitch_acceleration\":10,\"max_yaw_acceleration\":10,\"max_roll_acceleration\":10,\"max_bank_angle\":30,\"aggressive_turn_angle\":45,\"crosshair_distance\":64,\"max_pitch_velocity\":1,\"max_yaw_velocity\":1,\"max_roll_velocity\":1,\"redstone_pitch_p\":2,\"redstone_pitch_d\":0.4,\"redstone_yaw_p\":2,\"redstone_yaw_d\":0.4,\"redstone_roll_p\":2,\"redstone_roll_d\":0.4,\"redstone_max_pitch_velocity\":1,\"redstone_max_yaw_velocity\":1,\"redstone_max_roll_velocity\":1,\"camera_y_offset\":0,\"target_y_offset\":0,\"sync_max_angular_velocity\":false}"
         },
         {
           "heading": "Example",
@@ -3167,38 +3506,37 @@ window.AFN_DEVICE_CATALOG = {
       "fields": "angle, min_angle, max_angle, action, target, target_id, mode",
       "sections": [
         {
-          "heading": "Angles, Limits and Actions",
+          "heading": "Angles, limits and actions",
           "paragraphs": [
-            "A bare number sets angle; JSON may contain only changed fields. angle/min_angle/max_angle accept -90 to 90 degrees, subject to actual device limits. action accepts move, stop and reset.",
-            "stop/reset affect the current action; original automatic fire control may take over again."
+            "angle: decimal pitch, −90–90 degrees; a bare number sets it. min_angle/max_angle: user limits in the same range, intersected with the actual cannon limits.",
+            "action: move (0) applies the angle, stop (1) stops the current action, reset (2) returns to zero. Use only move with angle. Angle/action commands do not request ballistic compensation.",
+            "Partial JSON keeps omitted settings. stop/reset affect the current action; native automatic fire control can take over again."
           ],
           "code": "{\"angle\":45,\"min_angle\":-90,\"max_angle\":90,\"action\":\"move\"}"
         },
         {
-          "heading": "World Targets and Firing Mode",
+          "heading": "World targets and firing modes",
           "paragraphs": [
-            "target uses world coordinates. A coordinate without mode defaults to aim_only and never fires. mode=manual_target permits firing only when original aiming, motion limits, ammunition and safe-zone conditions allow it. target_id selects an already detected radar contact rather than inventing one.",
-            "mode=auto or release returns control to the original radar without changing the Target Filter auto_target setting. Manual coordinates or angles do not guarantee automatic firing.",
-            "Coordinate modes are maintained only while the source channel is active and both endpoints are loaded; inactivity or unloading restores radar control. Ordinary angle, limit, filter, safe-zone and identity settings are saved once and do not require a sustained signal."
+            "target: absolute integer world [x,y,z], aimed at the block center. Decimal input truncates toward zero. Do not combine target with angle or target_id.",
+            "mode: aim_only (2, default with target) requests native compensated aiming without automatic fire. manual_target (1) permits firing when native aim, range, ammunition and safe-zone conditions pass. auto (0)/release (3) restore radar control and must not accompany target.",
+            "Coordinate control lasts only while the source channel is active and both endpoints are loaded. Inactivity/unloading restores radar control without changing the Target Filter auto_target switch. Ordinary angle, limit, filter, safe-zone and identity settings are saved once."
           ],
           "code": "{\"target\":[128,64,-32],\"mode\":\"aim_only\"}"
         },
         {
-          "heading": "Field reference",
+          "heading": "Example: compensated aiming at world coordinates",
           "paragraphs": [
-            "angle: controller pitch command in degrees, −90–90; a bare number sets it. min_angle/max_angle: user pitch limits in the same range, intersected with the assembled mount’s actual capabilities.",
-            "action: move applies angle, stop stops current controller movement, and reset returns to zero. These actions do not calculate a ballistic solution by themselves.",
-            "target: absolute world block coordinates [x,y,z]. The original Radar fire-control system calculates lead/drop and drives the native mount. This input currently uses integer block coordinates; decimals are truncated before the block center is targeted.",
-            "mode: aim_only (the default for target) uses native compensated aiming without enabling automatic fire; manual_target permits native fire control to shoot when its conditions pass. auto/release returns control to the original radar network.",
-            "target_id: the real ID of a contact already detected by the connected radar network. Read it from a Mailbox attached to the Network Controller or Radar Monitor: Target ID returns only the selected contact; Detailed Contacts contains each returned tracks[i].id.",
-            "target_id changes the connected network’s selected target and retains its tracking/motion data. It is not an AFN frequency, item ID or a name you invent. Do not combine it with target or with the coordinate-only aim_only/manual_target modes.",
-            "Coordinate control lasts while the source channel is active and both endpoints are loaded. Native ammunition, drive power, mount limits and safe zones remain effective. Angle readouts alone are not proof of a valid ballistic solution."
-          ]
+            "Assemble and power the Cannon Mount and native yaw/pitch controllers first. Point Mailbox Automatic Output at this controller, send the example and keep its source channel active. Coordinates are absolute world positions, not turret offsets.",
+            "Radar calculates lead and drop from the current muzzle, ammunition and motion, then drives the native controllers. Test with aim_only; switch to manual_target when firing should be allowed.",
+            "Without a valid ballistic solution, native control can initially aim in a straight line but does not allow this path to fire automatically. An angle reading alone does not prove a valid solution. Stop the source or send {\"mode\":\"release\"} to restore control; this is not a permanent cease-fire."
+          ],
+          "code": "{\"target\":[128,64,-32],\"mode\":\"aim_only\"}"
         },
         {
-          "heading": "Example: target ID received from a Mailbox",
+          "heading": "Example: track a real target ID",
           "paragraphs": [
-            "A source Mailbox attached to a Monitor/Network Controller selects only Target ID in Automatic Read. At this controller’s receiving Mailbox, use the output syntax below to turn the received ID into a selection command. See the Network Controller’s full target-ID example for obtaining candidate IDs."
+            "At a Network Controller or Radar Monitor, select only Target ID in the source Mailbox and check that its value is not empty. Point the receiving Mailbox at this controller and use the template below. For Detailed Contacts, use {\"target_id\":\"${$.tracks[0].id}\"} with an index you have verified.",
+            "target_id selects the real contact for the connected network and retains native tracking/motion prediction. It is not a frequency, player name, coordinate or invented ID. Send target_id alone in JSON, without aim_only/manual_target; firing follows the network filters. A missing network or unresolved/disappeared ID rejects selection. Repeated static coordinates are not equivalent to a tracked contact."
           ],
           "code": "{\"target_id\":\"${$[0]}\"}"
         }
@@ -3213,39 +3551,37 @@ window.AFN_DEVICE_CATALOG = {
       "fields": "angle, min_angle, max_angle, action, target, target_id, mode",
       "sections": [
         {
-          "heading": "Angles, Limits and Actions",
+          "heading": "Angles, limits and actions",
           "paragraphs": [
-            "A bare number sets angle; JSON may contain only changed fields. angle/min_angle/max_angle accept -90 to 90 degrees, subject to actual device limits. action accepts move, stop and reset.",
-            "stop/reset affect the current action; original automatic fire control may take over again."
+            "angle: decimal pitch, −90–90 degrees; a bare number sets it. min_angle/max_angle: user limits in the same range, intersected with the actual cannon limits.",
+            "action: move (0) applies the angle, stop (1) stops the current action, reset (2) returns to zero. Use only move with angle. Angle/action commands do not request ballistic compensation.",
+            "Partial JSON keeps omitted settings. stop/reset affect the current action; native automatic fire control can take over again."
           ],
           "code": "{\"angle\":45,\"min_angle\":-90,\"max_angle\":90,\"action\":\"move\"}"
         },
         {
-          "heading": "World Targets and Firing Mode",
+          "heading": "World targets and firing modes",
           "paragraphs": [
-            "target uses world coordinates. A coordinate without mode defaults to aim_only and never fires. mode=manual_target permits firing only when original aiming, motion limits, ammunition and safe-zone conditions allow it. target_id selects an already detected radar contact rather than inventing one.",
-            "mode=auto or release returns control to the original radar without changing the Target Filter auto_target setting. Manual coordinates or angles do not guarantee automatic firing.",
-            "Coordinate modes are maintained only while the source channel is active and both endpoints are loaded; inactivity or unloading restores radar control. Ordinary angle, limit, filter, safe-zone and identity settings are saved once and do not require a sustained signal."
+            "target: absolute integer world [x,y,z], aimed at the block center. Decimal input truncates toward zero. Do not combine target with angle or target_id.",
+            "mode: aim_only (2, default with target) requests native compensated aiming without automatic fire. manual_target (1) permits firing when native aim, range, ammunition and safe-zone conditions pass. auto (0)/release (3) restore radar control and must not accompany target.",
+            "Coordinate control lasts only while the source channel is active and both endpoints are loaded. Inactivity/unloading restores radar control without changing the Target Filter auto_target switch. Ordinary angle, limit, filter, safe-zone and identity settings are saved once."
           ],
           "code": "{\"target\":[128,64,-32],\"mode\":\"aim_only\"}"
         },
         {
-          "heading": "Field reference",
+          "heading": "Example: compensated aiming at world coordinates",
           "paragraphs": [
-            "angle: controller pitch command in degrees, −90–90; a bare number sets it. min_angle/max_angle: user pitch limits in the same range, intersected with the assembled mount’s actual capabilities.",
-            "action: move applies angle, stop stops current controller movement, and reset returns to zero. These actions do not calculate a ballistic solution by themselves.",
-            "target: absolute world block coordinates [x,y,z]. The original Radar fire-control system calculates lead/drop and drives the native mount. This input currently uses integer block coordinates; decimals are truncated before the block center is targeted.",
-            "mode: aim_only (the default for target) uses native compensated aiming without enabling automatic fire; manual_target permits native fire control to shoot when its conditions pass. auto/release returns control to the original radar network.",
-            "target_id: the real ID of a contact already detected by the connected radar network. Read it from a Mailbox attached to the Network Controller or Radar Monitor: Target ID returns only the selected contact; Detailed Contacts contains each returned tracks[i].id.",
-            "target_id changes the connected network’s selected target and retains its tracking/motion data. It is not an AFN frequency, item ID or a name you invent. Do not combine it with target or with the coordinate-only aim_only/manual_target modes.",
-            "Coordinate control lasts while the source channel is active and both endpoints are loaded. Native ammunition, drive power, mount limits and safe zones remain effective. Angle readouts alone are not proof of a valid ballistic solution.",
-            "The T-Pitch Controller can coordinate two weapon sides. Their actual aiming directions and firing readiness may differ; one axis readout does not represent both complete solutions."
-          ]
+            "Assemble and power the Cannon Mount and native yaw/pitch controllers first. Point Mailbox Automatic Output at this controller, send the example and keep its source channel active. Coordinates are absolute world positions, not turret offsets.",
+            "Radar calculates lead and drop from the current muzzle, ammunition and motion, then drives the native controllers. Test with aim_only; switch to manual_target when firing should be allowed.",
+            "Without a valid ballistic solution, native control can initially aim in a straight line but does not allow this path to fire automatically. An angle reading alone does not prove a valid solution. Stop the source or send {\"mode\":\"release\"} to restore control; this is not a permanent cease-fire."
+          ],
+          "code": "{\"target\":[128,64,-32],\"mode\":\"aim_only\"}"
         },
         {
-          "heading": "Example: target ID received from a Mailbox",
+          "heading": "Example: track a real target ID",
           "paragraphs": [
-            "A source Mailbox attached to a Monitor/Network Controller selects only Target ID in Automatic Read. At this controller’s receiving Mailbox, use the output syntax below to turn the received ID into a selection command. See the Network Controller’s full target-ID example for obtaining candidate IDs."
+            "At a Network Controller or Radar Monitor, select only Target ID in the source Mailbox and check that its value is not empty. Point the receiving Mailbox at this controller and use the template below. For Detailed Contacts, use {\"target_id\":\"${$.tracks[0].id}\"} with an index you have verified.",
+            "target_id selects the real contact for the connected network and retains native tracking/motion prediction. It is not a frequency, player name, coordinate or invented ID. Send target_id alone in JSON, without aim_only/manual_target; firing follows the network filters. A missing network or unresolved/disappeared ID rejects selection. Repeated static coordinates are not equivalent to a tracked contact."
           ],
           "code": "{\"target_id\":\"${$[0]}\"}"
         }
@@ -3260,69 +3596,48 @@ window.AFN_DEVICE_CATALOG = {
       "fields": "target_id, clear_target, detect_*, ignore_names, identification_code, target_*, auto_target, line_of_sight, prefer_high_arc, safe_zones, clear_safe_zones",
       "sections": [
         {
-          "heading": "Select or Clear a Target",
+          "heading": "Select or clear a target",
           "paragraphs": [
-            "target_id uses an ID returned by Detailed Contacts; bare text is also accepted. An empty string or clear_target=true clears selection. Active automatic targeting may select again after about 20 ticks; disable auto_target to stop automatic selection persistently."
+            "target_id: a real contact identity returned by Target ID for the selected contact, or tracks[i].id in Detailed Contacts for candidates. It is not a frequency, name or invented index. These devices accept a bare ID; empty text clears selection.",
+            "clear_target=true clears selection; false does nothing. Selection affects the whole network. With auto_target still enabled, native selection can resume after about 20 ticks; use auto_target=false to stop automatic selection persistently."
           ],
           "code": "{\"clear_target\":true}"
         },
         {
-          "heading": "Update Installed Filters",
+          "heading": "Installed filter fields",
           "paragraphs": [
-            "detect_player/detect_sable/detect_contraption/detect_mob/detect_projectile/detect_animal/detect_item update the Detection Filter; ignore_names and identification_code update the Identification Filter; target_player/target_contraption/target_mob/target_animal/target_projectile/auto_target/line_of_sight/prefer_high_arc update the Target Filter.",
-            "The relevant filter must already be installed. Missing cards reject the write; no items are created. Partial JSON retains unmentioned settings."
+            "Detection Filter: detect_player (players), detect_sable (Sable structures), detect_contraption (Create contraptions), detect_mob (hostile mobs), detect_projectile (projectiles), detect_animal (animals), detect_item (dropped items), all true/false.",
+            "Identification Filter: ignore_names is a list of names to ignore; identification_code is the code, up to 10 characters.",
+            "Target Filter: target_player (players), target_contraption (native structure category), target_mob (hostile mobs), target_animal (animals), target_projectile (projectiles), all true/false. Categories follow the installed Radar version.",
+            "auto_target toggles automatic selection; line_of_sight toggles its native sight rule; prefer_high_arc toggles preference for a high ballistic arc. All are Target Filter booleans and preserve other native fire-control checks.",
+            "Install the corresponding real filter first. Missing cards reject their settings; no cards are created. Partial JSON keeps omitted values."
           ],
           "code": "{\"detect_player\":true,\"detect_projectile\":true,\"auto_target\":false}"
         },
         {
-          "heading": "Replace or Clear Safe Zones",
+          "heading": "Safe zones",
           "paragraphs": [
-            "safe_zones replaces the zone list. from/to are inclusive world block coordinates; an empty list or clear_safe_zones=true clears all zones.",
-            "When an entry has structure, it must contain a loaded Sable structure UUID, and from/to become storage-local coordinates; the zone then moves with that structure."
+            "safe_zones replaces the full list, not appends. from/to are inclusive opposite world-block corners [x,y,z], with integer coordinates. [] or clear_safe_zones=true clears all zones; omitted fields keep the old zones.",
+            "Without structure, axes are world axes and zones stay fixed. structure must be a loaded Sable structure UUID; from/to then use its storage-local coordinates and the zone moves with that structure."
           ],
           "code": "{\"safe_zones\":[{\"from\":[0,60,0],\"to\":[16,80,16]}]}"
         },
         {
-          "heading": "Field reference",
+          "heading": "Example: relay a selected target",
           "paragraphs": [
-            "target_id: opaque text identifying a real radar contact. Obtain it from Detailed Contacts → tracks[i].id, or from Target ID after a target has been selected in the monitor. The receiving network must already contain that contact.",
-            "clear_target: true clears the current selection. target_id:\"\" also clears it. Automatic selection may resume after about 20 ticks if auto_target remains enabled.",
-            "detect_player: players; detect_sable: Sable structures; detect_contraption: Create contraptions; detect_mob: hostile mobs; detect_projectile: projectiles; detect_animal: animals; detect_item: dropped items. Each true/false updates that category in the installed Detection Filter.",
-            "ignore_names: ignored-name list in the installed Identification Filter; entries may be supplied as an array or delimited text. identification_code: identification-filter code, up to 10 characters.",
-            "target_player: players; target_contraption: structures/contraptions under the native mod’s category rules; target_mob: hostile mobs; target_animal: animals; target_projectile: projectiles. Each true/false changes that category in the Target Filter.",
-            "auto_target: whether the native Target Filter automatically chooses contacts. line_of_sight: whether its target-selection policy requires line of sight. prefer_high_arc: whether its ballistic selection prefers a high trajectory.",
-            "safe_zones: replacement list of no-fire zones. Each entry uses from:[x,y,z] and to:[x,y,z] as inclusive opposite world-block corners. [] replaces the list with no zones.",
-            "safe_zones[].structure: loaded Sable structure UUID. When supplied, from/to use that structure’s storage-local coordinates, so the zone moves with it. Omit structure for fixed world coordinates.",
-            "clear_safe_zones: true clears every safe zone. Omitted fields retain their settings; filter settings require the corresponding real card to be installed."
-          ]
-        },
-        {
-          "heading": "What target_id means and where to get it",
-          "paragraphs": [
-            "target_id is a detected contact’s identity string, often a UUID. It identifies a reported target, not an AFN frequency, item registry ID, coordinate or a player name you type yourself.",
-            "For the selected target: click a detected contact in the original Radar Monitor. Attach Mailbox A to that monitor or its Network Controller, enable Automatic Read and select only Target ID. The Mailbox value is the ID itself, with no JSON wrapper; if nothing is selected it is empty.",
-            "For all candidates: select only Detailed Contacts instead. Read tracks[i].id in the resulting JSON. Coordinate Array and Map JSON do not contain IDs. The UUID in the examples is illustrative: replace it with an actual returned ID."
-          ],
-          "code": "{\"tracks\":[{\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"position\":[128,64,-32],\"velocity\":[0,0,0]}],\"total_count\":1,\"returned_count\":1,\"truncated\":false}"
-        },
-        {
-          "heading": "Example: relay a monitor selection to another network",
-          "paragraphs": [
-            "1. Build and connect each native radar network normally. The receiving network must already detect the same contact; copying an ID does not create a new contact or bypass filters/safe zones.",
-            "2. On Mailbox A, attached to the source monitor, select only Target ID for Automatic Read and use frequency radar.lock. Select a contact in the monitor, check the ID in A’s value preview, then activate A.",
-            "3. Attach Mailbox B to the receiving Network Controller or Radar Monitor. Give it the same receive frequency, enable Automatic Output, and leave its output syntax empty. The bare ID is accepted there and selects that contact for the receiving network’s native turrets.",
-            "4. If B is attached to a Pitch or T-Pitch Controller, wrap the incoming ID with the template below; a bare number/text at those controllers is otherwise an angle command. Selection still affects the connected network. Use the network’s original firing settings; target_id does not accept aim_only/manual_target."
+            "Select a contact in the native Radar Monitor. Attach Mailbox A to that monitor or its Network Controller and select only Target ID in Automatic Read. Empty means no readable selection.",
+            "Give receiving Mailbox B the same frequency and point Automatic Output at the destination Network Controller or Radar Monitor. Use the template and activate A. The destination network must resolve that real contact; IDs do not create contacts or bypass native fire-control rules."
           ],
           "code": "{\"target_id\":\"${$[0]}\"}"
         },
         {
-          "heading": "Example: choose a contact from Detailed Contacts",
+          "heading": "Example: choose a candidate",
           "paragraphs": [
-            "On A, select only Detailed Contacts. The expression below outputs the first returned contact’s ID. To send a complete selection command instead, use the JSON template on the next line as an alternative output syntax.",
-            "tracks[0] is the first entry ordered by ID, not a nearest-target or danger-priority selector. With no returned contacts the expression has no valid target ID. Select another index only after inspecting the actual list.",
-            "If you select several readings, JSON has an outer object whose keys follow the runtime language labels. Use the actual preview’s keys; the direct $.tracks path shown here assumes Detailed Contacts is the only selection."
+            "Select only Detailed Contacts on the reading Mailbox. Inspect tracks to identify the intended contact by position/category. The template takes the first ID; [0] is ID-sort order, not nearest, most dangerous or selected.",
+            "Send the result to a receiving Mailbox that automatically outputs to this controller/monitor, then activate the source. Its network must resolve the ID; native compensation, tracking and filters handle the target.",
+            "Replace the index with one you verified, or use a constant such as {\"target_id\":\"f3b1a6a0-1dbd-4d59-9bd0-0d27bb230f79\"} after replacing the illustrative UUID with an actual readout. Multiple readings add localized outer keys, so inspect the preview instead of assuming $.tracks is at the root."
           ],
-          "code": "${$.tracks[0].id}\n\n{\"target_id\":\"${$.tracks[0].id}\"}"
+          "code": "{\"target_id\":\"${$.tracks[0].id}\"}"
         }
       ]
     },
@@ -3335,69 +3650,48 @@ window.AFN_DEVICE_CATALOG = {
       "fields": "target_id, clear_target, detect_*, ignore_names, identification_code, target_*, auto_target, line_of_sight, prefer_high_arc, safe_zones, clear_safe_zones",
       "sections": [
         {
-          "heading": "Select or Clear a Target",
+          "heading": "Select or clear a target",
           "paragraphs": [
-            "target_id uses an ID returned by Detailed Contacts; bare text is also accepted. An empty string or clear_target=true clears selection. Active automatic targeting may select again after about 20 ticks; disable auto_target to stop automatic selection persistently."
+            "target_id: a real contact identity returned by Target ID for the selected contact, or tracks[i].id in Detailed Contacts for candidates. It is not a frequency, name or invented index. These devices accept a bare ID; empty text clears selection.",
+            "clear_target=true clears selection; false does nothing. Selection affects the whole network. With auto_target still enabled, native selection can resume after about 20 ticks; use auto_target=false to stop automatic selection persistently."
           ],
           "code": "{\"clear_target\":true}"
         },
         {
-          "heading": "Update Installed Filters",
+          "heading": "Installed filter fields",
           "paragraphs": [
-            "detect_player/detect_sable/detect_contraption/detect_mob/detect_projectile/detect_animal/detect_item update the Detection Filter; ignore_names and identification_code update the Identification Filter; target_player/target_contraption/target_mob/target_animal/target_projectile/auto_target/line_of_sight/prefer_high_arc update the Target Filter.",
-            "The relevant filter must already be installed. Missing cards reject the write; no items are created. Partial JSON retains unmentioned settings."
+            "Detection Filter: detect_player (players), detect_sable (Sable structures), detect_contraption (Create contraptions), detect_mob (hostile mobs), detect_projectile (projectiles), detect_animal (animals), detect_item (dropped items), all true/false.",
+            "Identification Filter: ignore_names is a list of names to ignore; identification_code is the code, up to 10 characters.",
+            "Target Filter: target_player (players), target_contraption (native structure category), target_mob (hostile mobs), target_animal (animals), target_projectile (projectiles), all true/false. Categories follow the installed Radar version.",
+            "auto_target toggles automatic selection; line_of_sight toggles its native sight rule; prefer_high_arc toggles preference for a high ballistic arc. All are Target Filter booleans and preserve other native fire-control checks.",
+            "Install the corresponding real filter first. Missing cards reject their settings; no cards are created. Partial JSON keeps omitted values."
           ],
           "code": "{\"detect_player\":true,\"detect_projectile\":true,\"auto_target\":false}"
         },
         {
-          "heading": "Replace or Clear Safe Zones",
+          "heading": "Safe zones",
           "paragraphs": [
-            "safe_zones replaces the zone list. from/to are inclusive world block coordinates; an empty list or clear_safe_zones=true clears all zones.",
-            "When an entry has structure, it must contain a loaded Sable structure UUID, and from/to become storage-local coordinates; the zone then moves with that structure."
+            "safe_zones replaces the full list, not appends. from/to are inclusive opposite world-block corners [x,y,z], with integer coordinates. [] or clear_safe_zones=true clears all zones; omitted fields keep the old zones.",
+            "Without structure, axes are world axes and zones stay fixed. structure must be a loaded Sable structure UUID; from/to then use its storage-local coordinates and the zone moves with that structure."
           ],
           "code": "{\"safe_zones\":[{\"from\":[0,60,0],\"to\":[16,80,16]}]}"
         },
         {
-          "heading": "Field reference",
+          "heading": "Example: relay a selected target",
           "paragraphs": [
-            "target_id: opaque text identifying a real radar contact. Obtain it from Detailed Contacts → tracks[i].id, or from Target ID after a target has been selected in the monitor. The receiving network must already contain that contact.",
-            "clear_target: true clears the current selection. target_id:\"\" also clears it. Automatic selection may resume after about 20 ticks if auto_target remains enabled.",
-            "detect_player: players; detect_sable: Sable structures; detect_contraption: Create contraptions; detect_mob: hostile mobs; detect_projectile: projectiles; detect_animal: animals; detect_item: dropped items. Each true/false updates that category in the installed Detection Filter.",
-            "ignore_names: ignored-name list in the installed Identification Filter; entries may be supplied as an array or delimited text. identification_code: identification-filter code, up to 10 characters.",
-            "target_player: players; target_contraption: structures/contraptions under the native mod’s category rules; target_mob: hostile mobs; target_animal: animals; target_projectile: projectiles. Each true/false changes that category in the Target Filter.",
-            "auto_target: whether the native Target Filter automatically chooses contacts. line_of_sight: whether its target-selection policy requires line of sight. prefer_high_arc: whether its ballistic selection prefers a high trajectory.",
-            "safe_zones: replacement list of no-fire zones. Each entry uses from:[x,y,z] and to:[x,y,z] as inclusive opposite world-block corners. [] replaces the list with no zones.",
-            "safe_zones[].structure: loaded Sable structure UUID. When supplied, from/to use that structure’s storage-local coordinates, so the zone moves with it. Omit structure for fixed world coordinates.",
-            "clear_safe_zones: true clears every safe zone. Omitted fields retain their settings; filter settings require the corresponding real card to be installed."
-          ]
-        },
-        {
-          "heading": "What target_id means and where to get it",
-          "paragraphs": [
-            "target_id is a detected contact’s identity string, often a UUID. It identifies a reported target, not an AFN frequency, item registry ID, coordinate or a player name you type yourself.",
-            "For the selected target: click a detected contact in the original Radar Monitor. Attach Mailbox A to that monitor or its Network Controller, enable Automatic Read and select only Target ID. The Mailbox value is the ID itself, with no JSON wrapper; if nothing is selected it is empty.",
-            "For all candidates: select only Detailed Contacts instead. Read tracks[i].id in the resulting JSON. Coordinate Array and Map JSON do not contain IDs. The UUID in the examples is illustrative: replace it with an actual returned ID."
-          ],
-          "code": "{\"tracks\":[{\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"position\":[128,64,-32],\"velocity\":[0,0,0]}],\"total_count\":1,\"returned_count\":1,\"truncated\":false}"
-        },
-        {
-          "heading": "Example: relay a monitor selection to another network",
-          "paragraphs": [
-            "1. Build and connect each native radar network normally. The receiving network must already detect the same contact; copying an ID does not create a new contact or bypass filters/safe zones.",
-            "2. On Mailbox A, attached to the source monitor, select only Target ID for Automatic Read and use frequency radar.lock. Select a contact in the monitor, check the ID in A’s value preview, then activate A.",
-            "3. Attach Mailbox B to the receiving Network Controller or Radar Monitor. Give it the same receive frequency, enable Automatic Output, and leave its output syntax empty. The bare ID is accepted there and selects that contact for the receiving network’s native turrets.",
-            "4. If B is attached to a Pitch or T-Pitch Controller, wrap the incoming ID with the template below; a bare number/text at those controllers is otherwise an angle command. Selection still affects the connected network. Use the network’s original firing settings; target_id does not accept aim_only/manual_target."
+            "Select a contact in the native Radar Monitor. Attach Mailbox A to that monitor or its Network Controller and select only Target ID in Automatic Read. Empty means no readable selection.",
+            "Give receiving Mailbox B the same frequency and point Automatic Output at the destination Network Controller or Radar Monitor. Use the template and activate A. The destination network must resolve that real contact; IDs do not create contacts or bypass native fire-control rules."
           ],
           "code": "{\"target_id\":\"${$[0]}\"}"
         },
         {
-          "heading": "Example: choose a contact from Detailed Contacts",
+          "heading": "Example: choose a candidate",
           "paragraphs": [
-            "On A, select only Detailed Contacts. The expression below outputs the first returned contact’s ID. To send a complete selection command instead, use the JSON template on the next line as an alternative output syntax.",
-            "tracks[0] is the first entry ordered by ID, not a nearest-target or danger-priority selector. With no returned contacts the expression has no valid target ID. Select another index only after inspecting the actual list.",
-            "If you select several readings, JSON has an outer object whose keys follow the runtime language labels. Use the actual preview’s keys; the direct $.tracks path shown here assumes Detailed Contacts is the only selection."
+            "Select only Detailed Contacts on the reading Mailbox. Inspect tracks to identify the intended contact by position/category. The template takes the first ID; [0] is ID-sort order, not nearest, most dangerous or selected.",
+            "Send the result to a receiving Mailbox that automatically outputs to this controller/monitor, then activate the source. Its network must resolve the ID; native compensation, tracking and filters handle the target.",
+            "Replace the index with one you verified, or use a constant such as {\"target_id\":\"f3b1a6a0-1dbd-4d59-9bd0-0d27bb230f79\"} after replacing the illustrative UUID with an actual readout. Multiple readings add localized outer keys, so inspect the preview instead of assuming $.tracks is at the root."
           ],
-          "code": "${$.tracks[0].id}\n\n{\"target_id\":\"${$.tracks[0].id}\"}"
+          "code": "{\"target_id\":\"${$.tracks[0].id}\"}"
         }
       ]
     },
@@ -3489,6 +3783,360 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Example",
           "code": "{\"powered\":true}"
+        }
+      ]
+    },
+    {
+      "name": "Electric Motor (all colours)",
+      "group": "Electro Energetics",
+      "description": "speed: integer RPM from -256 to 256; the sign selects direction and 0 stops. Writing selects the native fixed-speed mode; electrical power and usable stress capacity are still required.",
+      "example": "64",
+      "sections": [
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+          ]
+        },
+        {
+          "heading": "Parameter",
+          "paragraphs": [
+            "speed: integer RPM from -256 to 256; the sign selects direction and 0 stops. Writing selects the native fixed-speed mode; electrical power and usable stress capacity are still required."
+          ]
+        },
+        {
+          "heading": "Examples",
+          "code": "64\n{\"speed\":64}"
+        }
+      ]
+    },
+    {
+      "name": "Resistor / Creative Resistor",
+      "group": "Electro Energetics",
+      "description": "resistance: 0–1000000 ohms, in 0.001-ohm steps.",
+      "example": "100",
+      "sections": [
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+          ]
+        },
+        {
+          "heading": "Parameter",
+          "paragraphs": [
+            "resistance: 0–1000000 ohms, in 0.001-ohm steps."
+          ]
+        },
+        {
+          "heading": "Examples",
+          "code": "100\n{\"resistance\":100}"
+        }
+      ]
+    },
+    {
+      "name": "Potentiometer",
+      "group": "Electro Energetics",
+      "description": "resistance: maximum resistance, 0–1000000 ohms in 0.001-ohm steps. Kinetic rotation still controls the wiper position.",
+      "example": "100",
+      "sections": [
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+          ]
+        },
+        {
+          "heading": "Parameter",
+          "paragraphs": [
+            "resistance: maximum resistance, 0–1000000 ohms in 0.001-ohm steps. Kinetic rotation still controls the wiper position."
+          ]
+        },
+        {
+          "heading": "Examples",
+          "code": "100\n{\"resistance\":100}"
+        }
+      ]
+    },
+    {
+      "name": "Redstone Potentiometer",
+      "group": "Electro Energetics",
+      "description": "resistance: maximum resistance, 0–1000000 ohms in 0.001-ohm steps. Redstone still controls the wiper position.",
+      "example": "100",
+      "sections": [
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+          ]
+        },
+        {
+          "heading": "Parameter",
+          "paragraphs": [
+            "resistance: maximum resistance, 0–1000000 ohms in 0.001-ohm steps. Redstone still controls the wiper position."
+          ]
+        },
+        {
+          "heading": "Examples",
+          "code": "100\n{\"resistance\":100}"
+        }
+      ]
+    },
+    {
+      "name": "Capacitor",
+      "group": "Electro Energetics",
+      "description": "capacitance: 0–1 F in 0.000000001-F steps. For example, 0.000001 means 1 μF.",
+      "example": "1e-06",
+      "sections": [
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+          ]
+        },
+        {
+          "heading": "Parameter",
+          "paragraphs": [
+            "capacitance: 0–1 F in 0.000000001-F steps. For example, 0.000001 means 1 μF."
+          ]
+        },
+        {
+          "heading": "Examples",
+          "code": "1e-06\n{\"capacitance\":1e-06}"
+        }
+      ]
+    },
+    {
+      "name": "Inductor",
+      "group": "Electro Energetics",
+      "description": "inductance: 0–1 H in 0.000000001-H steps. For example, 0.001 means 1 mH.",
+      "example": "0.001",
+      "sections": [
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+          ]
+        },
+        {
+          "heading": "Parameter",
+          "paragraphs": [
+            "inductance: 0–1 H in 0.000000001-H steps. For example, 0.001 means 1 mH."
+          ]
+        },
+        {
+          "heading": "Examples",
+          "code": "0.001\n{\"inductance\":0.001}"
+        }
+      ]
+    },
+    {
+      "name": "Creative Battery",
+      "group": "Electro Energetics",
+      "description": "voltage: target voltage, 0–1000000 V in 0.001-V steps.",
+      "example": "230",
+      "sections": [
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+          ]
+        },
+        {
+          "heading": "Parameter",
+          "paragraphs": [
+            "voltage: target voltage, 0–1000000 V in 0.001-V steps."
+          ]
+        },
+        {
+          "heading": "Examples",
+          "code": "230\n{\"voltage\":230}"
+        }
+      ]
+    },
+    {
+      "name": "Voltage Regulator",
+      "group": "Electro Energetics",
+      "description": "voltage: target output voltage, 0–1000000 V in 0.001-V steps. Actual output depends on supply and load.",
+      "example": "230",
+      "sections": [
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+          ]
+        },
+        {
+          "heading": "Parameter",
+          "paragraphs": [
+            "voltage: target output voltage, 0–1000000 V in 0.001-V steps. Actual output depends on supply and load."
+          ]
+        },
+        {
+          "heading": "Examples",
+          "code": "230\n{\"voltage\":230}"
+        }
+      ]
+    },
+    {
+      "name": "Converter",
+      "group": "Electro Energetics",
+      "description": "voltage: target voltage, 0–4320 V, rounded to the native 10-V steps. It does not modify stored energy or FE directly.",
+      "example": "240",
+      "sections": [
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+          ]
+        },
+        {
+          "heading": "Parameter",
+          "paragraphs": [
+            "voltage: target voltage, 0–4320 V, rounded to the native 10-V steps. It does not modify stored energy or FE directly."
+          ]
+        },
+        {
+          "heading": "Examples",
+          "code": "240\n{\"voltage\":240}"
+        }
+      ]
+    },
+    {
+      "name": "Transformer",
+      "group": "Electro Energetics",
+      "description": "ratio: the numerical ratio shown by the native panel, 0.02–50. Enter 0.5 for 1 / 2; it is rounded to the nearest native ratio preset.",
+      "example": "0.5",
+      "sections": [
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+          ]
+        },
+        {
+          "heading": "Parameter",
+          "paragraphs": [
+            "ratio: the numerical ratio shown by the native panel, 0.02–50. Enter 0.5 for 1 / 2; it is rounded to the nearest native ratio preset."
+          ]
+        },
+        {
+          "heading": "Examples",
+          "code": "0.5\n{\"ratio\":0.5}"
+        }
+      ]
+    },
+    {
+      "name": "Transformer Core",
+      "group": "Electro Energetics",
+      "description": "turns: winding turns on this core, an integer from 1 to 100. The opposing core is unchanged; the native circuit updates the combined ratio.",
+      "example": "20",
+      "sections": [
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+          ]
+        },
+        {
+          "heading": "Parameter",
+          "paragraphs": [
+            "turns: winding turns on this core, an integer from 1 to 100. The opposing core is unchanged; the native circuit updates the combined ratio."
+          ]
+        },
+        {
+          "heading": "Examples",
+          "code": "20\n{\"turns\":20}"
+        }
+      ]
+    },
+    {
+      "name": "Variac",
+      "group": "Electro Energetics",
+      "description": "ratio: maximum ratio, 0.1–2 rounded to 0.1 steps. Kinetic rotation still controls opening; the effective winding ratio depends on maximum ratio and opening.",
+      "example": "1.2",
+      "sections": [
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+          ]
+        },
+        {
+          "heading": "Parameter",
+          "paragraphs": [
+            "ratio: maximum ratio, 0.1–2 rounded to 0.1 steps. Kinetic rotation still controls opening; the effective winding ratio depends on maximum ratio and opening."
+          ]
+        },
+        {
+          "heading": "Examples",
+          "code": "1.2\n{\"ratio\":1.2}"
+        }
+      ]
+    },
+    {
+      "name": "Redstone Variac",
+      "group": "Electro Energetics",
+      "description": "ratio: maximum ratio, 0.1–2 rounded to 0.1 steps. Redstone still controls opening.",
+      "example": "1.2",
+      "sections": [
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+          ]
+        },
+        {
+          "heading": "Parameter",
+          "paragraphs": [
+            "ratio: maximum ratio, 0.1–2 rounded to 0.1 steps. Redstone still controls opening."
+          ]
+        },
+        {
+          "heading": "Examples",
+          "code": "1.2\n{\"ratio\":1.2}"
+        }
+      ]
+    },
+    {
+      "name": "High Voltage Switch",
+      "group": "Electro Energetics",
+      "description": "connected: true requests closure; false opens. Uses native movement and arcing, so requested closure does not mean immediate electrical connection. External redstone can override the request. The setting persists after the channel deactivates; send false to open.",
+      "example": "true",
+      "sections": [
+        {
+          "heading": "Parameter",
+          "paragraphs": [
+            "connected: true requests closure; false opens. Uses native movement and arcing, so requested closure does not mean immediate electrical connection. External redstone can override the request. The setting persists after the channel deactivates; send false to open."
+          ]
+        },
+        {
+          "heading": "Examples",
+          "code": "true\n{\"connected\":false}"
+        }
+      ]
+    },
+    {
+      "name": "High Voltage Capacitor",
+      "group": "Electro Energetics",
+      "description": "capacitance: 0–1 F in 0.000000001-F steps. For example, 0.000001 means 1 μF.",
+      "example": "1e-06",
+      "sections": [
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+          ]
+        },
+        {
+          "heading": "Parameter",
+          "paragraphs": [
+            "capacitance: 0–1 F in 0.000000001-F steps. For example, 0.000001 means 1 μF."
+          ]
+        },
+        {
+          "heading": "Examples",
+          "code": "1e-06\n{\"capacitance\":1e-06}"
         }
       ]
     }
