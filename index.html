@@ -2,10 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3e8cb">
-<meta name="description" content="AFN WIKI 1.8.6：万物互联，让数据随心流动。频率与鉴权、桥接器、信箱输入输出、机械配置、信道输出语法、地图、寻呼机及 CC:Tweaked。">
+<meta name="description" content="AFN WIKI 1.8.9：万物互联，让数据随心流动。频率与鉴权、桥接器、信箱输入输出、机械配置、信道输出语法、地图、寻呼机及 CC:Tweaked。">
 <title>AFN WIKI · 万物互联，让数据随心流动</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/wiki.css?v=4">
-<script src="assets/device-catalog.js?v=6ce3caace46b" defer></script><script src="assets/syntax-catalog.js?v=1.8.6" defer></script><script src="assets/wiki.js?v=1.8.6" defer></script>
+<script src="assets/device-catalog.js?v=6ce3caace46b" defer></script><script src="assets/syntax-catalog.js?v=1.8.9" defer></script><script src="assets/wiki.js?v=1.8.9" defer></script>
 <script data-goatcounter="https://2335987512.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -26,7 +26,7 @@
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="topbar">
 <a class="brand" href="#welcome" aria-label="AFN WIKI 首页"><span class="brand-gear"><svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><use href="#i-gear"/></svg></span><span class="brand-copy"><b>AFN<span class="brand-dot">.</span></b><small>高级频段网络</small></span></a>
-<span class="top-title">AFN WIKI <span class="version">v1.8.6</span></span>
+<span class="top-title">AFN WIKI <span class="version">v1.8.9</span></span>
 <button class="search-trigger" id="open-search"><svg class="icon"><use href="#i-search"/></svg><span>搜索设备、语法与用法…</span><kbd>/</kbd></button>
 <a class="top-link" href="index.en.html" hreflang="en" lang="en">EN</a><button class="icon-button content-toggle" id="content-toggle" aria-expanded="false" aria-controls="main" title="展开全部内容" aria-label="展开全部内容"><svg class="icon"><use href="#i-gear"/></svg></button><button class="icon-button menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="sidebar" aria-label="打开目录"><svg class="icon"><use href="#i-book"/></svg></button>
 <div class="reading-track"><span id="reading-progress"></span></div>
@@ -58,7 +58,7 @@
 <a href="#faq"><svg class="icon"><use href="#i-book"/></svg>兼容与常见问题</a>
 </nav><div class="sidebar-note"><span class="paperclip"></span><b>一个地址，许多可能。</b><p>让红石传信号，<br>让信道也传递信息。</p><svg class="note-gear"><use href="#i-gear"/></svg></div><div class="sidebar-links"><a href="README.zh-CN.md">中文概览 ↗</a><a href="FUNCTIONS.md">Lua 完整参考 ↗</a><a href="https://space.bilibili.com/396190439" target="_blank" rel="noopener noreferrer">B站 · 看看实际玩法 ↗</a></div></aside>
 <main id="main">
-<section class="hero chapter" id="welcome" aria-labelledby="hero-title"><div class="hero-copy"><span class="eyebrow"><span></span> CREATE: ADVANCED FREQUENCY NETWORK</span><h1 id="hero-title">万物互联，<br><span class="scribble">让数据随心流动</span></h1><p>用频率管理无线红石信号，用信道传递数据。<br>从远程开关到智能控制，使用AFN让你的一切设备智能协同工作。</p><div class="hero-actions"><a class="button primary" href="AGENT.md">精简agent文档 <svg class="icon"><use href="#i-arrow"/></svg></a><a class="button" href="FUNCTIONS.md">lua函数手册</a></div><div class="compat-strip"><span>MINECRAFT <b>1.21.1</b></span><i></i><span>NEOFORGE <b>21.1.218+</b></span><i></i><span>CREATE <b>6.0.0+</b></span></div></div><div class="hero-art"><div class="art-frame"><img src="assets/workshop-hero.webp" alt="卡通机械工坊：黄铜无线控制台、寻呼机、齿轮与运送包裹的动力臂" width="1536" height="1024" fetchpriority="high"><div class="art-label"><span class="status-light"></span>v1.8.6</div></div><span class="art-sticker">2026-11-10</span><svg class="floating-gear gear-one"><use href="#i-gear"/></svg><svg class="floating-gear gear-two"><use href="#i-gear"/></svg><span class="spark spark-one">✦</span><span class="spark spark-two">✧</span></div></section>
+<section class="hero chapter" id="welcome" aria-labelledby="hero-title"><div class="hero-copy"><span class="eyebrow"><span></span> CREATE: ADVANCED FREQUENCY NETWORK</span><h1 id="hero-title">万物互联，<br><span class="scribble">让数据随心流动</span></h1><p>用频率管理无线红石信号，用信道传递数据。<br>从远程开关到智能控制，使用AFN让你的一切设备智能协同工作。</p><div class="hero-actions"><a class="button primary" href="AGENT.md">精简agent文档 <svg class="icon"><use href="#i-arrow"/></svg></a><a class="button" href="FUNCTIONS.md">lua函数手册</a></div><div class="compat-strip"><span>MINECRAFT <b>1.21.1</b></span><i></i><span>NEOFORGE <b>21.1.218+</b></span><i></i><span>CREATE <b>6.0.0+</b></span></div></div><div class="hero-art"><div class="art-frame"><img src="assets/workshop-hero.webp" alt="卡通机械工坊：黄铜无线控制台、寻呼机、齿轮与运送包裹的动力臂" width="1536" height="1024" fetchpriority="high"><div class="art-label"><span class="status-light"></span>v1.8.9</div></div><span class="art-sticker">2026-11-17</span><svg class="floating-gear gear-one"><use href="#i-gear"/></svg><svg class="floating-gear gear-two"><use href="#i-gear"/></svg><span class="spark spark-one">✦</span><span class="spark spark-two">✧</span></div></section>
 
 <div class="intro-ribbon"><span>组织频率</span><svg class="icon"><use href="#i-arrow"/></svg><span>传递数据</span><svg class="icon"><use href="#i-arrow"/></svg><span>联动设备</span><b>万物互联，从 AFN 开始。</b></div>
 
@@ -393,7 +393,7 @@ local result = afn.pulse("door")
 assert(result.success, result.error)</code></pre><div class="split-grid compact"><article><h3>屏幕也能编程</h3><p><code>afn.screen()</code> / <code>afn.set_screen()</code> 管理屏幕；<code>afn.display()</code> / <code>afn.set_display()</code> 设置信道选区、模式、交互与样式。改写数据和激活分别调用。</p></article><article><h3>还有两条接入路径</h3><p>Synaxis 连接激活、值输入和值输出端口。附属模组使用公共 Channel API 接入端点、权限与长信号；开发文档位于项目 Channel SDK。</p></article></div><a class="button primary reference-link" href="FUNCTIONS.md">打开完整 Lua 函数手册 <svg class="icon"><use href="#i-arrow"/></svg></a><details class="fold cc-reference" id="cc-reference"><summary><span>在此阅读完整 API、返回值、事件与错误码</span><span class="fold-sign">+</span></summary><div class="fold-content" id="cc-body">
 <!-- CC_REFERENCE_START -->
 <h1 id="afn-lua">AFN 桥接器 Lua 函数手册</h1>
-<p><strong>适用版本：AFN 1.8.6。</strong> <a href="./index.html">AFN WIKI</a> · <a href="./README.zh-CN.md">中文总览</a> · <a href="./README.md">English overview</a></p>
+<p><strong>适用版本：AFN 1.8.9。</strong> <a href="./index.html">AFN WIKI</a> · <a href="./README.zh-CN.md">中文总览</a> · <a href="./README.md">English overview</a></p>
 <p><code>require("afn")</code> 包与 raw <code>afn_bridge</code> 外设的函数、权限、事件、错误码及兼容字段参考。</p>
 <h2 id="_1">五分钟入门</h2>
 <h3 id="1">1. 信道结构</h3>
@@ -2014,7 +2014,7 @@ assert(p, &quot;no AFN bridge&quot;)
 
 <section class="chapter" id="faq" data-title="兼容 常见问题 前置 模组 版本 CC Tweaked Dashpanels Synaxis CreateImprove 飞控 航空学 Sable Photomancy NetMusic SFN API SDK 交流 柴油动力 柴油引擎 模块柴油引擎 大型柴油引擎 化学炮塔 化学喷雾器 可控燃烧室 抽油机"><div class="section-heading"><span class="chapter-number">17</span><div><span class="eyebrow">BEFORE YOU GO</span><h2>兼容与常见问题</h2></div></div>
 <details class="fold"><summary><span>哪些模组已兼容或接入 AFN？需要什么版本？</span><span class="fold-sign">+</span></summary><div class="fold-content">
-<p>AFN 1.8.6 的基础环境为 <b>Minecraft 1.21.1、NeoForge 21.1.218+、Java 21</b>。下表的“可选”表示按需安装，缺少它们仍可使用 AFN 基础功能。</p>
+<p>AFN 1.8.9 的基础环境为 <b>Minecraft 1.21.1、NeoForge 21.1.218+、Java 21</b>。下表的“可选”表示按需安装，缺少它们仍可使用 AFN 基础功能。</p>
 <div class="table-wrap compatibility-table"><table><thead><tr><th>模组</th><th>必需性</th><th>联动与版本条件</th></tr></thead><tbody>
 <tr><td><a href="https://modrinth.com/mod/create" target="_blank" rel="noopener noreferrer">Create</a></td><td>必需</td><td><code>6.0.0+</code>；提供红石网络、物流、显示与设备基础。</td></tr>
 <tr><td><a href="https://modrinth.com/mod/cc-tweaked" target="_blank" rel="noopener noreferrer">CC:Tweaked</a></td><td>可选</td><td><code>1.118 ≤ 版本 &lt; 2</code>；桥接器外设与 <code>afn</code> Lua API。</td></tr>
@@ -2041,7 +2041,7 @@ assert(p, &quot;no AFN bridge&quot;)
 <details class="fold"><summary><span>AFN 后续会往什么方向发展？</span><span class="fold-sign">+</span></summary><div class="fold-content"><p>万物互联是 AFN 的目标：让不同模组的设备共享数据、响应指令，组成玩家自己的智能系统。</p><p>接下来会继续兼容更多模组，并进一步开放适配能力。AFN 从内部完善连接，其他模组作者从外部通过 API 扩展信道体系，双方一起发力——让更多设备接上线，让数据流动起来，让玩家的创意走得更远！</p></div></details>
 <details class="fold"><summary><span>后续在哪里讨论与交流？</span><span class="fold-sign">+</span></summary><div class="fold-content"><p>WIKI后续也许会开放交流群，视情况而定</p></div></details>
 <div class="closing-note"><svg><use href="#i-gear"/></svg><div><h3>让更多设备连接起来</h3><p>从一块频段板开始，让数据在设备之间流动。</p></div><a class="button" href="#quickstart">回到第一步 ↑</a></div></section>
-<footer><a class="footer-brand" href="#welcome">AFN<span>.</span></a><p>Create: Advanced Frequency Network · AFN WIKI 1.8.6<br>Neoforge 1.21.1 · 万物互联，让数据随心流动 </p><div><a href="README.zh-CN.md">中文概览</a><a href="index.en.html" hreflang="en" lang="en">English</a><a href="https://space.bilibili.com/396190439" target="_blank" rel="noopener noreferrer">B站</a></div></footer>
+<footer><a class="footer-brand" href="#welcome">AFN<span>.</span></a><p>Create: Advanced Frequency Network · AFN WIKI 1.8.9<br>Neoforge 1.21.1 · 万物互联，让数据随心流动 </p><div><a href="README.zh-CN.md">中文概览</a><a href="index.en.html" hreflang="en" lang="en">English</a><a href="https://space.bilibili.com/396190439" target="_blank" rel="noopener noreferrer">B站</a></div></footer>
 </main></div>
 <dialog id="search-dialog" aria-labelledby="search-title"><div class="search-dialog-header"><h2 id="search-title">搜索 AFN WIKI</h2><button class="icon-button" id="close-search" aria-label="关闭搜索"><svg class="icon"><use href="#i-close"/></svg></button></div><label class="dialog-search"><svg class="icon"><use href="#i-search"/></svg><input id="global-search" type="search" placeholder="信箱、动力臂、number、地图…" autocomplete="off" aria-label="搜索全部手册"></label><p class="search-hint">章节、设备与函数，放在一处检索。</p><div id="search-results" role="region" aria-label="搜索结果"></div><div class="dialog-footer"><span>选择结果前往对应内容</span><kbd>ESC 关闭</kbd></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div><noscript><div class="noscript-note">正文可直接阅读；设备 / 函数目录和搜索需启用 JavaScript。完整参考也可阅读同目录的 Markdown。</div></noscript>

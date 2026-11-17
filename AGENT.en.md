@@ -1,6 +1,6 @@
 # AFN Compact Agent Reference
 
-**AFN 1.8.6 · Create: Advanced Frequency Network · Connect everything. Let data flow your way.**
+**AFN 1.8.9 · Create: Advanced Frequency Network · Connect everything. Let data flow your way.**
 
 For Agents to understand features, design player solutions and generate configurations; this is not a developer handover. [Illustrated WIKI](./index.en.html) · [Lua function manual](./FUNCTIONS.en.md) · [Public Channel API](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API) · [Chinese reference](./AGENT.md). Device names refer to in-game items; do not freely translate JSON keys, function names or commands. The actual interface and server settings take precedence over the defaults below.
 

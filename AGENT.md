@@ -1,6 +1,6 @@
 # AFN 精简 Agent 文档
 
-**AFN 1.8.6 · Create: Advanced Frequency Network · 万物互联，让数据随心流动。**
+**AFN 1.8.9 · Create: Advanced Frequency Network · 万物互联，让数据随心流动。**
 
 供 Agent 理解功能、为玩家设计方案与生成配置；不是开发接手说明。[图文 WIKI](./index.html) · [Lua 函数手册](./FUNCTIONS.md) · [公开 Channel API](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API)。设备名称指游戏内物品，文中的 JSON 键、函数名与命令不可随意翻译。实际界面和服务器配置优先于下列默认值。
 
