@@ -1,6 +1,6 @@
 # AFN Bridge Lua Function Manual
 
-**Applies to AFN 1.8.9.** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [Chinese manual](./FUNCTIONS.md) · [English overview](./README.md)
+**Applies to AFN 1.8.12.** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [Chinese manual](./FUNCTIONS.md) · [English overview](./README.md)
 
 Reference for functions, permissions, events, error codes, and compatibility fields in the `require("afn")` package and the raw `afn_bridge` peripheral.
 
@@ -180,7 +180,7 @@ The revision is a monotonically increasing version number on each bridge. Cleari
 | Finite number | `real` | number |
 | Contiguous array of 1–128 finite numbers | `real` | Array for multiple elements; a single element still returns a number |
 
-Text is limited to 1024 Unicode code points and 4096 UTF-8 bytes. Real arrays reject empty tables, sparse tables, nonnumeric elements, NaN, positive or negative infinity, and inputs with more than 128 elements. Valid components are normalized toward zero to at most three decimal places at the model boundary. An invalid write is rejected atomically, with nothing partially saved. Chart and switch screen settings display up to 8 components; this does not limit the length of arrays stored or transmitted by a channel.
+Text defaults to 1024 Unicode code points; administrators can change the server channel-text allowance, with a matching byte budget. Real arrays reject empty tables, sparse tables, nonnumeric elements, NaN, positive or negative infinity, and inputs with more than 128 elements. Valid components are normalized toward zero to at most three decimal places at the model boundary. An invalid write is rejected atomically, with nothing partially saved. Chart and switch screen settings display up to 8 components; this does not limit the length of arrays stored or transmitted by a channel.
 
 ```lua
 local ok1 = afn.set_value("notice", "列车即将进站")

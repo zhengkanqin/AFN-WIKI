@@ -1,6 +1,6 @@
 # AFN 桥接器 Lua 函数手册
 
-**适用版本：AFN 1.8.9。** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [中文总览](./README.zh-CN.md) · [English overview](./README.md)
+**适用版本：AFN 1.8.12。** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [中文总览](./README.zh-CN.md) · [English overview](./README.md)
 
 `require("afn")` 包与 raw `afn_bridge` 外设的函数、权限、事件、错误码及兼容字段参考。
 
@@ -180,7 +180,7 @@ revision 是每台桥接器上的单调版本号。清除值也会推进 tombsto
 | 有限 number | `real` | number |
 | 1～128 个有限 number 的连续数组 | `real` | 多项数组；单项仍返回 number |
 
-文本最多 1024 个 Unicode 码点，同时不超过 4096 个 UTF-8 字节。实数组拒绝空表、稀疏表、非数字项、NaN、正负无穷与超过 128 项的输入；合法分量在模型边界向零规范到最多三位小数，整次写入原子拒绝，不会部分保存。图表和开关的屏幕配置最多显示 8 个分量，不限制信道保存和传输的数组长度。
+文本默认最多 1024 个 Unicode 码点；管理员可调整服务器信道文本额度，字节预算随之增长。实数组拒绝空表、稀疏表、非数字项、NaN、正负无穷与超过 128 项的输入；合法分量在模型边界向零规范到最多三位小数，整次写入原子拒绝，不会部分保存。图表和开关的屏幕配置最多显示 8 个分量，不限制信道保存和传输的数组长度。
 
 ```lua
 local ok1 = afn.set_value("notice", "列车即将进站")
