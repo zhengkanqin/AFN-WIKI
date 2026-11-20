@@ -56,7 +56,7 @@
 /afn information max 65536
 ```
 
-`information max` 查询文本额度，`information max <字符数>` 设为正整数，均要求 OP 权限级 2；立即同步并持久化，兼容拼写 `imnformation`。
+`information max` 查询文本额度，`information max <字符数>` 设为正整数，均要求 OP 权限级 2；立即同步并持久化。
 
 `find` 查询自身已占用设备的位置/名称；`set`、`del` 要求权限级 3；`allset`、`alldel` 要求级 4 并在 **30 秒内**带 `confirm` 再执行。`del` 清对应人的长信号配置；`alldel` 清全服配置；调整额度与删除配置是不同动作。
 
@@ -304,7 +304,7 @@ Xaero 接收器：安装世界地图后，M 地图左侧按钮上方的 AFN 入�
 支持最多16条独立信道及紧贴面板左侧的列表；旧配置迁入第一条并保留原无线身份。各信道同时接收、独立控制大小地图显示，共享同一玩家设备额度。面板叠加在原地图上，切换配置不停止其他信道。客户端与服务端须为本轮同一份AFN。
 
 
-信道文本默认 1024 Unicode 字符。OP（权限等级 2）运行 `/afn information max <字符数>` 查询或设定正整数额度（查询时省略数字）；`/afn imnformation max` 为兼容拼写。立即同步客户端并保存至世界的 `serverconfig/create_afn-server.toml`：`[information] max_characters = 1024`。字节预算随字符额度增长；大文本按段保存，沿用 NeoForge 大包传输。所有设备与公共 API 共用输入额度，调低额度不删除已有内容。频率名、语法源、数组、几何数量及解析复杂度仍有独立边界；不按额度预分配内存。地图终端新绘制坐标取整数，普通顶点写 `[x,y,z]`，空分类和重复配色省略，旧小数坐标仍兼容。
+信道文本默认 1024 Unicode 字符。OP（权限等级 2）运行 `/afn information max <字符数>` 查询或设定正整数额度（查询时省略数字）。立即同步客户端并保存至世界的 `serverconfig/create_afn-server.toml`：`[information] max_characters = 1024`。字节预算随字符额度增长；大文本按段保存，沿用 NeoForge 大包传输。所有设备与公共 API 共用输入额度，调低额度不删除已有内容。频率名、语法源、数组、几何数量及解析复杂度仍有独立边界；不按额度预分配内存。地图终端新绘制坐标取整数，普通顶点写 `[x,y,z]`，空分类和重复配色省略，旧小数坐标仍兼容。
 
 
 信道消息调度：世界 `serverconfig/create_afn-server.toml` 的 `[information_flow]`；`short_bytes_per_tick=8388608` 与 `large_bytes_per_tick=8388608` 为服务器级独立发布预算，`short_message_bytes=16384` 为短消息划分，`slice_bytes=262144` 为大消息轮转份额。无信息的基本信号绕过消息预算；未变化的内容不重复计费。正在推进的消息完整发布后，再处理待发最新状态；同来源脉冲保持边沿次序和时长，寻呼机保留事件队列。`wire_bytes_per_tick=8388608` 限制服务端大数据包累计发送量，`wire_bytes_per_connection_tick=1048576` 限制单连接双向发送量；达到 short_message_bytes 的 AFN 数据包按64KiB以内分块，收齐后交回原处理器复核会话、权限和目标。短包直接发送，同主题的大包在途时后续短更新排在其后，避免迟到旧状态覆盖清空。配置均为正数，可提高；不按额度预分配内存。拥塞延迟随内容量和接收端数量增长，首次完整编码、最终解析及渲染仍有单条内容成本；不能承诺任意巨量内容零卡顿。
