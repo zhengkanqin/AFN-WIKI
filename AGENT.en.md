@@ -1,6 +1,6 @@
 # AFN Compact Agent Reference
 
-**AFN 1.8.12 · Create: Advanced Frequency Network · Connect everything. Let data flow your way.**
+**AFN 1.9.3 · Create: Advanced Frequency Network · Connect everything. Let data flow your way.**
 
 For Agents to understand features, design player solutions and generate configurations; this is not a developer handover. [Illustrated WIKI](./index.en.html) · [Lua function manual](./FUNCTIONS.en.md) · [Public Channel API](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API) · [Chinese reference](./AGENT.md). Device names refer to in-game items; do not freely translate JSON keys, function names or commands. The actual interface and server settings take precedence over the defaults below.
 
@@ -22,6 +22,7 @@ Install on both client and server. Base environment: Minecraft **1.21.1**, NeoFo
 | Create Crafts & Additions | Electric Motor speed/direction; exact Accumulator FE values, percentage and progress-bar reading |
 | Create Diesel Generators | Engine/Burner/Turret state and fluid readings; engine direction, turret aiming/spraying, valve opening and crank size |
 | Create: Electro Energetics | Motor, component and transformer configuration; raw electrical measurements, not FE |
+| Create Propulsion: Simulated | Read thrusters, transmissions, tilt adapters, Stirling Engines, and Coral Generators. Control throttle, vector deflection, and transmission mode when supported |
 | Create: Radar | **5.0.0+**; radar contacts, targets, fire-control and warning readings; angles, targets, installed filters, safe zones, jammers and transponders |
 | Create Big Cannons | Cannon readings, angles, aiming and firing |
 | NetMusic | Record-player state/song/lyrics reading; speaker reading and control |
@@ -148,6 +149,7 @@ Attach a mailbox to the target and enable automatic reading; select specific rea
 | Crafts & Additions Accumulator | Exact integer FE for stored/capacity/remaining capacity, percentage or progress bar; any member block reads the whole structure |
 | Diesel Generators engines / Powered Engine Shaft | Actual RPM, production state and current SU capacity; engines also expose direction 0=clockwise/1=counterclockwise and fuel mB/capacity/name/ID. Modular members read their controller; Huge Engine RPM/capacity come from the shared shaft |
 | Electro Energetics | Meters: V/A/W/kWh/Hz, native phase/phase-order state. Accumulators: total/per-cell C, capacity C and SOC %. Components: configured R/C/L, turns/ratio/opening; motor/pump/brush RPM and voltage; switch requested state/arcing and fuse rating. Only selected fields are sampled; numeric outputs omit units. |
+| Create Propulsion | Thrust in PN, throttle 0–1, and clear exhaust distance. Model-specific readings include liquid fuel mB, solid fuel and burn ticks, FE, and current or target vector. Read raw gear and mode, tilt angles, Stirling RPM and enabled state, or Coral Generator fluid and FE |
 | Diesel Generators Chemical Turret / Burner / Pumpjack Hole | Current/target yaw/pitch, actual spraying and fluid readings; valve opening 0–1, heat, output 0–15 and fluid; original oil reserves in integer B |
 | Radar Bearing / Plane Radar / Sky Radar / Sonar Bearing; Monitor / Network Controller | World point arrays, map JSON, detailed contacts and counts. Monitors use display caches; others preserve reported/jammed contacts. Target ID/position/velocity/category/friendly plus applicable operating/range/sweep/power/structure/network readings |
 | Radar controllers; RWR / Directional Jammer / Identification Transponder | Angles, limits, alignment/firing; warning strength and threats; jammer orientation/discharge/emitter; structure name and identity-registration state (not identification codes) |
@@ -172,6 +174,7 @@ Mailbox reception → output syntax → attached device; hidden terminals share 
 | Rotation Speed Controller/Creative Motor; Steam Engine/Windmill Bearing | `speed` (−256–256); `direction` / `rotation_direction` |
 | Mechanical Bearing/Sticky Mechanical Piston; Clockwork Bearing; Cart Assembler | `movement_mode`; clock `mode`; minecart `movement_mode` |
 | Mechanical Arm | `mode`, relative `take_positions/deposit_positions`; world `take_positions_absolute/deposit_positions_absolute`; up to 64 points per side. Submitting replaces that side, an empty list clears it, an omitted side is retained; during transport, waits until empty-handed to apply |
+| Deployer | `mode=use/punch` (0/1), `filter` item ID, short path or unique localized name. Example `{"mode":"use","filter":"minecraft:apple"}`. Empty text or `minecraft:air` clears the filter |
 | Mechanical Saw/Basin | `result` selects a **result item**, not a recipe ID; Chinese names are supported; `minecraft:air` clears the filter; recipe conditions cannot be bypassed |
 | Mechanical Roller; Brass Repeater family; Valve Handle | `mode/material`; `delay`; `angle` |
 | Sequenced Gearshift | Text or `steps`; turn/drive/delay/await/stop, directions forward/reverse/fast-forward/fast-reverse; at most 5 steps including an automatically added stop. Writing stops the old program; apply redstone separately to start |
@@ -186,6 +189,7 @@ Mailbox reception → output syntax → attached device; hidden terminals share 
 | Diesel Generators engines / Powered Engine Shaft | `direction=clockwise/counter_clockwise` (0/1); bare `1` or `{"direction":"counter_clockwise"}`. Whole modular groups / engines on one shaft change together; an empty shaft cannot be configured |
 | Diesel Generators Chemical Turret | `yaw/pitch/spray/spray_once`; bare `90,-20` or `{"yaw":90,"pitch":-20,"spray":true,"spray_once":false}`. Yaw normalizes 0–360, pitch −50–11. Sustained spraying needs `spray=false` to stop, not a falling channel signal; single spray does not wait for aiming. Fluid/power remain required |
 | Electro Energetics configuration | Bare values or partial JSON. `speed` integer -256–256 RPM; `resistance` 0–1000000 ohms; `capacitance` 0–1 F including HV capacitors; `inductance` 0–1 H; `voltage` 0–1000000 V, converter 0–4320 V in 10-V steps; `ratio` 0.02–50 or variac 0.1–2, nearest native preset; `turns` integer 1–100; HV switch `connected` boolean, using native motion/arcing with no reset on signal loss. Potentiometer/variac input sets the configured maximum, not the live wiper position. |
+| Create Propulsion control | Bare throttle or `{"throttle":0.6}` (0–1, binary on solid fuel); redstone resumes on signal release and CC has priority. Vector thrusters also accept `[0.4,-0.2]` or `{"x":0.4,"y":-0.2,"throttle":0.6}`. Axes are −1 to 1 and remain set until updated, including by native wireless input. Redstone Transmission mode is `direct/incremental` (0/1) |
 | Diesel Generators Burner / Pumpjack Crank | `burn_rate` valve opening 0–1, bare `0.5`; crank `size=normal/large` (0/1). Original mechanical, redstone and assembly conditions remain active |
 | Radar Auto Yaw / Auto Pitch / T-Pitch | `angle/min_angle/max_angle/action`; yaw angle±360°, limits±180° relative to neutral; all pitch angles±90°, subject to native limits. Pitch also accepts world `target:[x,y,z]` or `target_id`, defaulting to `aim_only`; `mode=manual_target` fires under original conditions, `auto/release` restores radar control; coordinate modes require an active signal and release on inactivity/source or target unload |
 | Radar Network Controller / Monitor | `target_id/clear_target`; `detect_*`, `ignore_names/identification_code`, `target_*/auto_target/line_of_sight/prefer_high_arc` require corresponding installed filters. `safe_zones` from/to are world coordinates, or storage-local when a structure UUID is supplied; empty arrays clear zones |

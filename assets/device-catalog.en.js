@@ -1800,6 +1800,147 @@ window.AFN_DEVICE_CATALOG = {
           ]
         }
       ]
+    },
+    {
+      "name": "All thrusters",
+      "group": "Create Propulsion",
+      "mod": "Create Propulsion: Simulated",
+      "description": "Actual thrust: native PN thrust units. Throttle: effective drive input from 0 to 1. The solid-fuel model returns 0 or 1. Clear exhaust distance: unobstructed blocks in front of the nozzle.",
+      "example": "0.6",
+      "sections": [
+        {
+          "heading": "Readout reference",
+          "paragraphs": [
+            "Actual thrust: native PN thrust units.",
+            "Throttle: effective drive input from 0 to 1. The solid-fuel model returns 0 or 1.",
+            "Clear exhaust distance: unobstructed blocks in front of the nozzle."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thruster and Liquid Vector Thruster",
+      "group": "Create Propulsion",
+      "mod": "Create Propulsion: Simulated",
+      "description": "Liquid fuel amount and liquid fuel capacity: current amount and capacity of the native tank, in mB.",
+      "example": "1500",
+      "sections": [
+        {
+          "heading": "Readout reference",
+          "paragraphs": [
+            "Liquid fuel amount and liquid fuel capacity: current amount and capacity of the native tank, in mB."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Solid Fuel Thruster",
+      "group": "Create Propulsion",
+      "mod": "Create Propulsion: Simulated",
+      "description": "Solid fuel count: number of fuel items. Remaining burn ticks: game ticks left on the current fuel.",
+      "example": "80",
+      "sections": [
+        {
+          "heading": "Readout reference",
+          "paragraphs": [
+            "Solid fuel count: number of fuel items.",
+            "Remaining burn ticks: game ticks left on the current fuel."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ion Thruster and Vector Thruster",
+      "group": "Create Propulsion",
+      "mod": "Create Propulsion: Simulated",
+      "description": "Stored energy and energy capacity: current energy and capacity in FE.",
+      "example": "4000",
+      "sections": [
+        {
+          "heading": "Readout reference",
+          "paragraphs": [
+            "Stored energy and energy capacity: current energy and capacity in FE."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "All three vector thrusters",
+      "group": "Create Propulsion",
+      "mod": "Create Propulsion: Simulated",
+      "description": "Current vector: actual nozzle deflection [x,y]. Target vector: the [x,y] the nozzle is tracking. Both axes range from -1 to 1.",
+      "example": "[0.4,-0.2]",
+      "sections": [
+        {
+          "heading": "Readout reference",
+          "paragraphs": [
+            "Current vector: actual nozzle deflection [x,y].",
+            "Target vector: the [x,y] the nozzle is tracking. Both axes range from -1 to 1."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Redstone Transmission",
+      "group": "Create Propulsion",
+      "mod": "Create Propulsion: Simulated",
+      "description": "Transmission mode: direct or incremental. Raw gear: 0–256. Direct mode maps the redstone input into this range.",
+      "example": "incremental",
+      "sections": [
+        {
+          "heading": "Readout reference",
+          "paragraphs": [
+            "Transmission mode: direct or incremental.",
+            "Raw gear: 0–256. Direct mode maps the redstone input into this range."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tilt Adapter and Advanced Tilt Adapter",
+      "group": "Create Propulsion",
+      "mod": "Create Propulsion: Simulated",
+      "description": "Current tilt angle and target tilt angle: current and desired mechanical angles, in degrees.",
+      "example": "-15",
+      "sections": [
+        {
+          "heading": "Readout reference",
+          "paragraphs": [
+            "Current tilt angle and target tilt angle: current and desired mechanical angles, in degrees."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stirling Engine",
+      "group": "Create Propulsion",
+      "mod": "Create Propulsion: Simulated",
+      "description": "Actual RPM: current mechanical rotational speed. Engine enabled: true means operation is enabled. Actual speed depends on operating conditions.",
+      "example": "64",
+      "sections": [
+        {
+          "heading": "Readout reference",
+          "paragraphs": [
+            "Actual RPM: current mechanical rotational speed.",
+            "Engine enabled: true means operation is enabled. Actual speed depends on operating conditions."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Coral Generator",
+      "group": "Create Propulsion",
+      "mod": "Create Propulsion: Simulated",
+      "description": "Coral fluid amount and capacity in mB. Stored energy and capacity in FE.",
+      "example": "1200",
+      "sections": [
+        {
+          "heading": "Readout reference",
+          "paragraphs": [
+            "Coral fluid amount and capacity in mB. Stored energy and capacity in FE."
+          ]
+        }
+      ]
     }
   ],
   "write": [
@@ -2213,6 +2354,26 @@ window.AFN_DEVICE_CATALOG = {
             "deposit_positions_absolute: deposit positions in absolute world block coordinates, converted when saved. Provide only one coordinate form for each side.",
             "Each supplied position list replaces that side only; [] clears it. Each side allows at most 64 accessible, loaded targets inside native arm range. Omitted fields retain their settings."
           ]
+        }
+      ]
+    },
+    {
+      "name": "Deployer",
+      "group": "Create",
+      "description": "mode selects how the Deployer works. use or 0 simulates right-clicking, and punch or 1 simulates left-clicking. filter sets the native filter slot. It accepts a registry ID, a short registry path, or a unique localized item name such as Apple. An empty string or minecraft:air clears the slot.",
+      "example": "use",
+      "sections": [
+        {
+          "heading": "Parameters",
+          "paragraphs": [
+            "mode selects how the Deployer works. use or 0 simulates right-clicking, and punch or 1 simulates left-clicking.",
+            "filter sets the native filter slot. It accepts a registry ID, a short registry path, or a unique localized item name such as Apple. An empty string or minecraft:air clears the slot.",
+            "Supply only the fields you want to change. Provide the actual items the Deployer will use separately."
+          ]
+        },
+        {
+          "heading": "Examples",
+          "code": "use\nfilter=apple\n{\"mode\":\"use\",\"filter\":\"minecraft:apple\"}\n{\"filter\":\"\"}"
         }
       ]
     },
@@ -4137,6 +4298,107 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Examples",
           "code": "1e-06\n{\"capacitance\":1e-06}"
+        }
+      ]
+    },
+    {
+      "name": "Thruster, Creative Thruster, and Ion Thruster",
+      "group": "Create Propulsion",
+      "mod": "Create Propulsion: Simulated",
+      "description": "throttle is the drive input from 0 to 1. The active channel controls it and releases it back to redstone when the signal ends. An attached CC computer has priority.",
+      "example": "0.6",
+      "sections": [
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Enable automatic output on an attached mailbox or Hidden Channel Terminal. JSON may contain just the fields you want to change."
+          ]
+        },
+        {
+          "heading": "Parameters",
+          "paragraphs": [
+            "throttle is the drive input from 0 to 1. The active channel controls it and releases it back to redstone when the signal ends. An attached CC computer has priority."
+          ]
+        },
+        {
+          "heading": "Example",
+          "code": "0.6\n{\"throttle\":0.6}"
+        }
+      ]
+    },
+    {
+      "name": "Solid Fuel Thruster",
+      "group": "Create Propulsion",
+      "mod": "Create Propulsion: Simulated",
+      "description": "throttle = 0 disables drive. Values above 0 enable drive and follow native solid-fuel combustion. Redstone resumes when the signal ends. An attached CC computer has priority.",
+      "example": "1",
+      "sections": [
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Enable automatic output on an attached mailbox or Hidden Channel Terminal. JSON may contain just the fields you want to change."
+          ]
+        },
+        {
+          "heading": "Parameters",
+          "paragraphs": [
+            "throttle = 0 disables drive. Values above 0 enable drive and follow native solid-fuel combustion. Redstone resumes when the signal ends. An attached CC computer has priority."
+          ]
+        },
+        {
+          "heading": "Example",
+          "code": "1\n{\"throttle\":0}"
+        }
+      ]
+    },
+    {
+      "name": "Vector, Liquid Vector, and Creative Vector Thrusters",
+      "group": "Create Propulsion",
+      "mod": "Create Propulsion: Simulated",
+      "description": "x and y are local horizontal and vertical nozzle deflection. Each ranges from -1 to 1 in native steps of 1/15. Use 0.4,-0.2 or [0.4,-0.2]. Either axis can be written alone. The target persists until another command or a native wireless input changes it. throttle is the drive input from 0 to 1. The active channel controls it and releases it back to redstone when the signal ends. An attached CC computer has priority.",
+      "example": "[0.4,-0.2]",
+      "sections": [
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Enable automatic output on an attached mailbox or Hidden Channel Terminal. JSON may contain just the fields you want to change."
+          ]
+        },
+        {
+          "heading": "Parameters",
+          "paragraphs": [
+            "x and y are local horizontal and vertical nozzle deflection. Each ranges from -1 to 1 in native steps of 1/15. Use 0.4,-0.2 or [0.4,-0.2]. Either axis can be written alone. The target persists until another command or a native wireless input changes it.",
+            "throttle is the drive input from 0 to 1. The active channel controls it and releases it back to redstone when the signal ends. An attached CC computer has priority."
+          ]
+        },
+        {
+          "heading": "Example",
+          "code": "0.4,-0.2\n[0.4,-0.2]\n{\"x\":0.4,\"y\":-0.2,\"throttle\":0.6}\n{\"y\":0}"
+        }
+      ]
+    },
+    {
+      "name": "Redstone Transmission",
+      "group": "Create Propulsion",
+      "mod": "Create Propulsion: Simulated",
+      "description": "mode selects direct (0) or incremental (1) operation. The original inputs continue to select the gear.",
+      "example": "incremental",
+      "sections": [
+        {
+          "heading": "Usage",
+          "paragraphs": [
+            "Enable automatic output on an attached mailbox or Hidden Channel Terminal. JSON may contain just the fields you want to change."
+          ]
+        },
+        {
+          "heading": "Parameters",
+          "paragraphs": [
+            "mode selects direct (0) or incremental (1) operation. The original inputs continue to select the gear."
+          ]
+        },
+        {
+          "heading": "Example",
+          "code": "incremental\n{\"mode\":\"direct\"}"
         }
       ]
     }

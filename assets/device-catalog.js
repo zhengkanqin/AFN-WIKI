@@ -1782,6 +1782,147 @@ window.AFN_DEVICE_CATALOG = {
           ]
         }
       ]
+    },
+    {
+      "name": "各型推进器",
+      "group": "推进工程",
+      "mod": "Create Propulsion: Simulated",
+      "description": "实际推力：原模组的 PN 推力单位。 油门：当前生效的驱动输入，0～1。固体燃料型输出 0 或 1。 喷口无阻距离：喷口前方无阻挡的方块数。",
+      "example": "0.6",
+      "sections": [
+        {
+          "heading": "读数说明",
+          "paragraphs": [
+            "实际推力：原模组的 PN 推力单位。",
+            "油门：当前生效的驱动输入，0～1。固体燃料型输出 0 或 1。",
+            "喷口无阻距离：喷口前方无阻挡的方块数。"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "推进器、液体矢量推进器",
+      "group": "推进工程",
+      "mod": "Create Propulsion: Simulated",
+      "description": "液体燃料量、液体燃料容量：原生燃料罐当前量及容量，单位 mB。",
+      "example": "1500",
+      "sections": [
+        {
+          "heading": "读数说明",
+          "paragraphs": [
+            "液体燃料量、液体燃料容量：原生燃料罐当前量及容量，单位 mB。"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "固体燃料推进器",
+      "group": "推进工程",
+      "mod": "Create Propulsion: Simulated",
+      "description": "固体燃料数量：燃料物品数量。 剩余燃烧刻：当前燃料的剩余燃烧时间，单位游戏刻。",
+      "example": "80",
+      "sections": [
+        {
+          "heading": "读数说明",
+          "paragraphs": [
+            "固体燃料数量：燃料物品数量。",
+            "剩余燃烧刻：当前燃料的剩余燃烧时间，单位游戏刻。"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "离子推进器、矢量推进器",
+      "group": "推进工程",
+      "mod": "Create Propulsion: Simulated",
+      "description": "储存电量、储电容量：当前电量及容量，单位 FE。",
+      "example": "4000",
+      "sections": [
+        {
+          "heading": "读数说明",
+          "paragraphs": [
+            "储存电量、储电容量：当前电量及容量，单位 FE。"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "三种矢量推进器",
+      "group": "推进工程",
+      "mod": "Create Propulsion: Simulated",
+      "description": "当前偏转：喷口实际偏转 [x,y]。 目标偏转：喷口正在追踪的 [x,y]。两个轴都在 -1～1 范围内。",
+      "example": "[0.4,-0.2]",
+      "sections": [
+        {
+          "heading": "读数说明",
+          "paragraphs": [
+            "当前偏转：喷口实际偏转 [x,y]。",
+            "目标偏转：喷口正在追踪的 [x,y]。两个轴都在 -1～1 范围内。"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "红石变速器",
+      "group": "推进工程",
+      "mod": "Create Propulsion: Simulated",
+      "description": "变速器模式：direct（直接）或 incremental（增量）。 原始档位：0～256；直接模式会把红石输入映射到该档位范围。",
+      "example": "incremental",
+      "sections": [
+        {
+          "heading": "读数说明",
+          "paragraphs": [
+            "变速器模式：direct（直接）或 incremental（增量）。",
+            "原始档位：0～256；直接模式会把红石输入映射到该档位范围。"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "倾斜适配器、高级倾斜适配器",
+      "group": "推进工程",
+      "mod": "Create Propulsion: Simulated",
+      "description": "当前倾角、目标倾角：机械当前角度及目标角度，单位度。",
+      "example": "-15",
+      "sections": [
+        {
+          "heading": "读数说明",
+          "paragraphs": [
+            "当前倾角、目标倾角：机械当前角度及目标角度，单位度。"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "斯特林发动机",
+      "group": "推进工程",
+      "mod": "Create Propulsion: Simulated",
+      "description": "实际转速：当前机械转速，单位 RPM。 发动机启用状态：true 表示允许发动机工作，实际转速仍取决于工作条件。",
+      "example": "64",
+      "sections": [
+        {
+          "heading": "读数说明",
+          "paragraphs": [
+            "实际转速：当前机械转速，单位 RPM。",
+            "发动机启用状态：true 表示允许发动机工作，实际转速仍取决于工作条件。"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "珊瑚发电机",
+      "group": "推进工程",
+      "mod": "Create Propulsion: Simulated",
+      "description": "珊瑚流体量、珊瑚流体容量：单位 mB。储存电量、储电容量：单位 FE。",
+      "example": "1200",
+      "sections": [
+        {
+          "heading": "读数说明",
+          "paragraphs": [
+            "珊瑚流体量、珊瑚流体容量：单位 mB。储存电量、储电容量：单位 FE。"
+          ]
+        }
+      ]
     }
   ],
   "write": [
@@ -2193,6 +2334,26 @@ window.AFN_DEVICE_CATALOG = {
             "地图终端发出 x,y,z，信箱接收后自动输出到动力臂。下列语法只改放置点，保留拿取位置。"
           ],
           "code": "{\"deposit_positions_absolute\":[[${$[0]},${$[1]},${$[2]}]]}"
+        }
+      ]
+    },
+    {
+      "name": "机械手",
+      "group": "机械动力",
+      "description": "mode 控制工作模式。use 或 0 模拟右击（使用），punch 或 1 模拟左击（攻击）。 filter 设置原生过滤槽。接受注册名、简写路径或唯一的本地化物品名，如 苹果。空字符串或 minecraft:air 清空过滤槽。",
+      "example": "use",
+      "sections": [
+        {
+          "heading": "参数",
+          "paragraphs": [
+            "mode 控制工作模式。use 或 0 模拟右击（使用），punch 或 1 模拟左击（攻击）。",
+            "filter 设置原生过滤槽。接受注册名、简写路径或唯一的本地化物品名，如 苹果。空字符串或 minecraft:air 清空过滤槽。",
+            "只填写需要修改的字段即可。给机械手提供实际用来工作的物品。"
+          ]
+        },
+        {
+          "heading": "示例",
+          "code": "use\nfilter=苹果\n{\"mode\":\"use\",\"filter\":\"minecraft:apple\"}\n{\"filter\":\"\"}"
         }
       ]
     },
@@ -4156,6 +4317,107 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "示例",
           "code": "1e-06\n{\"capacitance\":1e-06}"
+        }
+      ]
+    },
+    {
+      "name": "推进器、创造推进器、离子推进器",
+      "group": "推进工程",
+      "mod": "Create Propulsion: Simulated",
+      "description": "throttle：油门，范围 0～1。信道激活期间由该来源控制，信号消失后恢复红石控制。连接 CC 的推进器由 CC 优先控制。",
+      "example": "0.6",
+      "sections": [
+        {
+          "heading": "用法",
+          "paragraphs": [
+            "将信箱设为自动输出，或在设备上安装启用自动输出的隐藏式信道终端。JSON 可只写要改的字段。"
+          ]
+        },
+        {
+          "heading": "参数",
+          "paragraphs": [
+            "throttle：油门，范围 0～1。信道激活期间由该来源控制，信号消失后恢复红石控制。连接 CC 的推进器由 CC 优先控制。"
+          ]
+        },
+        {
+          "heading": "示例",
+          "code": "0.6\n{\"throttle\":0.6}"
+        }
+      ]
+    },
+    {
+      "name": "固体燃料推进器",
+      "group": "推进工程",
+      "mod": "Create Propulsion: Simulated",
+      "description": "throttle：0 停止驱动，大于 0 启用驱动，沿用固体燃料推进器的燃烧过程。信号消失后交回红石控制，连接 CC 时由 CC 优先控制。",
+      "example": "1",
+      "sections": [
+        {
+          "heading": "用法",
+          "paragraphs": [
+            "将信箱设为自动输出，或在设备上安装启用自动输出的隐藏式信道终端。JSON 可只写要改的字段。"
+          ]
+        },
+        {
+          "heading": "参数",
+          "paragraphs": [
+            "throttle：0 停止驱动，大于 0 启用驱动，沿用固体燃料推进器的燃烧过程。信号消失后交回红石控制，连接 CC 时由 CC 优先控制。"
+          ]
+        },
+        {
+          "heading": "示例",
+          "code": "1\n{\"throttle\":0}"
+        }
+      ]
+    },
+    {
+      "name": "矢量推进器、液体矢量推进器、创造矢量推进器",
+      "group": "推进工程",
+      "mod": "Create Propulsion: Simulated",
+      "description": "x、y：喷口本地横向和纵向偏转，均为 -1～1，原生步长为 1/15。简写 0.4,-0.2 或 [0.4,-0.2]。可只设一个轴；写入的目标偏转保持到后续指令或原生无线输入更新。 throttle：油门，范围 0～1。信道激活期间由该来源控制，信号消失后恢复红石控制。连接 CC 的推进器由 CC 优先控制。",
+      "example": "[0.4,-0.2]",
+      "sections": [
+        {
+          "heading": "用法",
+          "paragraphs": [
+            "将信箱设为自动输出，或在设备上安装启用自动输出的隐藏式信道终端。JSON 可只写要改的字段。"
+          ]
+        },
+        {
+          "heading": "参数",
+          "paragraphs": [
+            "x、y：喷口本地横向和纵向偏转，均为 -1～1，原生步长为 1/15。简写 0.4,-0.2 或 [0.4,-0.2]。可只设一个轴；写入的目标偏转保持到后续指令或原生无线输入更新。",
+            "throttle：油门，范围 0～1。信道激活期间由该来源控制，信号消失后恢复红石控制。连接 CC 的推进器由 CC 优先控制。"
+          ]
+        },
+        {
+          "heading": "示例",
+          "code": "0.4,-0.2\n[0.4,-0.2]\n{\"x\":0.4,\"y\":-0.2,\"throttle\":0.6}\n{\"y\":0}"
+        }
+      ]
+    },
+    {
+      "name": "红石变速器",
+      "group": "推进工程",
+      "mod": "Create Propulsion: Simulated",
+      "description": "mode：变速器模式，direct 或 0 为直接模式，incremental 或 1 为增量模式。档位仍由原有输入控制。",
+      "example": "incremental",
+      "sections": [
+        {
+          "heading": "用法",
+          "paragraphs": [
+            "将信箱设为自动输出，或在设备上安装启用自动输出的隐藏式信道终端。JSON 可只写要改的字段。"
+          ]
+        },
+        {
+          "heading": "参数",
+          "paragraphs": [
+            "mode：变速器模式，direct 或 0 为直接模式，incremental 或 1 为增量模式。档位仍由原有输入控制。"
+          ]
+        },
+        {
+          "heading": "示例",
+          "code": "incremental\n{\"mode\":\"direct\"}"
         }
       ]
     }

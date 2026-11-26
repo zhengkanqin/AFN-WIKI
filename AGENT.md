@@ -1,6 +1,6 @@
 # AFN 精简 Agent 文档
 
-**AFN 1.8.12 · Create: Advanced Frequency Network · 万物互联，让数据随心流动。**
+**AFN 1.9.3 · Create: Advanced Frequency Network · 万物互联，让数据随心流动。**
 
 供 Agent 理解功能、为玩家设计方案与生成配置；不是开发接手说明。[图文 WIKI](./index.html) · [Lua 函数手册](./FUNCTIONS.md) · [公开 Channel API](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API)。设备名称指游戏内物品，文中的 JSON 键、函数名与命令不可随意翻译。实际界面和服务器配置优先于下列默认值。
 
@@ -22,6 +22,7 @@
 | Create Crafts & Additions 创想附加 | 电动马达转速/方向；蓄电池精确 FE、百分比与进度条读取 |
 | Create Diesel Generators 柴油动力 | 各类引擎/燃烧室/炮塔读数与燃料；引擎转向、炮塔转向/喷射、燃烧室开度、曲柄尺寸 |
 | Create: Electro Energetics 电力学 | 电机、阻容感、电压、变压比与匝数配置；电路原始数值读取，不把电荷当作 FE |
+| Create Propulsion: Simulated 推进工程 | 读取推进器、变速器、倾斜适配器、斯特林发动机与珊瑚发电机；控制油门、矢量偏转及变速器模式，按能力探测 |
 | Create: Radar 机械动力：雷达 | **5.0.0+**；雷达点集、目标、火控与告警读取；角度、目标、真实过滤器、安全区、干扰器、应答器配置 |
 | Create Big Cannons | 火炮读数、调角、瞄准与射击 |
 | NetMusic 网络音乐机 | 唱片机状态/歌曲/歌词读取，播音喇叭读取与控制 |
@@ -148,6 +149,7 @@ tag:minecraft:logs                    标签规则
 | 创想附加蓄电池 | 储能/容量/剩余容量为精确整数 FE；百分比或进度条；任一组成块读取整个结构 |
 | 柴油动力三类引擎/动力曲轴 | 实际 RPM、生产运行状态、当前应力容量 SU；引擎另有方向0顺时针/1逆时针与燃料mB/容量/名称/ID。模块读整组控制器；大型引擎RPM和容量取共同动力曲轴 |
 | 电力学 | 仪表读 V/A/W/kWh/Hz、相位与相序；电池读总/分节电荷 C、容量 C 与荷电百分比；元件读设定阻容感、匝数/变比/开度，电机/泵/碳刷读 RPM 与电压；开关读闭合请求/拉弧、保险丝读额定电流。仅采样已选字段，数值不附单位。 |
+| 推进工程 | 推力 PN、油门 0～1、喷口无阻距离；视型号读液体 mB、固体燃料和燃烧刻、FE、当前或目标矢量。红石变速器读原始档位和模式；倾斜适配器读角度；斯特林发动机读 RPM 和启用状态；珊瑚发电机读流体和 FE |
 | 柴油动力化学炮塔/可控燃烧室/抽油机油泵 | 当前/目标yaw、pitch、实际喷射及流体；阀门开度0～1、热量、输出0～15与流体；原生原油储量整数B |
 | 雷达轴承/平面雷达/天空雷达/声呐轴承；显示器/网络控制器 | 世界点数组、地图 JSON、详细目标及点数；显示器读显示缓存，其他保留报告/干扰语义。目标另读 ID/坐标/速度/类别/友方；设备运行/范围/扫角/动力/结构与网络数量按对象出现 |
 | 雷达控制器；RWR/定向干扰器/识别应答器 | 角度、限位、对准/射击状态；告警强度与威胁列表；干扰器姿态/放电/辐射源；结构名称和登记状态（不读取识别码） |
@@ -172,6 +174,7 @@ NetMusic 进度是服务端倒计时估算，不是精确音频时间；只为�
 | 转速控制器/创造马达；蒸汽引擎/风车轴承 | `speed`（−256～256）；`direction` / `rotation_direction` |
 | 动力轴承/黏性动力活塞；发条轴承；矿车装配站 | `movement_mode`；表盘 `mode`；矿车运动 `movement_mode` |
 | 动力臂 | `mode`、`take_positions/deposit_positions` 相对坐标；`take_positions_absolute/deposit_positions_absolute` 世界坐标；每侧最多64点，提交替换该侧、空列表清除、缺省侧保留；搬运中等空手后应用 |
+| 机械手 | `mode=use/punch`（0/1，对应使用/攻击），`filter` 填注册名、简写路径或唯一本地化物品名。例 `{"mode":"use","filter":"苹果"}`。空字符串或 `minecraft:air` 清空过滤槽 |
 | 动力锯/工作盆 | `result` 选**结果物品**而非配方 ID；支持汉字；`minecraft:air` 清筛选，不能跳过配方条件 |
 | 动力压路机；黄铜中继器系列；阀门手轮 | `mode/material`；`delay`；`angle` |
 | 可编程齿轮箱 | 文本或 `steps`；旋转/驱动/延迟/等待/停止，方向正向/反向/快进/快退；最多5步含自动补停止；写入停止旧程序，另给红石启动 |
@@ -186,6 +189,7 @@ NetMusic 进度是服务端倒计时估算，不是精确音频时间；只为�
 | 柴油动力三类引擎/动力曲轴 | `direction=clockwise/counter_clockwise`（0/1、顺时针/逆时针）；裸1或`{"direction":"counter_clockwise"}`，模块整组/大型同轴联动，空轴不可配置 |
 | 柴油动力化学炮塔 | `yaw/pitch/spray/spray_once`；裸`90,-20`或`{"yaw":90,"pitch":-20,"spray":true,"spray_once":false}`。yaw归一0～360，pitch −50～11；持续设置需`spray=false`关闭，不随信道熄灭复位；单次不等待瞄准；仍需流体/动力 |
 | 电力学配置 | 裸值或残缺 JSON。`speed`整数−256～256 RPM；`resistance` 0～1000000 Ω；`capacitance` 0～1 F，含高压电容；`inductance` 0～1 H；`voltage` 0～1000000 V，转换器0～4320 V且10 V步进；`ratio` 0.02～50、可调变压器0.1～2，取最近本体档；`turns`整数1～100；高压开关`connected`布尔，保持原生运动/拉弧，失活不复位。电位器/可调变压器写配置上限，不覆盖实际滑动位置。 |
+| 推进工程配置 | 油门裸值或 `{"throttle":0.6}`，0～1，固体燃料型为二态。信号释放交回红石，CC 优先。矢量机另支持 `[0.4,-0.2]` 或 `{"x":0.4,"y":-0.2,"throttle":0.6}`；两轴 −1～1，目标值保持，原生无线可覆盖。红石变速器模式 `direct/incremental`（0/1） |
 | 柴油动力可控燃烧室/抽油机曲柄 | `burn_rate`阀门开度0～1，裸0.5；曲柄`size=normal/large`（0/1）。原生机械驱动、红石与装配条件仍有效 |
 | 雷达自动偏航/自动俯仰/T 型俯仰 | `angle/min_angle/max_angle/action`；偏航 angle±360°、限位±180°（相对中立方向），俯仰均±90°，原生射界继续有效；俯仰另 `target:[x,y,z]` 世界坐标或 `target_id`，默认 `aim_only`；`mode=manual_target` 按原生条件射击，`auto/release` 归还原雷达；坐标模式需持续激活，失活或源/目标卸载即释放 |
 | 雷达网络控制器/显示器 | `target_id/clear_target`；`detect_*`、`ignore_names/identification_code`、`target_*/auto_target/line_of_sight/prefer_high_arc` 仅改已插相应过滤器；`safe_zones` from/to 世界坐标，指定 structure UUID 时为结构存储局部坐标；空数组清除 |
