@@ -1941,6 +1941,27 @@ window.AFN_DEVICE_CATALOG = {
           ]
         }
       ]
+    },
+    {
+      "name": "Trade Counter",
+      "group": "AFN",
+      "anchor": "trade-counter-status",
+      "description": "Attach the Mailbox to the counter and select Trade Counter Status under Auto Read. It returns one JSON object.",
+      "example": "{\"open\":true,\"ready\":true,\"item\":\"minecraft:sea_lantern\",\"goal\":64,\"received\":16,\"remaining\":48,\"unit_price\":1.25,\"currency\":\"Harbour Mark\"}",
+      "sections": [
+        {
+          "heading": "Readout reference",
+          "paragraphs": [
+            "open is the owner’s trading switch. ready reports whether a trade can go through with the current funds and storage. An open counter can still have ready set to false.",
+            "item is the requested item ID. goal is the total quantity wanted, received is the number bought this round, and remaining equals goal minus received.",
+            "unit_price is a JSON number giving the price per item. currency is the display name of the settlement currency. In this example the counter still needs 48 sea lanterns. Read 48 with ${$.remaining}."
+          ]
+        },
+        {
+          "heading": "Example",
+          "code": "{\"open\":true,\"ready\":true,\"item\":\"minecraft:sea_lantern\",\"goal\":64,\"received\":16,\"remaining\":48,\"unit_price\":1.25,\"currency\":\"Harbour Mark\"}"
+        }
+      ]
     }
   ],
   "write": [

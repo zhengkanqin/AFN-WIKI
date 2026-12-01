@@ -1923,6 +1923,27 @@ window.AFN_DEVICE_CATALOG = {
           ]
         }
       ]
+    },
+    {
+      "name": "交易台",
+      "group": "AFN",
+      "anchor": "trade-counter-status",
+      "description": "将信箱依附到交易台，在自动读取中选择「交易台状态」，即可读取一份订单状态 JSON。",
+      "example": "{\"open\":true,\"ready\":true,\"item\":\"minecraft:sea_lantern\",\"goal\":64,\"received\":16,\"remaining\":48,\"unit_price\":1.25,\"currency\":\"港湾币\"}",
+      "sections": [
+        {
+          "heading": "读数说明",
+          "paragraphs": [
+            "open：台主设置的营业开关。ready：当前能否成交，综合营业状态、可付款金额和货位。打开营业开关后，资金不足时 ready 仍可为 false。",
+            "item：收购物品注册名。goal：目标总件数。received：本轮已收购件数。remaining：尚缺件数，即 goal 减去 received。",
+            "unit_price：每件的单价，JSON 数字。currency：结算币的显示名称。下面的订单还缺 48 个海晶灯，用 ${$.remaining} 取出 48。"
+          ]
+        },
+        {
+          "heading": "示例",
+          "code": "{\"open\":true,\"ready\":true,\"item\":\"minecraft:sea_lantern\",\"goal\":64,\"received\":16,\"remaining\":48,\"unit_price\":1.25,\"currency\":\"港湾币\"}"
+        }
+      ]
     }
   ],
   "write": [

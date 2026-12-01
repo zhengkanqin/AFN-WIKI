@@ -6,11 +6,11 @@
 
 Create: Advanced Frequency Network
 
-**AFN 1.9.3 · Minecraft 1.21.1 · NeoForge · Create 6.0.0+**
+**AFN 2.0.0 · Minecraft 1.21.1 · NeoForge · Create 6.0.0+**
 
 Wireless redstone with addresses, permissions and data. Read instruments through Mailboxes, configure machines over a channel, build a control screen, and connect portable maps, pagers and computers to the same network.
 
-Install AFN on client and server. Create is required. CC:Tweaked, Synaxis, Xaero World Map, Aeronautics, Create: Connected and other integrations contribute features when their corresponding mods are installed.
+Install AFN on client and server. Create is required. CC:Tweaked, Synaxis, Xaero World Map, FTB Chunks, Aeronautics, Create: Connected and other integrations contribute features when their corresponding mods are installed.
 
 ## Organize wireless redstone with frequencies
 
@@ -140,7 +140,7 @@ Sneak-right-click with a Wrench to remove AFN blocks.
 | Portable Map Channel Terminal | Send coordinates, save locations and broadcast targets |
 | Channel Pager | Conversations, unread alerts, ringtones, avatars and mapped phrases |
 | Blueprint Channel Editor | Search / edit blueprint frequencies, authorize boards and bulk-edit text |
-| Invoice Machine, Ticket Validator, Auth Card Reader, Identity Pillar | Issue / validate tickets and turn authorized interactions into redstone |
+| Mold Workbench, Ticket Die, Ticket Validator, Auth Card Reader, Identity Pillar | Issue / validate tickets and turn authorized interactions into redstone |
 
 ### Automatic Read
 
@@ -230,7 +230,7 @@ Equally oriented blocks form a complete rectangular screen; a shape with gaps is
 | Switch | Scalar / array components, including Boolean text and 0/1 |
 | Bar | Adaptive vertical / horizontal bars with names and ranges |
 | Gauge | Adaptive centered instrument layouts |
-| Map | Xaero / AFN terrain or grid; multiple points, named lines / areas, favorites, entities and dynamic rotation |
+| Map | Xaero / FTB Chunks / AFN terrain or grid; multiple points, named lines / areas, favorites, entities and dynamic rotation |
 | Logistics | Independent item / count / address groups to select and send |
 | Stock | Item icons and counts from Stock JSON / Map |
 | Dialogue | Pager messages, latest-only / scrollable history and simple replies |
@@ -348,7 +348,9 @@ The Blueprint Editor reads serialized frequencies in Create / Sable blueprints, 
 
 Saving creates a derived blueprint with a short `_afn_` suffix; Create copies live under the schematic directory's `afn` subdirectory. Verified blueprints bind to the actual printer when identified by the server and preserve ACL; unverified copies clear old identities. Other players may build them. Inventories and tickets are not cloned; long-signal quotas are checked again.
 
-Invoice Machines issue / unbind tickets using Authentication Boards. Ticket Validators, Auth Card Readers and Identity Pillars verify tickets or identity and output redstone. Boards are not consumed; ticket retention follows the selected device mode.
+Craft a blank Ticket Die from two Brass Sheets, a Zinc Block, a Transmitter, Redstone Dust and four Iron Nuggets. Set the shared pair of frequency boards at the Mold Workbench, save your ticket design, then insert the blank die to cast it. You can recast an existing die with the current design. Engrave the two sides independently, or copy a face from one side to the other. Right-click an idle Mechanical Press with the die to install it, then feed blank tickets onto a Depot or Belt two blocks below the press. Supply rotational power and activate the die’s issue frequency to print the tickets. Sneak-right-click the idle press with an empty hand to remove the die. Ticket Validators, Auth Card Readers and Identity Pillars verify tickets or identity and output redstone. Boards are not consumed; ticket retention follows the selected device mode.
+
+Installing the first frequency board claims the workbench. Remove both boards to release it. Tickets come in verification, currency, futures and free-form types. A Card Holder can turn a verification ticket into a reusable credential. The Ticket Wallet combines currency cards with the same issuer and frequency pair and returns the spare holder. It has 20 pockets. Shift-click to store items, or withdraw one, a stack or a specified quantity.
 
 ## Computers and Synaxis
 

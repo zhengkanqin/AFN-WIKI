@@ -411,7 +411,7 @@
   const aliases = {
     ...deviceAliases,
     'afn-overview': 'welcome', 'frequency-system': 'frequency', screens: 'bridge', 'hidden-terminals': 'hidden',
-    'mailbox-activation': 'automation', 'blueprint-editor': 'blueprints', ticketing: 'blueprints', 'channel-pager': 'pager', 'maps-messages': 'map-terminal',
+    'mailbox-activation': 'automation', 'blueprint-editor': 'blueprints', 'channel-pager': 'pager', 'maps-messages': 'map-terminal',
     compatibility: 'faq', 'screen-api': 'computer', start: 'quickstart', quick: 'computer', syntax: 'output-syntax', concepts: 'frequency',
     access: 'computer', 'raw-api': 'computer', errors: 'computer', events: 'computer', troubleshoot: 'faq',
     'screen-state': 'fn-screen', 'screen-config': 'fn-set-screen', 'channel-display': 'fn-display', 'channel-display-config': 'fn-set-display'

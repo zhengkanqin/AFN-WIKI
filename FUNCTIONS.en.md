@@ -1,6 +1,6 @@
 # AFN Bridge Lua Function Manual
 
-**Applies to AFN 1.9.3.** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [Chinese manual](./FUNCTIONS.md) · [English overview](./README.md)
+**Applies to AFN 2.0.0.** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [Chinese manual](./FUNCTIONS.md) · [English overview](./README.md)
 
 Reference for functions, permissions, events, error codes, and compatibility fields in the `require("afn")` package and the raw `afn_bridge` peripheral.
 
@@ -1217,7 +1217,7 @@ Requires configuration permission. Changes only the supplied fields; may include
 | `presets` | String array of up to 32 entries; used for default-mode options, logistics supply groups, or simple dialogue replies. Each entry is limited to 1024 code points, with a total limit of 8192 code points |
 | `control_color` / `background_color` / `other_color` | Integer RGB, such as `0x88CC66`; `-1` restores the default. Controls widgets, the screen background, and foreground elements such as text, numbers, and gauge needles, respectively |
 | `control_palette` / `background_palette` | Built-in palette number 0–3; an RGB color takes precedence when set |
-| `map_source` | `auto/xaero/afn/grid`; auto selects Xaero→AFN→grid in that order. Terrain sources are resolved on the client; the server does not need Xaero installed |
+| `map_source` | `auto/xaero/ftb/afn/grid`; auto selects Xaero→FTB Chunks→AFN→grid in that order. Terrain sources are resolved on the client; the server does not need Xaero or FTB Chunks installed |
 | `map_show_connection` / `map_show_distance` / `map_show_coordinates` | boolean; controls the connecting line, distance, and coordinates independently; shown by default |
 | `map_background_hidden` | boolean; displays only map overlays without drawing terrain |
 | `map_dynamic_rotation` | boolean; follows the rotation of the Sable physical structure carrying the bridge, off by default; `map_rotation` corrects the orientation |

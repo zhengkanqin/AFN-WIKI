@@ -1,6 +1,6 @@
 # AFN 桥接器 Lua 函数手册
 
-**适用版本：AFN 1.9.3。** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [中文总览](./README.zh-CN.md) · [English overview](./README.md)
+**适用版本：AFN 2.0.0。** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [中文总览](./README.zh-CN.md) · [English overview](./README.md)
 
 `require("afn")` 包与 raw `afn_bridge` 外设的函数、权限、事件、错误码及兼容字段参考。
 
@@ -1217,7 +1217,7 @@ assert(result.success, result.error)
 | `presets` | 最多 32 项的字符串数组；用于默认模式选项、物流物资组或对话简单回复。每项最多 1024 码点，总计最多 8192 码点 |
 | `control_color` / `background_color` / `other_color` | 整数 RGB，如 `0x88CC66`；`-1` 恢复默认。分别控制控件、屏幕背景，以及文字、数字和仪表指针等前景颜色 |
 | `control_palette` / `background_palette` | 内置配色编号 0～3；有 RGB 颜色时 RGB 优先 |
-| `map_source` | `auto/xaero/afn/grid`；auto 按 Xaero→AFN→网格选择。地形源在客户端解析，不要求服务器安装 Xaero |
+| `map_source` | `auto/xaero/ftb/afn/grid`；auto 按 Xaero→FTB Chunks→AFN→网格选择。地形源在客户端解析，服务端无需安装 Xaero 或 FTB Chunks |
 | `map_show_connection` / `map_show_distance` / `map_show_coordinates` | boolean；控制连线、距离与坐标，可独立关闭；默认显示 |
 | `map_background_hidden` | boolean；只显示地图叠加层，不绘制地形 |
 | `map_dynamic_rotation` | boolean；跟随桥接器所在 Sable 物理结构旋转，默认关闭；`map_rotation` 用作方向校正 |
