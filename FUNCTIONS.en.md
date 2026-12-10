@@ -1,6 +1,6 @@
 # AFN Bridge Lua Function Manual
 
-**Applies to AFN 2.0.0.** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [Chinese manual](./FUNCTIONS.md) · [English overview](./README.md)
+**Applies to AFN 2.0.3.** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [Chinese manual](./FUNCTIONS.md) · [English overview](./README.md)
 
 Reference for functions, permissions, events, error codes, and compatibility fields in the `require("afn")` package and the raw `afn_bridge` peripheral.
 
@@ -88,24 +88,24 @@ Secondary frequency modes are `none`, `manual`, and `auth`. `none` clears the se
 
 Run `local afn = require("afn")` before each of the following examples.
 
-| Purpose | Shortest form | Permission |
-| --- | --- | --- |
-| List all channels | `afn.channels()` | Read |
-| Read a complete channel | `afn.get("door")` | Read |
-| Read the value, including the absent state | `afn.value("door")` | Read |
-| Read primary and secondary frequencies | `afn.frequency("door")` | Read |
-| Activate for 1 second | `afn.pulse("door")` | Activate |
-| Activate continuously | `afn.set("door")` | Activate |
-| Stop continuous activation created by this computer | `afn.clear("door")` | Admitted |
-| Write a value directly | `afn.set_value("door", "OPEN")` | Configure |
-| Clear to "no value" | `afn.clear_value("door")` | Configure |
-| Change the primary frequency | `afn.set_primary_frequency("door", "factory.door")` | Configure |
-| Change the ordinary secondary frequency | `afn.set_secondary("door", "manual", "factory.zone_a")` | Configure |
-| Transmit temporarily for 1 second | `afn.pulse_temporary("factory.bell")` | Activate |
-| Read the whole screen's dimensions and regions | `afn.screen()` | Read |
-| Configure the screen layout | `afn.set_screen({placements={...}})` | Configure |
-| Read a channel's screen settings | `afn.display("door")` | Read |
-| Change the interaction mode and colors | `afn.set_display("door", {mode="switch", control_color=0x88CC66})` | Configure |
+| Purpose | Shortest form |
+| --- | --- |
+| List all channels | `afn.channels()` |
+| Read a complete channel | `afn.get("door")` |
+| Read the value, including the absent state | `afn.value("door")` |
+| Read primary and secondary frequencies | `afn.frequency("door")` |
+| Activate for 1 second | `afn.pulse("door")` |
+| Activate continuously | `afn.set("door")` |
+| Stop continuous activation created by this computer | `afn.clear("door")` |
+| Write a value directly | `afn.set_value("door", "OPEN")` |
+| Clear to "no value" | `afn.clear_value("door")` |
+| Change the primary frequency | `afn.set_primary_frequency("door", "factory.door")` |
+| Change the ordinary secondary frequency | `afn.set_secondary("door", "manual", "factory.zone_a")` |
+| Transmit temporarily for 1 second | `afn.pulse_temporary("factory.bell")` |
+| Read the whole screen's dimensions and regions | `afn.screen()` |
+| Configure the screen layout | `afn.set_screen({placements={...}})` |
+| Read a channel's screen settings | `afn.display("door")` |
+| Change the interaction mode and colors | `afn.set_display("door", {mode="switch", control_color=0x88CC66})` |
 
 ## Optional parameters, variables, and revision
 
@@ -209,27 +209,20 @@ Empty text `""` is a present text value. Only `clear_value` produces `present=fa
 
 Integer adjustment affects only screen touch controls, not writes from CC:T, Synaxis, wireless signals, or the ordinary GUI. Tiled bridges use rectangular regions instead of cycling through full-screen channels. The legacy display-list and selected-channel functions remain available; new programs should use `screen/set_screen`.
 
-## Permissions and performance
+## Computer access and frequency protection
 
-| Capability | Typical functions |
-| --- | --- |
-| Read | `channels/get/value/frequency`, screen switching |
-| Activate | `set/pulse/toggle`, temporary transmissions |
-| Configure | Value writes, CRUD, primary/secondary frequencies, display lists, Synaxis, redstone bindings |
-| Continued admission only | `clear`, `clear_temporary*`, for fail-safe cleanup |
+Computers connected to the bridge peripheral can read, activate, and configure channels.
 
-Read, activation, and configuration switches are managed independently in the bridge GUI. Current ComputerID admission checks retain the legacy linked device credential: without that credential, nonnegative ComputerIDs are accepted; when a credential exists, its whitelist is checked, and an empty whitelist rejects all computers. **An authentication board in a channel slot and this legacy device credential are separate settings.** Placing an authentication board in a channel does not establish that computers are protected by a whitelist; check the GUI's CC capability switches.
+Lua can activate existing authenticated channels. Requests to rewrite, replace, or remove an authentication board return `frequency_board_permission_denied`. Authorized players can edit authentication boards in game. The legacy `auth` mode is retained for existing configurations.
 
-Lua cannot replace a real authentication board it lacks permission to manage. Updating or removing such channels may return `frequency_board_permission_denied`. An authorized player must edit the GUI frequency slots when the identity needs to change.
+The server publishes immutable snapshots for connected computers. A disconnect clears that computer’s continuous leases and temporary transmissions.
 
-A session is established for each ComputerID when it connects. Recalculation and updates occur only when authentication boards, whitelists, or capability switches change. Each function call performs only an O(1) cached read, without scanning the world, block entities, NBT, ACLs, or whitelists. Revoking admission or activation permission clears the continuous leases and temporary transmissions left by that computer.
-
-Incorrect argument types or counts, missing peripherals, and permission issues usually **raise Lua errors**; catch them with `pcall`. Operational rejections usually return `success=false` and a stable error code:
+Incorrect argument types or counts and missing peripheral connections usually **raise Lua errors**; catch them with `pcall`. Operational rejections usually return `success=false` and a stable error code:
 
 ```lua
 local ok, result_or_error = pcall(afn.pulse, "door", 15, 20)
 if not ok then
-  printError(result_or_error) -- For example, activation permission is disabled
+  printError(result_or_error) -- For example, the peripheral connection is still initializing
 elseif not result_or_error.success then
   printError(result_or_error.error) -- For example, unknown_channel
 end
@@ -294,7 +287,7 @@ Channels have no enabled/disabled state. Once created, they can always be activa
 afn.find([bridge_name]) -> raw_bridge, resolved_name
 ```
 
-Finds an `afn_bridge` peripheral; without a name, selects the first one found. Discovery itself does not grant read permission.
+Finds an `afn_bridge` peripheral; without a name, selects the first one found.
 
 ```lua
 -- Success
@@ -314,13 +307,12 @@ if not ok then printError(err) end
 afn.channels([bridge_name]) -> channel_snapshot[]
 ```
 
-Returns complete snapshots of all channels in configuration order; requires read permission.
+Returns complete snapshots of all channels in configuration order.
 
 ```lua
 -- Success
 for _, c in ipairs(afn.channels()) do print(c.name, c.primary_frequency) end
 
--- Failure: read permission is disabled
 local ok, err = pcall(afn.channels)
 if not ok then printError(err) end
 ```
@@ -333,7 +325,7 @@ if not ok then printError(err) end
 afn.active([bridge_name]) -> string[]
 ```
 
-Returns the names of channels with an effective strength greater than 0, including local and incoming wireless activation; requires read permission.
+Returns the names of channels with an effective strength greater than 0, including local and incoming wireless activation.
 
 ```lua
 -- Success
@@ -352,7 +344,7 @@ if not ok then printError(err) end
 afn.display_channels([bridge_name]) -> string[]
 ```
 
-Returns the current effective display list; requires read permission. Legacy screens use its order; positions on the new tiled screen are determined by `screen().placements`.
+Returns the current effective display list. Legacy screens use its order; positions on the new tiled screen are determined by `screen().placements`.
 
 ```lua
 -- Success
@@ -490,7 +482,6 @@ Returns the most recent wireless error, such as `invalid_frequency_or_auth` or `
 local err = afn.last_error("door")
 if err then printError(err) end
 
--- Failure: disabled read permission raises an error
 local ok, err2 = pcall(afn.last_error, "door")
 if not ok then printError(err2) end
 ```
@@ -503,7 +494,7 @@ if not ok then printError(err2) end
 afn.get_display_channel([bridge_name]) -> string|nil
 ```
 
-Returns the current channel in the legacy selected-channel model, or `nil` when the list is empty. Requires read permission.
+Returns the current channel in the legacy selected-channel model, or `nil` when the list is empty.
 
 ```lua
 -- Success
@@ -522,7 +513,7 @@ if not ok then printError(err) end
 afn.set_display_channel(channel[, bridge_name]) -> boolean
 ```
 
-Selects a channel from the current display list without activating it or changing its value. Requires read permission.
+Selects a channel from the current display list without activating it or changing its value.
 
 ```lua
 -- Success
@@ -578,7 +569,7 @@ if not ok then printError(err) end
 afn.set(channel[, strength[, bridge_name]]) -> action_result
 ```
 
-Creates or replaces a continuous activation lease for the current ComputerID. Strength is 1–15, defaulting to 15; requires activation permission.
+Creates or replaces a continuous activation lease for the current ComputerID. Strength is 1–15, defaulting to 15.
 
 ```lua
 -- Success
@@ -637,7 +628,7 @@ print(bad.error) -- unknown_channel
 afn.clear(channel[, bridge_name]) -> action_result
 ```
 
-Clears the current ComputerID's lease on this channel. It remains available after activation permission is disabled, but the computer must still be admitted; revoking whitelist admission automatically cleans up the lease.
+Clears the current ComputerID's lease on this channel.
 
 ```lua
 -- Success
@@ -656,13 +647,12 @@ print(bad.error) -- unknown_channel
 afn.clear_all(channel[, bridge_name]) -> action_result
 ```
 
-Clears all runtime sources on the target channel; requires configuration permission.
+Clears all runtime sources on the target channel.
 
 ```lua
 -- Success
 assert(afn.clear_all("emergency").success)
 
--- Failure: configuration permission is disabled
 local ok, err = pcall(afn.clear_all, "emergency")
 if not ok then printError(err) end
 ```
@@ -804,7 +794,7 @@ print(bad.success, bad.error) -- false invalid_secondary
 afn.set_channel_displayed(channel, displayed[, bridge_name]) -> boolean
 ```
 
-Changes one channel's display flag; the target must exist. Requires configuration permission. Activation does not automatically change the display flag.
+Changes one channel's display flag; the target must exist. Activation does not automatically change the display flag.
 
 ```lua
 -- Success
@@ -846,7 +836,7 @@ Use v2 fields and omit the legacy `type`:
 | --- | --- | --- |
 | `name` | Yes | Unique name, up to 16 characters |
 | `primary_frequency` | Explicit value recommended | May be empty; even an empty value explicitly selects the unified definition |
-| `secondary_mode` | No | `none` (default), `manual`, `auth` |
+| `secondary_mode` | No | `none` (default) or `manual` |
 | `secondary_frequency` | In manual mode | Ordinary secondary frequency |
 | `value_present` | No | Inferred by default from whether `channel_value` exists |
 | `value_kind` | No | `text/boolean/real`; inferred from the Lua type if omitted |
@@ -1082,7 +1072,7 @@ afn.transmit_temporary(frequency[, strength[, attach_auth[, bridge_name]]])
   -> {success,error,active,strength,handle}
 ```
 
-Creates a continuous wireless transmission that does not belong to a persistent channel, defaulting to strength 15. Temporary APIs transmit only strength, without carrying any channel value. `attach_auth=true` depends on the legacy linked device authentication credential; without it, the result is `auth_board_unavailable`. It does not select or fabricate an identity from current channel frequency slots. To send on a current authenticated channel, configure the real boards in the GUI first, then call `set/pulse`.
+Creates a continuous wireless transmission that does not belong to a persistent channel, defaulting to strength 15. Temporary transmissions send strength on ordinary frequencies. Use `set/pulse` for an existing authenticated channel.
 
 ```lua
 -- Success
@@ -1124,7 +1114,7 @@ if not ok then printError(err) end
 afn.clear_temporary(handle[, bridge_name]) -> action_result
 ```
 
-Stops one temporary transmission owned by the current ComputerID. Cleanup remains available when activation permission is disabled, but the computer must still be admitted.
+Stops one temporary transmission owned by the current ComputerID.
 
 ```lua
 -- Success
@@ -1150,7 +1140,6 @@ Stops all temporary transmissions belonging to the current ComputerID and return
 -- Success
 print("removed", afn.clear_temporary_all())
 
--- Failure: rejected whitelist admission raises an error; revocation itself cleans up automatically
 local ok, err = pcall(afn.clear_temporary_all)
 if not ok then printError(err) end
 ```
@@ -1163,13 +1152,13 @@ The current bridge screen can be tiled horizontally and vertically, without the 
 
 ### `afn.screen([bridge_name])` / raw `getScreen()`
 
-Requires read permission. Returns `{adaptive,width,height,enabled,interaction_locked,revision,placements}`. `width/height` are the whole screen's dimensions in blocks; `revision` is the configuration version, not the value version. Each region contains `{channel,channel_id,x,y,width,height}`, with coordinates starting at `0,0` in the top left.
+Returns `{adaptive,width,height,enabled,interaction_locked,revision,placements}`. `width/height` are the whole screen's dimensions in blocks; `revision` is the configuration version, not the value version. Each region contains `{channel,channel_id,x,y,width,height}`, with coordinates starting at `0,0` in the top left.
 
 <a id="fn-screen-config"></a>
 
 ### `afn.set_screen(changes[, bridge_name])` / raw `setScreen(changes)`
 
-Requires configuration permission. Can change `enabled`, `interaction_locked`, and `placements`; may include `expected_revision=afn.screen().revision` to avoid overwriting other configuration changes. Omitted fields remain unchanged. `placements` replaces the entire layout; an empty array clears it. Entries identify channels by `channel` or `channel_id`; if both are given, they must identify the same channel. Each channel can have at most one region. A region may use any positive integer width and height within the connected bridge screen's bounds, but cannot overlap or extend outside them. Rectangular layouts are supported only on tiled bridges.
+Can change `enabled`, `interaction_locked`, and `placements`; may include `expected_revision=afn.screen().revision` to avoid overwriting other configuration changes. Omitted fields remain unchanged. `placements` replaces the entire layout; an empty array clears it. Entries identify channels by `channel` or `channel_id`; if both are given, they must identify the same channel. Each channel can have at most one region. A region may use any positive integer width and height within the connected bridge screen's bounds, but cannot overlap or extend outside them. Rectangular layouts are supported only on tiled bridges.
 
 Returns `{success,error,screen}`; failure leaves the original configuration unchanged. Turning off the screen or locking interaction does not stop wireless channels.
 
@@ -1188,13 +1177,13 @@ assert(result.success, result.error)
 
 ### `afn.display(channel[, bridge_name])` / raw `getChannelDisplay(channel)`
 
-Requires read permission. Returns this channel's screen configuration, or `nil` for an unknown channel. Reads use only immutable snapshots published by the server; they do not wait for `task_complete` or consume `timer` events.
+Returns this channel's screen configuration, or `nil` for an unknown channel. Reads use only immutable snapshots published by the server; they do not wait for `task_complete` or consume `timer` events.
 
 <a id="fn-channel-display-config"></a>
 
 ### `afn.set_display(channel, changes[, bridge_name])` / raw `setChannelDisplay(channel, changes)`
 
-Requires configuration permission. Changes only the supplied fields; may include `expected_revision=afn.screen().revision`. Returns `{success,error,display}`. Failures never apply partial changes. This does not change raw channel content or open a player confirmation dialog. Unknown fields, incorrect types, nonfinite numbers, and out-of-range values are rejected.
+Changes only the supplied fields; may include `expected_revision=afn.screen().revision`. Returns `{success,error,display}`. Failures never apply partial changes. This does not change raw channel content or open a player confirmation dialog. Unknown fields, incorrect types, nonfinite numbers, and out-of-range values are rejected.
 
 | Field | Format and effect |
 | --- | --- |
@@ -1292,7 +1281,7 @@ Physical map buttons, the GUI's "Activate immediately after modification", and `
 
 ## CC events
 
-Connected computers with read permission can listen for:
+Connected computers can listen for these events.
 
 | Event | Parameter 2 (payload) |
 | --- | --- |
@@ -1329,17 +1318,17 @@ local p = peripheral.find("afn_bridge")
 assert(p, "no AFN bridge")
 ```
 
-Where "failure" in the table says `nil/false`, it means a normal failure result. Argument or permission errors can still be raised; use `pcall`.
+Where "failure" in the table says `nil/false`, it means a normal failure result. Argument or connection errors can still be raised; use `pcall`.
 
 | Index | Raw method and parameters | Returns | Short success / failure examples |
 | ---: | --- | --- | --- |
-| 0 | `listChannels()` | Snapshot array | `#p.listChannels()`; raises an error without read permission |
-| 1 | `listActiveChannels()` | Name array | `p.listActiveChannels()`; raises an error without read permission |
-| 2 | `listDisplayChannels()` | Name array | `p.listDisplayChannels()`; raises an error without read permission |
+| 0 | `listChannels()` | Snapshot array | `#p.listChannels()` |
+| 1 | `listActiveChannels()` | Name array | `p.listActiveChannels()` |
+| 2 | `listDisplayChannels()` | Name array | `p.listDisplayChannels()` |
 | 3 | `getChannel(channel)` | Snapshot or nil | `p.getChannel("door")`; unknown name→nil |
 | 4 | `getState(channel)` | Compact state or nil | `p.getState("door")`; unknown name→nil |
 | 5 | `getInformation(channel)` | Legacy value table or nil | Value exists→table; absent/unknown→nil |
-| 6 | `getLastError(channel)` | string or nil | No wireless error→nil; raises an error without read permission |
+| 6 | `getLastError(channel)` | string or nil | No wireless error→nil |
 | 7 | `getDisplayChannel()` | Name or nil | Selected entry→string; empty list→nil |
 | 8 | `setDisplayChannel(channel)` | boolean | Displayable→true; hidden/unknown→false |
 | 9 | `nextDisplayChannel()` | Name or nil | Successful switch→string; empty list→nil |
@@ -1348,7 +1337,7 @@ Where "failure" in the table says `nil/false`, it means a normal failure result.
 | 12 | `pulse(channel[,strength[,ticks]])` | Action result | `p.pulse("door",15,20)`; ticks>1200 raises an error |
 | 13 | `toggle(channel[,strength])` | Action result | `p.toggle("door",8)`; unknown→failure table |
 | 14 | `clear(channel)` | Action result | Clear own source→success; unknown→failure table |
-| 15 | `clearAll(channel)` | Action result | Clear all sources→success; raises an error without configuration permission |
+| 15 | `clearAll(channel)` | Action result | Clear all sources→success |
 | 16 | `setInformation(channel,value[,revision])` | Basic action result | Can write a previously absent value; stale revision→failure table |
 | 17 | `setChannelDisplayed(channel,boolean)` | boolean | Known target→true; unknown→false |
 | 18 | `setDisplayChannels(names)` | boolean | Valid contiguous array→true; duplicate/unknown→false |
@@ -1372,7 +1361,7 @@ Where "failure" in the table says `nil/false`, it means a normal failure result.
 | 36 | `setPrimaryFrequency(channel,frequency)` | Configuration result | Empty string can clear it; invalid expression→failure |
 | 37 | `setSecondary(channel,mode[,frequency])` | Configuration result | none/auth or manual+frequency→success; invalid→failure |
 | 38 | `setSynaxisActivation(channel,enabled[,format[,x,y]])` | Configuration result | real/boolean→success; vec3 etc.→failure |
-| 39 | `getScreen()` | Screen state | Includes dimensions, configuration revision, and placements; requires read permission |
+| 39 | `getScreen()` | Screen state | Includes dimensions, configuration revision, and placements |
 | 40 | `setScreen(changes)` | `{success,error,screen}` | Valid layout→success; overlapping/out of bounds→failure |
 | 41 | `getChannelDisplay(channel)` | Screen configuration or nil | Known channel→table; unknown→nil |
 | 42 | `setChannelDisplay(channel,changes)` | `{success,error,display}` | Atomic update; invalid field/out of range→failure |
@@ -1407,14 +1396,11 @@ Raw methods do not have the wrapper's final `bridge_name` argument, because `p` 
 | `channel_limit` | The bridge has reached 64 channels |
 | `runtime_source_limit` | A single channel has reached 256 runtime sources |
 | `invalid_frequency_or_auth` | Wireless primary/secondary frequencies or the authentication link are currently invalid |
-| `frequency_board_permission_denied` | The current computer cannot replace/remove a real authentication board; an authorized player must edit it |
-| `auth_board_unavailable` | Temporary `attach_auth` has no available legacy device credential; send through a channel configured in the GUI |
+| `frequency_board_permission_denied` | The computer tried to modify, replace, or remove an authentication board, or to use a credential for a temporary transmission |
 | `wireless_unavailable` | The Create wireless runtime is currently unavailable |
 | `invalid_screen_configuration` | Invalid screen field, type, numeric range, or array structure |
 | `invalid_screen_layout` | Duplicate, overlapping, out-of-bounds, or incorrectly sized rectangles |
 | `screen_layout_requires_adaptive_bridge` | Legacy bridges do not support tiled rectangular layouts |
-
-Permission errors usually raise readable Lua text directly, such as `computer read access is disabled...`, rather than returning an error code from the table above.
 
 ## Frequency expression quick reference
 

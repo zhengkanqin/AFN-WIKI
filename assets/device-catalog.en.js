@@ -1,6 +1,23 @@
 window.AFN_DEVICE_CATALOG = {
   "read": [
     {
+      "name": "Packager",
+      "group": "Create",
+      "description": "Last parcel address, contents and local sequence",
+      "example": "{\"package_address\":\"123\",\"package_contents\":[{\"item\":\"minecraft:iron_ingot\",\"count\":16}],\"package_sequence\":42}",
+      "sections": [
+        {
+          "heading": "Readings",
+          "paragraphs": [
+            "A successful unpack or a parcel reaching the output tray increments the sequence. Simulation and collecting the parcel from the tray do not count again.",
+            "Contents list the item ID and count of each occupied slot. Selecting just the address returns its text. Multiple selections use the stable keys below.",
+            "Activate on change queues one pulse per parcel, even for identical parcels in the same tick or when reading only the address."
+          ],
+          "code": "{\"package_address\":\"123\",\"package_contents\":[{\"item\":\"minecraft:iron_ingot\",\"count\":16}],\"package_sequence\":42}"
+        }
+      ]
+    },
+    {
       "name": "Nixie Tube",
       "group": "Create",
       "description": "Currently displayed text",
@@ -502,21 +519,42 @@ window.AFN_DEVICE_CATALOG = {
       ]
     },
     {
-      "name": "Navigation Table",
+      "name": "Nameplate (all colours)",
       "group": "Aeronautics",
-      "description": "Distance to the target or estimated arrival time",
-      "example": "1,280 blocks",
+      "description": "Text on the plate",
+      "example": "Airship Alpha",
       "mod": "Create: Aeronautics",
       "sections": [
         {
           "heading": "Readout reference",
           "paragraphs": [
-            "Distance: separation to the native navigation target in blocks. Estimated arrival time: native time estimate under current motion."
+            "Attach the Mailbox to the nameplate and select Nameplate text in Automatic Read."
           ]
         },
         {
           "heading": "Example",
-          "code": "1,280 blocks"
+          "code": "Airship Alpha"
+        }
+      ]
+    },
+    {
+      "name": "Navigation Table",
+      "group": "Aeronautics",
+      "description": "Current coordinates, target coordinates, distance and estimated arrival time",
+      "example": "128.5,64.5,-32.5",
+      "mod": "Create: Aeronautics",
+      "sections": [
+        {
+          "heading": "Readout reference",
+          "paragraphs": [
+            "Current coordinates follow the center of the table in world space, including movement and rotation on Sable structures.",
+            "Target coordinates give the destination in the same x,y,z format and are empty when no target is set.",
+            "Distance is measured in blocks. The native table estimates arrival time from how quickly the remaining distance decreases. It returns N/A when stationary or moving away."
+          ]
+        },
+        {
+          "heading": "Example",
+          "code": "128.5,64.5,-32.5"
         }
       ]
     },

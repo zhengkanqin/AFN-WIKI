@@ -6,7 +6,7 @@
 
 Create: Advanced Frequency Network
 
-**AFN 2.0.0 · Minecraft 1.21.1 · NeoForge · Create 6.0.0+**
+**AFN 2.0.3 · Minecraft 1.21.1 · NeoForge · Create 6.0.0+**
 
 Wireless redstone with addresses, permissions and data. Read instruments through Mailboxes, configure machines over a channel, build a control screen, and connect portable maps, pagers and computers to the same network.
 
@@ -51,7 +51,7 @@ A channel holds a primary frequency, an optional secondary frequency, optional c
 
 Mailboxes transmit both strength and content using the same frequency rules. Choose Receive, Transmit or Transceive mode; Transceive does not directly retransmit incoming signals. Sneak-right-click to configure the mode and content. Directional Mailboxes receive according to incidence angle; Modulating Mailboxes change received strength with sender distance.
 
-Logistics Mailboxes accept item lists and place orders on a bound Create logistics network. Stock Mailboxes count selected items in a specified inventory or logistics network and output arrays, JSON or Map.
+Logistics Mailboxes accept item lists and place orders on a bound Create logistics network. Stock Mailboxes search for item types by name or registry ID. Networks are sampled only for selected types. Attached containers also support all items with exclusions. Count and stack modes report each type separately. Total reports a single item count. Output expressions and activation conditions read the stock channel value through `$`.
 
 ### Send your first message
 
@@ -133,13 +133,13 @@ Sneak-right-click with a Wrench to remove AFN blocks.
 | Frequency / Authentication Boards | Addresses, aliases, matching and permissions |
 | Mailbox, Directional / Modulating Mailboxes | Carry values, read attached devices or write data / settings |
 | Logistics Mailbox | Request item lists from a bound Create logistics network |
-| Stock Mailbox | Count selected inventory / network items; send arrays, JSON or Map |
+| Stock Mailbox | Read selected network items or a container with optional exclusions and output per-type counts or a total |
 | Bridge | Expandable screen with channels, redstone, Synaxis and CC:T interfaces |
 | Hidden Channel Configurator | Add receivers to non-AFN faces; weakly activate their host and write to devices |
 | Dynamic Filter | Replace installed filter rules or replenish passage quotas remotely |
 | Portable Map Channel Terminal | Send coordinates, save locations and broadcast targets |
 | Channel Pager | Conversations, unread alerts, ringtones, avatars and mapped phrases |
-| Blueprint Channel Editor | Search / edit blueprint frequencies, authorize boards and bulk-edit text |
+| Blueprint Frequency Editor | Search / edit blueprint frequencies, authorize boards and bulk-edit text |
 | Mold Workbench, Ticket Die, Ticket Validator, Auth Card Reader, Identity Pillar | Issue / validate tickets and turn authorized interactions into redstone |
 
 ### Automatic Read
@@ -150,6 +150,9 @@ One selection keeps the original text; multiple selections produce JSON. Keys us
 
 | Source block | Available data |
 | --- | --- |
+| Aeronautics Nameplate (all colours) | Text displayed on the plate |
+| Packager | Last parcel address, contents (item ID and count per occupied slot), and a per-machine sequence. Successful unpacking or arrival at the output tray counts once. Activate on change queues each parcel, including identical ones, even when reading only its address. |
+| Aeronautics Navigation Table | Current world coordinates of the table center (including on Sable), target world coordinates (empty without a target), distance and estimated arrival time |
 | Speedometer / Stressometer | RPM; stress bar, percentage, current / total / remaining stress |
 | Smart Observer / Stockpile Switch | Matching item / fluid counts or lists; inventory fill level |
 | Nixie Tube; Belt / Depot | Displayed content; transported item names |
@@ -283,6 +286,8 @@ Bounds, strength, conditions, nodes and sensitivity accept channel output syntax
 
 Dragging sends a two-dimensional `[x,y]` array. Two corner settings bound the X and Y ranges, defaulting to `-1,-1` and `1,1`; integer output is available. Corners, strength, conditions, nodes and output accept channel output syntax.
 
+While holding the joystick, press the attack key to squeeze the trigger. Bind `trigger` separately in Panel Link or on a stripped cable. It outputs the configured strength while pressed and zero when released. Invert trigger swaps these states.
+
 Nodes accept forms such as `0,0` or `[[0,0],[1,1]]`, with `[0,0]` as the default. Memory is off by default: on release, the stick returns at a uniform speed to the nearest node. Enable memory to retain the released position. Pulse on change defaults to on, keeping the control active while operated and sending the final value in a short pulse on release. Blank output syntax preserves the coordinate pair; use `${JoystickName[0]}` and `${JoystickName[1]}` to transform the stick's own coordinates.
 
 #### Gauges and displays
@@ -344,7 +349,9 @@ Pagers and Bridge Dialogue share the format below and also accept plain text:
 
 ### Blueprints and access devices
 
-The Blueprint Editor reads serialized frequencies in Create / Sable blueprints, including hidden faces, nested item contents and native frequency groups. Search and collapse groups, replace items or Space-edit boards. An existing group's empty second slot accepts any frequency item; wholly empty groups are omitted. Authorization binds boards and assigns shared access from a player list. Edit changes dot-separated prefixes / suffixes and globally replaces frequency / alias text.
+Insert a blank Photomancy manuscript, select a local blueprint from `Sable-Schematics/` in the middle column, and choose **Load manuscript**. Saving binds the manuscript to a new copy. Canceling or removing it discards the draft. Filled blueprints open directly in the editor.
+
+The Blueprint Frequency Editor reads serialized frequencies in Create / Sable blueprints, including hidden faces, nested item contents and native frequency groups. Search and collapse groups, replace items or Space-edit boards. An existing group's empty second slot accepts any frequency item; wholly empty groups are omitted. Authorization binds boards and assigns shared access from a player list. Edit changes dot-separated prefixes / suffixes and globally replaces frequency / alias text.
 
 Saving creates a derived blueprint with a short `_afn_` suffix; Create copies live under the schematic directory's `afn` subdirectory. Verified blueprints bind to the actual printer when identified by the server and preserve ACL; unverified copies clear old identities. Other players may build them. Inventories and tickets are not cloned; long-signal quotas are checked again.
 

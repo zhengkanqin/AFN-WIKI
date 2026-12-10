@@ -1,6 +1,23 @@
 window.AFN_DEVICE_CATALOG = {
   "read": [
     {
+      "name": "打包机",
+      "group": "机械动力",
+      "description": "上一包裹的地址、内容及本机序号",
+      "example": "{\"package_address\":\"123\",\"package_contents\":[{\"item\":\"minecraft:iron_ingot\",\"count\":16}],\"package_sequence\":42}",
+      "sections": [
+        {
+          "heading": "读数说明",
+          "paragraphs": [
+            "成功收包或成品进入输出位时，序号加一。模拟和从输出位取走包裹不会重复计数。",
+            "内容按非空格列出物品注册 ID 和数量。单选地址时保留原文，多选使用下列固定键。",
+            "开启“改变时激活”时，同刻、同地址、同内容的包裹也按次序分别触发；可以只选地址。"
+          ],
+          "code": "{\"package_address\":\"123\",\"package_contents\":[{\"item\":\"minecraft:iron_ingot\",\"count\":16}],\"package_sequence\":42}"
+        }
+      ]
+    },
+    {
       "name": "辉光管",
       "group": "机械动力",
       "description": "当前显示文本",
@@ -502,21 +519,42 @@ window.AFN_DEVICE_CATALOG = {
       ]
     },
     {
-      "name": "导航台",
+      "name": "铭牌（全部颜色）",
       "group": "航空学",
-      "description": "目标距离或预计抵达时间",
-      "example": "1,280 格",
+      "description": "牌面文字",
+      "example": "北港号",
       "mod": "Create: Aeronautics",
       "sections": [
         {
           "heading": "读数说明",
           "paragraphs": [
-            "目标距离：与当前导航目标的距离，单位格；预计抵达时间：按当前运动状态估算的抵达时长。"
+            "将信箱附在铭牌上，在自动读取中勾选“铭牌文字”，即可把牌面文字读入信道。"
           ]
         },
         {
           "heading": "示例",
-          "code": "1,280 格"
+          "code": "北港号"
+        }
+      ]
+    },
+    {
+      "name": "导航台",
+      "group": "航空学",
+      "description": "当前坐标、目标坐标、目标距离、预计抵达时间",
+      "example": "128.5,64.5,-32.5",
+      "mod": "Create: Aeronautics",
+      "sections": [
+        {
+          "heading": "读数说明",
+          "paragraphs": [
+            "当前坐标取导航台方块中心的世界坐标，随 Sable 结构移动、旋转而更新。",
+            "目标坐标以同样的 x,y,z 格式给出目的地。未设置目标时，该项为空。",
+            "目标距离以格为单位。导航台根据剩余距离的缩短速度估算抵达时间，静止或远离目标时显示 N/A。"
+          ]
+        },
+        {
+          "heading": "示例",
+          "code": "128.5,64.5,-32.5"
         }
       ]
     },

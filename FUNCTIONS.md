@@ -1,6 +1,6 @@
 # AFN 桥接器 Lua 函数手册
 
-**适用版本：AFN 2.0.0。** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [中文总览](./README.zh-CN.md) · [English overview](./README.md)
+**适用版本：AFN 2.0.3。** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [中文总览](./README.zh-CN.md) · [English overview](./README.md)
 
 `require("afn")` 包与 raw `afn_bridge` 外设的函数、权限、事件、错误码及兼容字段参考。
 
@@ -88,24 +88,24 @@ assert(afn.set_secondary("door", "none").success)
 
 以下代码都先执行 `local afn = require("afn")`。
 
-| 目的 | 最短写法 | 权限 |
-| --- | --- | --- |
-| 查看全部信道 | `afn.channels()` | 读取 |
-| 查看完整信道 | `afn.get("door")` | 读取 |
-| 查看值（包括无值状态） | `afn.value("door")` | 读取 |
-| 查看主副频 | `afn.frequency("door")` | 读取 |
-| 激活 1 秒 | `afn.pulse("door")` | 激活 |
-| 持续激活 | `afn.set("door")` | 激活 |
-| 停止自己建立的持续激活 | `afn.clear("door")` | 已准入 |
-| 直接写值 | `afn.set_value("door", "OPEN")` | 配置 |
-| 清为“无值” | `afn.clear_value("door")` | 配置 |
-| 改主频 | `afn.set_primary_frequency("door", "factory.door")` | 配置 |
-| 改普通副频 | `afn.set_secondary("door", "manual", "factory.zone_a")` | 配置 |
-| 临时发送 1 秒 | `afn.pulse_temporary("factory.bell")` | 激活 |
-| 查看整屏尺寸与选区 | `afn.screen()` | 读取 |
-| 配置屏幕布局 | `afn.set_screen({placements={...}})` | 配置 |
-| 查看信道屏幕设置 | `afn.display("door")` | 读取 |
-| 改交互模式与配色 | `afn.set_display("door", {mode="switch", control_color=0x88CC66})` | 配置 |
+| 目的 | 最短写法 |
+| --- | --- |
+| 查看全部信道 | `afn.channels()` |
+| 查看完整信道 | `afn.get("door")` |
+| 查看值（包括无值状态） | `afn.value("door")` |
+| 查看主副频 | `afn.frequency("door")` |
+| 激活 1 秒 | `afn.pulse("door")` |
+| 持续激活 | `afn.set("door")` |
+| 停止自己建立的持续激活 | `afn.clear("door")` |
+| 直接写值 | `afn.set_value("door", "OPEN")` |
+| 清为“无值” | `afn.clear_value("door")` |
+| 改主频 | `afn.set_primary_frequency("door", "factory.door")` |
+| 改普通副频 | `afn.set_secondary("door", "manual", "factory.zone_a")` |
+| 临时发送 1 秒 | `afn.pulse_temporary("factory.bell")` |
+| 查看整屏尺寸与选区 | `afn.screen()` |
+| 配置屏幕布局 | `afn.set_screen({placements={...}})` |
+| 查看信道屏幕设置 | `afn.display("door")` |
+| 改交互模式与配色 | `afn.set_display("door", {mode="switch", control_color=0x88CC66})` |
 
 ## 可选参数、变量和 revision
 
@@ -209,27 +209,20 @@ print(bad.success, bad.error) -- false invalid_information_value
 
 整数调节只影响屏幕触控，不影响 CC:T、Synaxis、无线或普通 GUI 写值。拼接桥接器使用矩形选区，不再轮播整屏信道；旧展示清单与选中项函数保留，新程序使用 `screen/set_screen`。
 
-## 权限与性能
+## 电脑接入与频率保护
 
-| 能力 | 典型函数 |
-| --- | --- |
-| 读取 | `channels/get/value/frequency`、屏幕切换 |
-| 激活 | `set/pulse/toggle`、临时发送 |
-| 配置 | 写值、CRUD、主副频、展示清单、Synaxis、红石绑定 |
-| 仅需仍获准 | `clear`、`clear_temporary*`，用于故障安全清理 |
+连接到桥接器外设的电脑可以读取、激活和配置信道。
 
-读取、激活、配置开关在桥接器 GUI 独立管理。当前 ComputerID 准入检查仍保留旧设备关联凭证：无该凭证时接受非负 ComputerID；已有凭证时检查白名单，空名单拒绝全部电脑。**信道槽位里的鉴权板与这个旧设备凭证不是同一配置。** 不要通过“给信道放一块鉴权板”推断电脑已经受到白名单保护；应检查 GUI 的 CC 能力开关。
+Lua 可以激活已配置的鉴权信道。改写、替换或移除鉴权板的请求返回 `frequency_board_permission_denied`。需要修改鉴权频率时，由有权限的玩家在游戏内编辑。旧 `auth` 副频保留给现有配置。
 
-Lua 无法替换自己没有权限管理的真实鉴权板；修改或删除此类信道可能返回 `frequency_board_permission_denied`。需要变更身份时，由有权限的玩家编辑 GUI 频率槽。
+服务器为已连接的电脑提供不可变读取快照。断开时清理该电脑的持续租约和临时发送。
 
-ComputerID 在连接时建立会话。鉴权板、白名单或能力开关改变时才重算并推送；每次函数调用只做 O(1) 缓存读取，不扫描世界、方块实体、NBT、ACL 或白名单。撤销准入或激活权限会清除该电脑留下的持续租约和临时发送。
-
-参数类型、参数数量、外设不存在和权限问题通常**抛出 Lua 错误**，用 `pcall` 捕获；业务拒绝通常返回 `success=false` 和稳定错误码：
+参数类型、参数数量或外设连接问题通常**抛出 Lua 错误**，用 `pcall` 捕获；业务拒绝通常返回 `success=false` 和稳定错误码：
 
 ```lua
 local ok, result_or_error = pcall(afn.pulse, "door", 15, 20)
 if not ok then
-  printError(result_or_error) -- 例如激活权限关闭
+  printError(result_or_error) -- 例如外设尚未就绪
 elseif not result_or_error.success then
   printError(result_or_error.error) -- 例如 unknown_channel
 end
@@ -294,7 +287,7 @@ end
 afn.find([bridge_name]) -> raw_bridge, resolved_name
 ```
 
-发现 `afn_bridge` 外设；不传名称时取找到的第一台。发现本身不授予读取权限。
+发现 `afn_bridge` 外设；不传名称时取找到的第一台。
 
 ```lua
 -- 成功
@@ -314,13 +307,12 @@ if not ok then printError(err) end
 afn.channels([bridge_name]) -> channel_snapshot[]
 ```
 
-返回配置顺序中的全部完整快照；需要读取权限。
+返回配置顺序中的全部完整快照。
 
 ```lua
 -- 成功
 for _, c in ipairs(afn.channels()) do print(c.name, c.primary_frequency) end
 
--- 失败：读取权限关闭
 local ok, err = pcall(afn.channels)
 if not ok then printError(err) end
 ```
@@ -333,7 +325,7 @@ if not ok then printError(err) end
 afn.active([bridge_name]) -> string[]
 ```
 
-返回有效强度大于 0 的信道名，包括本地与无线入站激活；需要读取权限。
+返回有效强度大于 0 的信道名，包括本地与无线入站激活。
 
 ```lua
 -- 成功
@@ -352,7 +344,7 @@ if not ok then printError(err) end
 afn.display_channels([bridge_name]) -> string[]
 ```
 
-返回当前有效展示清单；需要读取权限。旧屏幕使用其顺序，新拼接屏幕的位置由 `screen().placements` 决定。
+返回当前有效展示清单。旧屏幕使用其顺序，新拼接屏幕的位置由 `screen().placements` 决定。
 
 ```lua
 -- 成功
@@ -490,7 +482,6 @@ afn.last_error(channel[, bridge_name]) -> string|nil
 local err = afn.last_error("door")
 if err then printError(err) end
 
--- 失败：读取权限关闭会抛出
 local ok, err2 = pcall(afn.last_error, "door")
 if not ok then printError(err2) end
 ```
@@ -503,7 +494,7 @@ if not ok then printError(err2) end
 afn.get_display_channel([bridge_name]) -> string|nil
 ```
 
-返回旧选中项模型的当前信道；列表为空时 `nil`。需要读取权限。
+返回旧选中项模型的当前信道；列表为空时 `nil`。
 
 ```lua
 -- 成功
@@ -522,7 +513,7 @@ if not ok then printError(err) end
 afn.set_display_channel(channel[, bridge_name]) -> boolean
 ```
 
-选择当前展示列表中的信道；不激活、不改值。需要读取权限。
+选择当前展示列表中的信道；不激活、不改值。
 
 ```lua
 -- 成功
@@ -578,7 +569,7 @@ if not ok then printError(err) end
 afn.set(channel[, strength[, bridge_name]]) -> action_result
 ```
 
-为当前 ComputerID 建立/替换持续激活租约。强度 1～15，默认 15；需要激活权限。
+为当前 ComputerID 建立/替换持续激活租约。强度 1～15，默认 15。
 
 ```lua
 -- 成功
@@ -637,7 +628,7 @@ print(bad.error) -- unknown_channel
 afn.clear(channel[, bridge_name]) -> action_result
 ```
 
-清除当前 ComputerID 在该信道的租约。激活权限被关闭后仍可用，但电脑必须仍获准；白名单撤销会自动清理。
+清除当前 ComputerID 在该信道的租约。
 
 ```lua
 -- 成功
@@ -656,13 +647,12 @@ print(bad.error) -- unknown_channel
 afn.clear_all(channel[, bridge_name]) -> action_result
 ```
 
-清除目标信道的全部运行来源；需要配置权限。
+清除目标信道的全部运行来源。
 
 ```lua
 -- 成功
 assert(afn.clear_all("emergency").success)
 
--- 失败：配置权限关闭
 local ok, err = pcall(afn.clear_all, "emergency")
 if not ok then printError(err) end
 ```
@@ -804,7 +794,7 @@ print(bad.success, bad.error) -- false invalid_secondary
 afn.set_channel_displayed(channel, displayed[, bridge_name]) -> boolean
 ```
 
-修改一条信道的展示标记；目标必须存在。需要配置权限。激活状态不会自动改变展示标记。
+修改一条信道的展示标记；目标必须存在。激活状态不会自动改变展示标记。
 
 ```lua
 -- 成功
@@ -846,7 +836,7 @@ afn.create_channel(definition[, bridge_name]) -> configuration_result
 | --- | --- | --- |
 | `name` | 是 | 唯一名称，最多 16 字符 |
 | `primary_frequency` | 建议显式给出 | 可为空；空也会明确选择统一定义 |
-| `secondary_mode` | 否 | `none`（默认）、`manual`、`auth` |
+| `secondary_mode` | 否 | `none`（默认）、`manual` |
 | `secondary_frequency` | manual 时 | 普通副频 |
 | `value_present` | 否 | 默认根据是否有 `channel_value` 推断 |
 | `value_kind` | 否 | `text/boolean/real`；省略时按 Lua 类型推断 |
@@ -1082,7 +1072,7 @@ afn.transmit_temporary(frequency[, strength[, attach_auth[, bridge_name]]])
   -> {success,error,active,strength,handle}
 ```
 
-建立不属于持久信道的持续无线发送，强度默认 15。临时 API 只传强度，不携任意信道值。`attach_auth=true` 依赖旧设备关联鉴权凭证，缺少它会返回 `auth_board_unavailable`；它不会从当前信道频率槽挑选或伪造身份。使用当前鉴权信道发送时，优先在 GUI 配好真实板，再调用 `set/pulse`。
+建立不属于持久信道的持续无线发送，强度默认 15。临时发送使用普通频率，只传强度。使用已配置的鉴权信道时，调用 `set/pulse`。
 
 ```lua
 -- 成功
@@ -1124,7 +1114,7 @@ if not ok then printError(err) end
 afn.clear_temporary(handle[, bridge_name]) -> action_result
 ```
 
-停止当前 ComputerID 拥有的一个临时发送。激活权限关闭后仍可清理，但必须仍获准。
+停止当前 ComputerID 拥有的一个临时发送。
 
 ```lua
 -- 成功
@@ -1150,7 +1140,6 @@ afn.clear_temporary_all([bridge_name]) -> integer
 -- 成功
 print("removed", afn.clear_temporary_all())
 
--- 失败：白名单已拒绝时抛出；撤销策略本身会自动清理
 local ok, err = pcall(afn.clear_temporary_all)
 if not ok then printError(err) end
 ```
@@ -1163,13 +1152,13 @@ if not ok then printError(err) end
 
 ### `afn.screen([bridge_name])` / raw `getScreen()`
 
-需要读取权限。返回 `{adaptive,width,height,enabled,interaction_locked,revision,placements}`；`width/height` 是整屏方块数，`revision` 是配置版本，不是值版本。每个选区包含 `{channel,channel_id,x,y,width,height}`，坐标从左上角 `0,0` 起算。
+返回 `{adaptive,width,height,enabled,interaction_locked,revision,placements}`；`width/height` 是整屏方块数，`revision` 是配置版本，不是值版本。每个选区包含 `{channel,channel_id,x,y,width,height}`，坐标从左上角 `0,0` 起算。
 
 <a id="fn-screen-config"></a>
 
 ### `afn.set_screen(changes[, bridge_name])` / raw `setScreen(changes)`
 
-需要配置权限。可修改 `enabled`、`interaction_locked`、`placements`，可带 `expected_revision=afn.screen().revision` 防止覆盖其他配置。未给出的字段保持不变；`placements` 是整份替换，空数组清空布局。条目用 `channel` 或 `channel_id` 标识信道；两者均给出时必须指向同一条信道。每条信道最多一个选区，选区可在已连接桥接器的屏幕边界内使用任意正整数宽高，但不能重叠或越界；矩形布局仅适用于拼接桥接器。
+可修改 `enabled`、`interaction_locked`、`placements`，可带 `expected_revision=afn.screen().revision` 防止覆盖其他配置。未给出的字段保持不变；`placements` 是整份替换，空数组清空布局。条目用 `channel` 或 `channel_id` 标识信道；两者均给出时必须指向同一条信道。每条信道最多一个选区，选区可在已连接桥接器的屏幕边界内使用任意正整数宽高，但不能重叠或越界；矩形布局仅适用于拼接桥接器。
 
 返回 `{success,error,screen}`，失败时原配置不变。关闭屏幕或交互锁不停止无线信道。
 
@@ -1188,13 +1177,13 @@ assert(result.success, result.error)
 
 ### `afn.display(channel[, bridge_name])` / raw `getChannelDisplay(channel)`
 
-需要读取权限。返回该信道的屏幕配置；未知信道返回 `nil`。读取只使用服务端发布的不可变快照，不等待 `task_complete`，不会抢占 `timer` 事件。
+返回该信道的屏幕配置；未知信道返回 `nil`。读取只使用服务端发布的不可变快照，不等待 `task_complete`，不会抢占 `timer` 事件。
 
 <a id="fn-channel-display-config"></a>
 
 ### `afn.set_display(channel, changes[, bridge_name])` / raw `setChannelDisplay(channel, changes)`
 
-需要配置权限。仅修改给出的字段，可附加 `expected_revision=afn.screen().revision`。返回 `{success,error,display}`；失败不部分提交，不改变原始信道内容，也不触发玩家确认弹窗。未知字段、错误类型、非有限数或越界数值会拒绝。
+仅修改给出的字段，可附加 `expected_revision=afn.screen().revision`。返回 `{success,error,display}`；失败不部分提交，不改变原始信道内容，也不触发玩家确认弹窗。未知字段、错误类型、非有限数或越界数值会拒绝。
 
 | 字段 | 写法与作用 |
 | --- | --- |
@@ -1292,7 +1281,7 @@ assert(afn.pulse("消息").success)
 
 ## CC 事件
 
-有读取权限的已连接电脑可监听：
+已连接的电脑可监听以下事件。
 
 | 事件 | 参数 2（payload） |
 | --- | --- |
@@ -1329,17 +1318,17 @@ local p = peripheral.find("afn_bridge")
 assert(p, "no AFN bridge")
 ```
 
-表中“失败”若写 `nil/false` 表示正常失败结果；参数或权限错误仍可能抛出，应使用 `pcall`。
+表中“失败”若写 `nil/false` 表示正常失败结果；参数或连接错误仍可能抛出，应使用 `pcall`。
 
 | 索引 | raw 方法与参数 | 返回 | 成功 / 失败短例 |
 | ---: | --- | --- | --- |
-| 0 | `listChannels()` | 快照数组 | `#p.listChannels()`；无读取权限会抛出 |
-| 1 | `listActiveChannels()` | 名称数组 | `p.listActiveChannels()`；无读取权限会抛出 |
-| 2 | `listDisplayChannels()` | 名称数组 | `p.listDisplayChannels()`；无读取权限会抛出 |
+| 0 | `listChannels()` | 快照数组 | `#p.listChannels()` |
+| 1 | `listActiveChannels()` | 名称数组 | `p.listActiveChannels()` |
+| 2 | `listDisplayChannels()` | 名称数组 | `p.listDisplayChannels()` |
 | 3 | `getChannel(channel)` | 快照或 nil | `p.getChannel("door")`；未知名→nil |
 | 4 | `getState(channel)` | 精简状态或 nil | `p.getState("door")`；未知名→nil |
 | 5 | `getInformation(channel)` | 旧值表或 nil | 有值→table；无值/未知→nil |
-| 6 | `getLastError(channel)` | string 或 nil | 无无线错误→nil；无读取权限会抛出 |
+| 6 | `getLastError(channel)` | string 或 nil | 无无线错误→nil |
 | 7 | `getDisplayChannel()` | 名称或 nil | 有选中项→string；空列表→nil |
 | 8 | `setDisplayChannel(channel)` | boolean | 可展示→true；隐藏/未知→false |
 | 9 | `nextDisplayChannel()` | 名称或 nil | 切换成功→string；空列表→nil |
@@ -1348,7 +1337,7 @@ assert(p, "no AFN bridge")
 | 12 | `pulse(channel[,strength[,ticks]])` | 动作结果 | `p.pulse("door",15,20)`；ticks>1200 抛出 |
 | 13 | `toggle(channel[,strength])` | 动作结果 | `p.toggle("door",8)`；未知→失败表 |
 | 14 | `clear(channel)` | 动作结果 | 清自己来源→成功；未知→失败表 |
-| 15 | `clearAll(channel)` | 动作结果 | 清全部来源→成功；无配置权限会抛出 |
+| 15 | `clearAll(channel)` | 动作结果 | 清全部来源→成功 |
 | 16 | `setInformation(channel,value[,revision])` | 基础动作结果 | 可从无值写入；旧 revision→失败表 |
 | 17 | `setChannelDisplayed(channel,boolean)` | boolean | 已知目标→true；未知→false |
 | 18 | `setDisplayChannels(names)` | boolean | 合法连续数组→true；重复/未知→false |
@@ -1372,7 +1361,7 @@ assert(p, "no AFN bridge")
 | 36 | `setPrimaryFrequency(channel,frequency)` | 配置结果 | 空串可清除；非法表达式→失败 |
 | 37 | `setSecondary(channel,mode[,frequency])` | 配置结果 | none/auth 或 manual+频率→成功；非法→失败 |
 | 38 | `setSynaxisActivation(channel,enabled[,format[,x,y]])` | 配置结果 | real/boolean→成功；vec3 等→失败 |
-| 39 | `getScreen()` | 屏幕状态 | 含尺寸、配置 revision 与 placements；需要读取权限 |
+| 39 | `getScreen()` | 屏幕状态 | 含尺寸、配置 revision 与 placements |
 | 40 | `setScreen(changes)` | `{success,error,screen}` | 合法布局→成功；重叠/越界→失败 |
 | 41 | `getChannelDisplay(channel)` | 屏幕配置或 nil | 已知信道→table；未知→nil |
 | 42 | `setChannelDisplay(channel,changes)` | `{success,error,display}` | 原子更新；非法字段/越界→失败 |
@@ -1407,14 +1396,11 @@ raw 方法没有包装器的最后 `bridge_name` 参数，因为 `p` 已经代�
 | `channel_limit` | 桥接器达到 64 条信道 |
 | `runtime_source_limit` | 单信道运行来源达到 256 |
 | `invalid_frequency_or_auth` | 无线主副频或鉴权关联当前无效 |
-| `frequency_board_permission_denied` | 当前电脑不能替换 / 移除真实鉴权板，改由有权限的玩家编辑 |
-| `auth_board_unavailable` | 临时 `attach_auth` 没有可用的旧设备凭证；使用 GUI 已配置的信道发送 |
+| `frequency_board_permission_denied` | 电脑请求修改、替换或移除鉴权板，或在临时发送中借用鉴权凭证 |
 | `wireless_unavailable` | Create 无线运行环境当前不可用 |
 | `invalid_screen_configuration` | 屏幕字段、类型、数值范围或数组结构非法 |
 | `invalid_screen_layout` | 矩形重复、重叠、越界或尺寸不合法 |
 | `screen_layout_requires_adaptive_bridge` | 旧桥接器不支持拼接矩形布局 |
-
-权限错误通常直接抛出可读 Lua 文本，例如 `computer read access is disabled...`，而不是返回上表错误码。
 
 ## 频段表达式速查
 
