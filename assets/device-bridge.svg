@@ -5,7 +5,7 @@
     <clipPath id="wood-side"><path d="M7 29 37 41v58L7 87Z"/></clipPath>
     <clipPath id="wood-top"><path d="m13 17 66-10 29 12-66 10Z"/></clipPath>
   </defs>
-  <g stroke="#30393b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+  <g transform="translate(18 2)" stroke="#30393b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
     <path d="M1.25 16 80.25 4l43 17v79l-79 12-43-17Z" fill="#785135"/>
     <path d="m1.25 16 43 17v79l-43-17Z" fill="#8f683f"/>
     <path d="M7 29 37 41v58L7 87Z" fill="#453226" stroke="#c3a266" stroke-width="2"/>

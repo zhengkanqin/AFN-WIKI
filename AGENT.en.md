@@ -1,8 +1,10 @@
-# AFN Compact Agent Reference
+# AFN technical reference
 
-**AFN 2.0.3 · Create: Advanced Frequency Network · Connect everything. Let data flow your way.**
+**AFN 2.0.3 · Create: Advanced Frequency Network**
 
-For Agents to understand features, design player solutions and generate configurations; this is not a developer handover. [Illustrated WIKI](./index.en.html) · [Lua function manual](./FUNCTIONS.en.md) · [Public Channel API](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API) · [Chinese reference](./AGENT.md). Device names refer to in-game items; do not freely translate JSON keys, function names or commands. The actual interface and server settings take precedence over the defaults below.
+[User guide](./index.en.html) · [Lua functions](./FUNCTIONS.en.md) · [Channel API](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API) · [中文](./AGENT.md)
+
+Keep commands, function names and fixed JSON keys verbatim. Server settings override the defaults below.
 
 ## 1. Environment and capability boundaries
 
@@ -42,7 +44,7 @@ All integrations except Create are optional; an unspecified requirement does not
 
 ## 3. Authorization and long signals
 
-**Ordinary boards have no Owner restriction; Authenticated Boards have an Owner, READ/WRITE ACL, a hidden authentication primary frequency, an installation lock and ComputerID permissions.** Matching public frequencies do not imply identity admission; reading, editing and installation check permissions separately. Hidden authentication information is shown only to those with read permission, and the server rechecks all operations. Authenticated Boards must retain their actual item type and components; frequency text alone cannot reconstruct them.
+Ordinary boards have no owner check. Auth boards store an owner, read and write permissions, a hidden primary frequency and an installation lock. The server checks reading, editing and installation separately. Frequency text cannot replace the actual board and its components.
 
 Long signals are disabled by default: **same dimension, enabled independently at both ends, with valid bound Authenticated Boards**; frequency and identity must still match. They work across distances and wake unloaded devices on demand. Quotas count “**device × Owner**”, defaulting to **15** devices per Owner. Multiple channels/slots on one device with the same Owner count as 1; different Owners are counted separately. Bridges qualify through Authenticated Boards in their channels' real slots. Quotas and structure keepalive depend on server settings/budgets; do not promise unconditional loading for Sable structures of unlimited size. If a structure cannot be safely identified, guessed chunks are not used as a substitute.
 
@@ -58,11 +60,15 @@ Long signals are disabled by default: **same dimension, enabled independently at
 /afn information max 65536
 ```
 
-`information max` queries the text allowance; `information max <characters>` sets a positive integer. Both require operator level 2, apply immediately and persist.
+Channel text defaults to 1024 Unicode characters. Operators (permission level 2) query `/afn information max` or set any positive integer with `/afn information max <characters>`. Changes sync immediately and persist in the world serverconfig/create_afn-server.toml as `[information] max_characters = 1024`. The byte budget grows with the allowance; long text uses chunked storage and native NeoForge large-packet transport. Devices and the public API share the authoring allowance; reducing it does not delete existing content. Frequency names, expression sources, array/geometry counts and parsing complexity retain separate limits. Memory is not preallocated from the allowance. Newly drawn terminal coordinates are integers; plain vertices use `[x,y,z]`, with empty groups and redundant colors omitted. Existing decimal coordinates remain supported.
 
-`find` lists the locations/names of your own counted devices. `set` and `del` require permission level 3; `allset` and `alldel` require level 4 and must be repeated with `confirm` within **30 seconds**. `del` clears that player's long-signal configuration; `alldel` clears it server-wide. Changing a quota and deleting configuration are separate actions.
+`find` lists the locations/names of your own counted devices. `set` and `del` require permission level 3; `allset` and `alldel` require level 4 and must be repeated with `confirm` within **600 server ticks** (about 30 seconds at 20 TPS). `del` clears that player's long-signal configuration; `alldel` clears it server-wide. Changing a quota and deleting configuration are separate actions.
 
-## 4. Channels and activation: distinguish data from signals
+### Message budgets
+
+Channel message scheduling: `[information_flow]` in the world's `serverconfig/create_afn-server.toml`. Server-wide publication budgets default to `short_bytes_per_tick=8388608` and `large_bytes_per_tick=8388608`; `short_message_bytes=16384` separates the lanes and `slice_bytes=262144` controls fair large-message progress. Payload-free signals bypass these budgets; unchanged content is not recharged. A progressing publication completes atomically before the latest pending state; pulse edges retain their order and duration, and pagers keep their event queue. `wire_bytes_per_tick=8388608` budgets aggregate paced server output; `wire_bytes_per_connection_tick=1048576` applies per connection in either direction. AFN data packets reaching short_message_bytes use fragments no larger than 64KiB and return to their original handlers only when complete, retaining session, permission and target validation. Small packets send immediately; small updates for an in-flight topic follow its older large update, preventing late state from undoing a clear. Settings are positive and may be raised; budgets do not preallocate memory. Congestion delay grows with content and fan-out. Initial full encoding, final parsing and rendering still have individual-message costs; arbitrary giant content cannot be guaranteed hitch-free.
+
+## 4. Values and signal strength
 
 A channel contains a stable identity, name, two-slot frequency, optional value, activation sources and strength **0–15**. **Changing a value does not activate it; receiving a signal without a value does not clear stored content.** Native values may be text, booleans or finite real-number arrays; objects/arrays can also be interpreted through JSON text. Multiple sources use the highest strength; sources carrying values are arbitrated deterministically by strength and persistent identity. Do not depend on arrival order when equal-strength messages compete.
 
@@ -131,18 +137,21 @@ Automatic reading samples only checked entries: **one selection passes through u
 
 ## 7. Automatic reading: what can be read
 
-Attach a mailbox to the target and enable automatic reading; select specific readings/modes in the dropdown. Display Links can also write other sources into mailboxes. The catalog appears according to installed integrations; players need not know internal source registration names.
+Attach a mailbox, enable automatic reading and choose fields. A Display Link can also feed the mailbox from another source.
 
 | Target | Data |
 | --- | --- |
 | Create Nixie Tube; Speedometer; Stressometer | Current text; RPM; progress bar, percentage, current/total/remaining stress |
+| Packager | Last package address, items and local sequence. Successful unpacking or a packed item reaching the output increments the counter. Identical consecutive packages trigger separate change pulses. |
+| Nameplate (all colors) | Plate text |
+| Navigation Table | Current block-center coordinates in world space (including Sable motion), target, distance and ETA |
 | Smart Observer; Threshold Switch | Matched item/fluid quantity or list, package address; container fill ratio |
 | Belt/Depot/Weighted Ejector; Andesite/Brass Tunnel | Current item name; cumulative count/throughput |
 | Cuckoo Clock; Train Station/Observer; Elevator Contact | Time; station/train state and name; current floor |
 | Boiler Fluid Tank; Factory Gauge; Seat | Boiler state; linked factory-panel items, stock and requests; passenger name |
 | Stock Ticker / Stock Link | AFN name of the associated logistics network; unnamed placeholder text does not automatically merge networks |
 | Aeronautics altitude/speed/attitude/optical/laser sensors | Actual source modes such as altitude/air pressure, speed, attitude, detections/distance |
-| Portable Engine, Docking Connector, Navigation Table, Wireless Redstone Typewriter, Helical Gear/Drive Rod | Their respective operating states and navigation/input/transmission readings |
+| Portable Engine, Docking Connector, Wireless Redstone Typewriter, Helical Gear/Drive Rod | Their respective operating states and input/transmission readings |
 | Aeronautics Hot Air Burner / Steam Vent | Gas-related readings |
 | Flight Control Navigation Terminal | Current target index (starting at 1), target world coordinates, segment completion 0–100%; coordinates are empty without a target, progress is empty without an explicit segment-progress value |
 | CBC Cannon Mount / Fixed Cannon Mount | Ordinary: actual local yaw, pitch and assembly state; fixed: integer ±45-degree angle settings |
@@ -217,7 +226,7 @@ Mailbox reception → output syntax → attached device; hidden terminals share 
 
 ## 9. Bridges: multichannel screens
 
-Current brass-screen blocks facing the same direction join into a complete rectangle, horizontally or vertically; gaps do not form a complete screen. There is no legacy 4×4 display-region limit. Sneak-right-click to configure; ordinary right-click interacts. Each channel sets a name, real two-slot frequency, value, send/receive, strength/conditions/timer/long signals, output syntax and nonoverlapping display rectangle; manage channels in the left list. Legacy CRT/large bridges exist only for save migration.
+Tile bridges facing the same direction into a solid rectangle. Sneak-right-click to configure or right-click to interact. Each channel has its own name, slots, value, direction, strength, conditions, timer, range and output syntax. Regions may exceed 4 × 4 but cannot overlap. Legacy CRT and large bridges remain for save migration.
 
 | Mode | Capabilities |
 | --- | --- |
@@ -243,9 +252,15 @@ Lines require at least 2 vertices and areas at least 3, connected in order. `are
 
 ## 11. Portable Map Channel Terminal and hidden terminals
 
-**Portable terminal**: multiple channels (up to 16), each with its own name/frequency/value/mode/strength/long signals/output syntax; old data migrates into one channel. Right-click opens the unified configuration/map GUI and remembers the last tab. While held, Alt+wheel/number keys switch the primary channel; taking it out/switching shows the current channel. Middle-click captures a target and broadcasts; left-click stops the current broadcast. Switching the primary channel does not stop other broadcasting channels. Broadcasts continue in the player's inventory; removing it from the inventory stops them unless it has a valid base. Passive reception requires holding or valid placement; Navigation Tables receive only the primary channel. Supports lecterns and Create Placards; creative placement also removes the original held item to prevent duplicate identities.
+**Portable terminal**: multiple channels (up to 16), each with its own name/frequency/value/mode/strength/long signals/output syntax; old data migrates into one channel. Right-click opens the unified configuration/map GUI and remembers the last tab. While held, Alt+wheel/number keys switch the primary channel; taking it out/switching shows the current channel. Left-click captures and broadcasts a target. Middle-click stops the current broadcast. Switching the primary channel does not stop other broadcasting channels. Broadcasts continue in the player's inventory; removing it from the inventory stops them unless it has a valid base. Passive reception requires holding or valid placement; Navigation Tables receive only the primary channel. Supports lecterns and Create Placards; creative placement also removes the original held item to prevent duplicate identities.
 
 Map GUI: create points/lines/areas with the bottom-right symbol buttons. Drawing snaps to existing vertices in visible channels and the current draft; newly drawn nodes use integer coordinates, and double-click ends a line/area. **Creation only changes the value and does not automatically broadcast**; inactive values still draw with gray nodes. Right-click to broadcast content/all content, stop, favorite or clear. Selecting a shape changes these actions to rename/recolor/broadcast individually/remove. “Broadcast individually” clears the current channel's other shapes. The left arrow expands the channel list; top tabs appear only on hover. Bottom-left rotation/entity/hostile buttons; the entity list excludes self. Favorite points are independent of inactive shapes.
+
+### Xaero and FTB Chunks
+
+Xaero / FTB Chunks reception: the AFN button on either world map opens two frequency references (at least one AFN board), inventory, enabled/minimap/long-signal toggles. Both maps share channel settings and last received content, which persist per player after broadcasts stop and across relogs. World map and minimap visibility are independent and enabled on new channels. Hover over the AFN icon to toggle them. A valid frequency keeps receiving while hidden; changing frequency or deleting a channel clears its old content. No handheld device is needed; receives bridge point/line/area formats and names/colours. Minimap is optional and separately enabled. Long signal uses one stable player-device identity and the normal Owner quota, shared by both maps. Receiver snapshots only change on new values/power changes; no extra terrain rendering or chunk scans.
+
+Up to 16 channels share one device registration. Existing settings and radio identity migrate to the first channel. Use the same AFN version on both sides.
 
 **Hidden terminal**: right-click a non-AFN block face with the configurator to create/edit; sneak-right-click removes it. Authorization restrictions still apply. Middle-click copies configuration, sneak-middle-click exits; new faces inherit the frequency. Holding the configurator reveals configured/preview faces. Receivers **weakly activate their host without powering its neighbors**; covered faces still receive wirelessly. Output syntax/strength/automatic output can remotely write to the host with the same capabilities as mailbox output. Configuration survives pistons, Create contraptions and Sable physicalization/dephysicalization; only permanent destruction deletes it. No cable-control mod is required.
 
@@ -262,7 +277,6 @@ Pagers provide multichannel chat: each channel has its own frequency/name, long 
 ```
 
 `messages` can mix text and multiple stock JSON/Map objects, displayed as item-icon/quantity emotes. Unformatted text is received anonymously; disabling both identity fields sends plain text. Bridge Conversation/DP Radio use the same parser. Empty custom bridge avatar/name fields mean anonymous; player identity is not guessed.
-
 
 Geometry messages: send bare map-terminal `{"points":[{"position":[0,64,0],"name":"Warehouse"}],"lines":[],"areas":[]}` objects directly to a pager or place them in `messages`, with no wrapper. Explicit `{"type":"map","title":"Route","dimension":"minecraft:overworld","geometry":{"points":[[0,64,0]],"lines":[{"points":[[0,64,0],[32,64,0]]}],"areas":[{"points":[[0,64,0],[32,64,0],[32,64,32]]}]}}` objects also work in `messages`. Point objects accept `position` or `pos`, plus `name/color/text_color`; lines/polygons use `points/name/color/text_color`. Coordinates must be numerical triples; lines need ≥2 vertices, polygons ≥3. Omitted dimension means the current dimension at viewing time. Per map: ≤128 vertices/16 lines and polygons; per message: ≤4 maps/256 vertices, subject to the server channel-text allowance. Invalid objects remain text. Pagers draw low-resolution previews only for visible cards, including partially visible ones; details allow zoom/pan. Client terrain order is Xaero→FTB Chunks→AFN→grid; other dimensions/unknown terrain use grid, with no forced chunk loading. Bridges/DP show summaries only.
 
@@ -283,13 +297,19 @@ Modules use the Panel Wrench property GUI, Panel Link two-slot frequencies and n
 
 Slider/joystick “Pulse on change” defaults on: stays active and updates during operation, then adds a 2-tick final-value pulse on release. A true condition can also maintain activation. Initialization/reloading/configuration changes do not create change pulses. Receiving displays retain their latest data; signal loss does not clear it.
 
-## 14. Schematics, tickets, computers and extensions
+## 14. Schematic frequency editor
+
+Insert a blank Photomancy manuscript, select a local blueprint from `Sable-Schematics/` in the middle column, and choose **Load manuscript**. Saving binds the manuscript to a new copy. Canceling or removing it discards the draft. Filled blueprints open directly in the editor.
 
 **Blueprint Frequency Editor**: supports Create and old/new Sable. Recursively recognizes native/AFN/nested-item/hidden-face frequencies; search frequency bands/items/location types, collapse groups and press Space to edit real boards. Entirely empty groups are hidden; an existing group's empty secondary slot accepts any item. The authorization tab binds to yourself in one click and shares via the player list. The edit tab adds/changes dot-separated prefixes/suffixes and globally replaces text in primary frequencies/aliases. Saved derived schematics receive a short `_afn_` identifier; Create files go in `schematics/afn/`. Unverified copies clear the old Owner. After the server confirms the actual printer, AFN-verified schematics bind to that printer and preserve ACL, without restricting who may build. Runtime device identities/long-signal leases and unknown inventories are not copied.
 
-**Tickets/access control**: Craft a blank Ticket Die from two Brass Sheets, a Zinc Block, a Transmitter, Redstone Dust and four Iron Nuggets. Set the shared pair of frequency boards at the Mold Workbench, save your ticket design, then insert the blank die to cast it. You can recast an existing die with the current design. Engrave the two sides independently, or copy a face from one side to the other. Right-click an idle Mechanical Press with the die to install it, then feed blank tickets onto a Depot or Belt two blocks below the press. Supply rotational power and activate the die’s issue frequency to print the tickets. Sneak-right-click the idle press with an empty hand to remove the die. Ticket Validators check the ticket selector, validator-board address/matching rules and issuer identity admission. On success, the validator stores the ticket before deducting it from the player; failure/full ticket inventory consumes nothing and does not activate. Auth Card Readers accept a held ticket. Empty-hand validation requires Auto Verify on the matching entry in a Wallet or Card Holder. Identity Pillars control admission by identity/authorization. The server checks permissions and ticket deduction atomically.
+## 15. Tickets and access
+
+Craft a blank Ticket Die from two Brass Sheets, a Zinc Block, a Transmitter, Redstone Dust and four Iron Nuggets. Set the shared pair of frequency boards at the Mold Workbench, save your ticket design, then insert the blank die to cast it. You can recast an existing die with the current design. Engrave the two sides independently, or copy a face from one side to the other. Right-click an idle Mechanical Press with the die to install it, then feed blank tickets onto a Depot or Belt two blocks below the press. Supply rotational power and activate the die’s issue frequency to print the tickets. Sneak-right-click the idle press with an empty hand to remove the die. Ticket Validators check the ticket selector, validator-board address/matching rules and issuer identity admission. On success, the validator stores the ticket before deducting it from the player; failure/full ticket inventory consumes nothing and does not activate. Auth Card Readers accept a held ticket. Empty-hand validation requires Auto Verify on the matching entry in a Wallet or Card Holder. Identity Pillars control admission by identity/authorization. The server checks permissions and ticket deduction atomically.
 
 Installing the first frequency board claims the workbench. Remove both boards to release it. Tickets come in verification, currency, futures and free-form types. A Card Holder can turn a verification ticket into a reusable credential. The Ticket Wallet combines currency cards with the same issuer and frequency pair and returns the spare holder. It has 20 pockets. Shift-click to store items, or withdraw one, a stack or a specified quantity.
+
+## 16. CC:Tweaked and add-ons
 
 **CC:Tweaked**: raw `afn_bridge` peripheral or `require("afn")` package; device discovery/sessions, channel listing, raw/effective values and strength, value changes, pulse/sustained activation, send/receive/frequencies, event subscriptions, screen rectangles/interaction, persistent/temporary configuration, capabilities/permissions and error codes. See the [Lua manual](./FUNCTIONS.en.md). Access channels by their actual GUI names; connected computers can read, activate, and configure channels. Authorized players edit authentication boards in game. The legacy `auth` mode is retained for existing configurations.
 
@@ -302,16 +322,9 @@ assert(afn.pulse("notice", 15, 20).success)
 
 **Synaxis**: activation input, value input and value output; ports support Real/Boolean/Vec3/Quaternion as applicable, with matching types at both ends. Bridges can bind redstone relative to the screen's front/back/left/right/up/down. **Public API**: `com.createafn.api.channel`, API 1.1 / AFN 1.1.6+; depend with `compileOnly`, install complete AFN at runtime, and do not bundle API classes in addons. Stable device/channel UUIDs; server-main-thread `attach`; `setTransmission` on changes; read received data by `changeVersion`; update frequency/mode/position; temporary `detach`, permanent `close`. Leave long-signal admission/quota management to AFN.
 
-## 15. Agent solution-checking order
+## 17. Troubleshooting
 
-Confirm devices/mods/versions → check both slots and sender/receiver matching direction → if authorized, check real boards and Owner/ACL → distinguish **raw value, effective output and activation strength** → choose own-source/cross-channel paths → generate minimal expressions/JSON and verify types/coordinate systems → check whether activation is needed in addition to changing the value → for long signals, check both ends are enabled and the actual quota. Prefer events/dependency changes and selected sampling; avoid world scans every tick, unconfigured polling and same-frequency feedback. All configurations retain security/budget/target-device restrictions; do not remove validation to obtain “compatibility”.
-
-Xaero / FTB Chunks reception: the AFN button on either world map opens two frequency references (at least one AFN board), inventory, enabled/minimap/long-signal toggles. Both maps share channel settings and last received content, which persist per player after broadcasts stop and across relogs. World map and minimap visibility are independent and enabled on new channels. Hover over the AFN icon to toggle them. A valid frequency keeps receiving while hidden; changing frequency or deleting a channel clears its old content. No handheld device is needed; receives bridge point/line/area formats and names/colours. Minimap is optional and separately enabled. Long signal uses one stable player-device identity and the normal Owner quota, shared by both maps. Receiver snapshots only change on new values/power changes; no extra terrain rendering or chunk scans.
-
-Supports up to 16 independent channels in a list attached to the popup; old settings migrate to the first entry with their original radio identity. Channels receive together, independently control map visibility and share the player-device quota. Switching configuration does not stop other channels. Client and server must use this same AFN build.
-
-
-Channel text defaults to 1024 Unicode characters. Operators (permission level 2) query `/afn information max` or set any positive integer with `/afn information max <characters>`. Changes sync immediately and persist in the world serverconfig/create_afn-server.toml as `[information] max_characters = 1024`. The byte budget grows with the allowance; long text uses chunked storage and native NeoForge large-packet transport. Devices and the public API share the authoring allowance; reducing it does not delete existing content. Frequency names, expression sources, array/geometry counts and parsing complexity retain separate limits. Memory is not preallocated from the allowance. Newly drawn terminal coordinates are integers; plain vertices use `[x,y,z]`, with empty groups and redundant colors omitted. Existing decimal coordinates remain supported.
-
-
-Channel message scheduling: `[information_flow]` in the world's `serverconfig/create_afn-server.toml`. Server-wide publication budgets default to `short_bytes_per_tick=8388608` and `large_bytes_per_tick=8388608`; `short_message_bytes=16384` separates the lanes and `slice_bytes=262144` controls fair large-message progress. Payload-free signals bypass these budgets; unchanged content is not recharged. A progressing publication completes atomically before the latest pending state; pulse edges retain their order and duration, and pagers keep their event queue. `wire_bytes_per_tick=8388608` budgets aggregate paced server output; `wire_bytes_per_connection_tick=1048576` applies per connection in either direction. AFN data packets reaching short_message_bytes use fragments no larger than 64KiB and return to their original handlers only when complete, retaining session, permission and target validation. Small packets send immediately; small updates for an in-flight topic follow its older large update, preventing late state from undoing a clear. Settings are positive and may be raised; budgets do not preallocate memory. Congestion delay grows with content and fan-out. Initial full encoding, final parsing and rendering still have individual-message costs; arbitrary giant content cannot be guaranteed hitch-free.
+1. Check sender and receiver modes and both slots. For protected channels check the boards, owners and sharing rules.
+2. Compare the raw value, expression result and strength. Check types, paths, units and coordinate systems.
+3. If only the value changed, trigger the sender. Check long-signal switches and quotas on both sides for remote chunks.
+4. Check for feedback loops. Read only the fields you need and update when they change.

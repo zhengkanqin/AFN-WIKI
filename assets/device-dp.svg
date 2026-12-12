@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120" fill="none">
   <title>AFN instrument panel</title>
   <desc>A brass slider, round radar and dial fitted to a dark instrument panel.</desc>
-  <g transform="translate(-18.75 0)" stroke="#30393b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+  <g transform="translate(0 -4)" stroke="#30393b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
     <path d="m20 33 10-9h110v72l-10 9H20Z" fill="#705f44"/>
     <path d="M20 33h110v72H20Z" fill="#c69a52"/>
     <path d="m20 33 10-9h110l-10 9Z" fill="#ecd19a"/>

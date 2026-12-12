@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120" fill="none">
   <title>Hidden channel configurator</title>
   <desc>A wooden column seated on an andesite foot, with a brass collar supporting a miniature glass beacon.</desc>
-  <g stroke="#30393b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+  <g transform="translate(60 -1)" stroke="#30393b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
     <g id="andesite-foot-top">
       <polygon points="5.45,98.75 26.45,98.75 34.85,92.45 13.85,92.45" fill="#a8b3ab"/>
     </g>

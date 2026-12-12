@@ -2,11 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3e8cb">
-<meta name="description" content="AFN WIKI 2.0.3：万物互联，让数据随心流动。频率与鉴权、桥接器、信箱输入输出、机械配置、信道输出语法、地图、寻呼机及 CC:Tweaked。">
-<title>AFN WIKI · 万物互联，让数据随心流动</title>
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/wiki.css?v=2.0.3">
-<script src="assets/device-catalog.js?v=2.0.3" defer></script><script src="assets/syntax-catalog.js?v=2.0.3" defer></script><script src="assets/wiki.js?v=2.0.3" defer></script>
+<meta name="description" content="AFN 2.0.3 使用手册。查询频率匹配、信箱读写、桥接器地图、存量与物流、票务交易、Lua 函数和服务器命令。">
+<title>AFN Wiki · 高级频段网络使用手册</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/wiki.css?v=2.0.3-guide1">
+<script src="assets/device-catalog.js?v=2.0.3-guide1" defer></script><script src="assets/syntax-catalog.js?v=2.0.3-guide1" defer></script><script src="assets/wiki.js?v=2.0.3-guide1" defer></script>
 <script data-goatcounter="https://2335987512.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script defer src="assets/device-models.js?v=2.0.3-guide1"></script>
+<script defer src="assets/model-viewer.js?v=2.0.3-guide1"></script>
 </head>
 <body>
 <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -22,55 +24,66 @@
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V3H3v13h5"/></symbol>
 <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="i-motion" viewBox="0 0 24 24"><path d="M4 6h4M2 12h5m-3 6h4M11 5l10 7-10 7Z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M5 12h14M8 6l4-4 4 4M8 18l4 4 4-4"/></symbol>
 </defs></svg>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="topbar">
-<a class="brand" href="#welcome" aria-label="AFN WIKI 首页"><span class="brand-gear"><svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><use href="#i-gear"/></svg></span><span class="brand-copy"><b>AFN<span class="brand-dot">.</span></b><small>高级频段网络</small></span></a>
-<span class="top-title">AFN WIKI <span class="version">v2.0.3</span></span>
-<button class="search-trigger" id="open-search"><svg class="icon"><use href="#i-search"/></svg><span>搜索设备、语法与用法…</span><kbd>/</kbd></button>
-<a class="top-link" href="index.en.html" hreflang="en" lang="en">EN</a><button class="icon-button content-toggle" id="content-toggle" aria-expanded="false" aria-controls="main" title="展开全部内容" aria-label="展开全部内容"><svg class="icon"><use href="#i-gear"/></svg></button><button class="icon-button menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="sidebar" aria-label="打开目录"><svg class="icon"><use href="#i-book"/></svg></button>
+<a class="brand" href="#welcome" aria-label="AFN Wiki 首页"><span class="brand-gear"><svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><use href="#i-gear"/></svg></span><span class="brand-copy"><b>AFN<span class="brand-dot">.</span></b><small>高级频段网络</small></span></a>
+<span class="top-title">AFN Wiki <span class="version">v2.0.3</span></span>
+<button class="search-trigger" id="open-search" aria-label="搜索手册"><svg class="icon"><use href="#i-search"/></svg><span>搜索设备、语法与用法…</span><kbd>/</kbd></button>
+<a class="top-link" href="index.en.html" hreflang="en" lang="en">EN</a><button type="button" class="icon-button" id="motion-toggle" title="演示动画" aria-label="演示动画" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-motion"/></svg></button><button type="button" class="icon-button content-toggle" id="content-toggle" aria-expanded="false" aria-controls="main" aria-label="展开全部内容"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></button><button class="icon-button menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="sidebar" aria-label="打开目录"><svg class="icon"><use href="#i-book"/></svg></button>
 <div class="reading-track"><span id="reading-progress"></span></div>
 </header>
 <div class="site-layout">
-<aside class="sidebar" id="sidebar"><div class="sidebar-label"><span class="status-light"></span> 网络已就绪 <span>01 / AFN</span></div>
-<nav aria-label="WIKI目录"><a href="#welcome"><svg class="icon"><use href="#i-book"/></svg>AFN WIKI</a>
-<div class="nav-group">用频率组织无线红石信号</div>
-<a href="#quickstart"><svg class="icon"><use href="#i-arrow"/></svg>第一次接通信号</a>
-<a href="#frequency"><svg class="icon"><use href="#i-signal"/></svg>频率、别名与匹配</a>
-<a href="#security"><svg class="icon"><use href="#i-lock"/></svg>鉴权与长信号</a>
-<div class="nav-group">用信箱传信</div>
-<a href="#mailboxes"><svg class="icon"><use href="#i-box"/></svg>信道与信箱</a>
-<a href="#output-syntax"><svg class="icon"><use href="#i-code"/></svg>信道输出语法</a>
-<a href="#automation"><svg class="icon"><use href="#i-gear"/></svg>激活条件与强度</a>
-<div class="nav-group">万物互联</div>
-<a href="#data-io"><svg class="icon"><use href="#i-arrow"/></svg>读取数据 · 控制设备</a>
-<div class="nav-group">更多信道设备</div>
-<a href="#devices"><svg class="icon"><use href="#i-box"/></svg>设备一览</a>
-<a href="#bridge"><svg class="icon"><use href="#i-screen"/></svg>桥接器与屏幕</a>
-<a href="#dashpanels"><svg class="icon"><use href="#i-screen"/></svg>DP面板</a>
-<a href="#map-terminal"><svg class="icon"><use href="#i-pin"/></svg>便携式地图信道终端</a>
-<a href="#hidden"><svg class="icon"><use href="#i-signal"/></svg>隐藏式信道终端</a>
-<a href="#pager"><svg class="icon"><use href="#i-signal"/></svg>信道寻呼机</a>
-<a href="#blueprints"><svg class="icon"><use href="#i-copy"/></svg>蓝图频率编辑器</a>
-<a href="#logistics-mailbox"><svg class="icon"><use href="#i-box"/></svg>物流收信箱</a>
+<aside class="sidebar" id="sidebar">
+<nav aria-label="章节目录"><a href="#welcome"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>使用手册</a>
+<div class="nav-group">无线红石</div>
+<a href="#quickstart"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>用拉杆远程点灯</a>
+<a href="#frequency"><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg>频率与双槽匹配</a>
+<a href="#security"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>鉴权与长信号</a>
+<div class="nav-group">信箱与信道</div>
+<a href="#mailboxes"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>信箱收发</a>
+<a href="#output-syntax"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>信道输出语法</a>
+<a href="#automation"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg>激活条件与强度</a>
+<a href="#data-io"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>设备读写查询</a>
+<div class="nav-group">库存与物流</div>
+<a href="#stock-mailbox"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>存量信箱</a>
+<a href="#logistics-mailbox"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>物流收信箱</a>
+<div class="nav-group">设备指南</div>
+<a href="#devices"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>设备一览</a>
+<a href="#bridge"><svg class="icon" aria-hidden="true"><use href="#i-screen"/></svg>桥接器与屏幕</a>
+<a href="#dashpanels"><svg class="icon" aria-hidden="true"><use href="#i-screen"/></svg>DP 面板模块</a>
+<a href="#map-terminal"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>便携式地图信道终端</a>
+<a href="#hidden"><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg>隐藏式信道终端</a>
+<a href="#pager"><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg>信道寻呼机</a>
+<a href="#blueprints"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>蓝图频率编辑器</a>
 <div class="nav-group">票务与列车</div>
-<a href="#ticketing"><svg class="icon"><use href="#i-box"/></svg>票务、货币与自动化交易</a>
-<a href="#train-schedules"><svg class="icon"><use href="#i-signal"/></svg>列车时刻表</a>
-<div class="nav-group">API与开发</div>
-<a href="#computer"><svg class="icon"><use href="#i-code"/></svg>CC:T 与开发接口</a>
-<a href="#faq"><svg class="icon"><use href="#i-book"/></svg>兼容与常见问题</a>
-</nav><div class="sidebar-note"><span class="paperclip"></span><b>一个地址，许多可能。</b><p>让红石传信号，<br>让信道也传递信息。</p><svg class="note-gear"><use href="#i-gear"/></svg></div><div class="sidebar-links"><a href="README.zh-CN.md">中文概览 ↗</a><a href="FUNCTIONS.md">Lua 完整参考 ↗</a><a href="https://space.bilibili.com/396190439" target="_blank" rel="noopener noreferrer">B站 · 看看实际玩法 ↗</a></div></aside>
+<a href="#ticketing"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>票券与铸模</a>
+<a href="#trade"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>交易台、桌布与列车</a>
+<a href="#train-schedules"><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg>列车时刻表</a>
+<div class="nav-group">接口与管理</div>
+<a href="#computer"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>CC:Tweaked 与 Lua</a>
+<a href="#afn-commands"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg>服务器命令与额度</a>
+<a href="#faq"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>常见问题与兼容性</a>
+</nav><div class="sidebar-links"><a href="README.zh-CN.md">中文概览 ↗</a><a href="AGENT.md">技术速查 ↗</a><a href="FUNCTIONS.md">Lua 手册 ↗</a><a href="https://space.bilibili.com/396190439" target="_blank" rel="noopener noreferrer">B 站演示 ↗</a></div>
+</aside>
 <main id="main">
-<section class="hero chapter" id="welcome" aria-labelledby="hero-title"><div class="hero-copy"><span class="eyebrow"><span></span> CREATE: ADVANCED FREQUENCY NETWORK</span><h1 id="hero-title">万物互联，<br><span class="scribble">让数据随心流动</span></h1><p>用频率管理无线红石信号，用信道传递数据。<br>从远程开关到智能控制，使用AFN让你的一切设备智能协同工作。</p><div class="hero-actions"><a class="button primary" href="AGENT.md">精简agent文档 <svg class="icon"><use href="#i-arrow"/></svg></a><a class="button" href="FUNCTIONS.md">lua函数手册</a></div><div class="compat-strip"><span>MINECRAFT <b>1.21.1</b></span><i></i><span>NEOFORGE <b>21.1.218+</b></span><i></i><span>CREATE <b>6.0.0+</b></span></div></div><div class="hero-art"><div class="art-frame"><img src="assets/workshop-hero.webp" alt="卡通机械工坊：黄铜无线控制台、寻呼机、齿轮与运送包裹的动力臂" width="1536" height="1024" fetchpriority="high"><div class="art-label"><span class="status-light"></span>v2.0.3</div></div><span class="art-sticker">2026-12-10</span><svg class="floating-gear gear-one"><use href="#i-gear"/></svg><svg class="floating-gear gear-two"><use href="#i-gear"/></svg><span class="spark spark-one">✦</span><span class="spark spark-two">✧</span></div></section>
+<section class="hero chapter" id="welcome" aria-labelledby="hero-title">
+<div class="hero-copy"><span class="eyebrow">CREATE · ADVANCED FREQUENCY NETWORK</span><h1 id="hero-title">高级频段网络</h1><p>设置同一频率，远程控制红石灯。用信箱发送库存、坐标和订单。</p><div class="hero-actions"><a class="button primary" href="#quickstart">接通第一盏灯 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="button" href="#data-io">查设备读写</a></div><div class="compat-strip"><span>MINECRAFT <b>1.21.1</b></span><i></i><span>NEOFORGE <b>21.1.218+</b></span><i></i><span>CREATE <b>6.0.0+</b></span></div></div>
+<div class="hero-art"><div class="art-frame"><img src="assets/workshop-hero.webp" alt="卡通机械工坊：黄铜无线控制台、寻呼机、齿轮与运送包裹的动力臂" width="1536" height="1024" fetchpriority="high"></div><span class="art-sticker">2026-12-10</span><svg class="floating-gear gear-one"><use href="#i-gear"/></svg><svg class="floating-gear gear-two"><use href="#i-gear"/></svg></div>
+</section>
 
-<div class="intro-ribbon"><span>组织频率</span><svg class="icon"><use href="#i-arrow"/></svg><span>传递数据</span><svg class="icon"><use href="#i-arrow"/></svg><span>联动设备</span><b>万物互联，从 AFN 开始。</b></div>
-
-<div class="part-heading"><span>01</span><div><b>从基础开始：用频率组织无线红石信号</b><p>学会把无线红石信号频率用字符表达！</p></div></div>
-
-<section class="chapter" id="quickstart" data-title="无线红石 入门 Create 终端 频段板 频率"><div class="section-heading"><span class="chapter-number">01</span><div><span class="eyebrow">WIRELESS REDSTONE</span><h2>用频率，点亮远处的一盏灯</h2></div></div><p class="section-intro">准备一块频段板、两个 Create 无线红石信号终端、一根拉杆和一盏红石灯。</p>
-<div class="steps"><article class="step-card"><span class="step-number">1</span><h3>在板上写好频率</h3><p>右击频段板，填写 <code>workshop.lamp</code>。频率是让收发端找到彼此的地址。</p></article><article class="step-card"><span class="step-number">2</span><h3>装板，设置收发</h3><p>把板分别放进两个终端的频率槽，另一槽也保持一致。一个设置发送，另一个设置接收。</p></article><article class="step-card"><span class="step-number">3</span><h3>从发送端开启</h3><p>用拉杆激活发送端，让接收端为红石灯提供输入。关闭发送端，远处的灯也随之熄灭。</p></article></div>
+<section class="chapter" id="quickstart" data-title="无线红石 入门 Create 终端 频段板 频率" aria-labelledby="quickstart-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">01</span><div><span class="eyebrow">无线红石</span><h2 id="quickstart-title">用拉杆远程点灯</h2></div></div>
+<p>准备一块频段板、两个 Create 无线红石信号终端、一根拉杆和一盏红石灯。</p><div class="steps">
+<article class="step-card"><span aria-hidden="true" class="step-number">1</span><h3>写入频率</h3><p>右击频段板，输入 <code>workshop.lamp</code>。</p></article>
+<article class="step-card"><span aria-hidden="true" class="step-number">2</span><h3>配置两个终端</h3><p>用同一块板设置两个终端，各留一槽空着。一端设为发送，另一端设为接收。</p></article>
+<article class="step-card"><span aria-hidden="true" class="step-number">3</span><h3>接上拉杆和灯</h3><p>拉杆接发送端，红石灯放在接收端旁。拨动拉杆，灯会跟着亮灭。</p></article>
+</div>
 <div class="signal-demo panel" aria-label="同频无线红石收发演示">
-<div class="demo-station demo-sender"><span class="demo-role">发送端</span><div class="demo-hardware"><div class="demo-board"><img class="device-art " src="assets/device-frequency-board.svg" alt="写有频率的黄铜频段板" width="160" height="120" loading="lazy"><code aria-label="workshop.lamp"><span>workshop</span><span>.lamp</span></code></div><span class="demo-install-guide"><svg viewBox="0 0 26 24" fill="none" aria-hidden="true"><path d="M2 12h21m-7-6 7 6-7 6" /></svg><small>放入<br>频率槽</small></span><span class="device-art demo-radio"><img class="demo-radio-art" src="assets/device-redstone-link.svg" alt="Create 无线红石信号终端" width="160" height="120" loading="lazy"><svg class="demo-antenna-glow" viewBox="0 0 160 120" fill="none" aria-hidden="true"><path d="M57 17h4v5h-4Z" fill="#ff6960" stroke="#a83c39" stroke-width="1.2"/><path d="M59 17v-4" stroke="#ff8c78" stroke-width="2.5" stroke-linecap="round"/></svg></span></div><div class="demo-control-space"><button type="button" class="demo-switch demo-lever-control" id="demo-lamp" aria-pressed="false" aria-label="开启发送端"><svg class="demo-lever" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="112" height="90" viewBox="0 0 112 90" fill="none">
+<div class="demo-station demo-sender"><span class="demo-role">发送端</span><div class="demo-hardware"><div class="demo-board"><img class="device-art " src="assets/device-frequency-board.svg?v=2.0.3-guide1" alt="普通频段板" width="160" height="120" loading="lazy"><code aria-label="workshop.lamp"><span>workshop</span><span>.lamp</span></code></div><span class="demo-install-guide"><svg viewBox="0 0 26 24" fill="none" aria-hidden="true"><path d="M2 12h21m-7-6 7 6-7 6" /></svg><small>放入<br>频率槽</small></span><span class="device-art demo-radio"><img class="demo-radio-art" src="assets/device-redstone-link.svg?v=2.0.3-guide1" alt="Create 无线红石信号终端" width="160" height="120" loading="lazy"><svg class="demo-antenna-glow" viewBox="0 0 160 120" fill="none" aria-hidden="true"><path d="M57 17h4v5h-4Z" fill="#ff6960" stroke="#a83c39" stroke-width="1.2"/><path d="M59 17v-4" stroke="#ff8c78" stroke-width="2.5" stroke-linecap="round"/></svg></span></div><div class="demo-control-space"><button type="button" class="demo-switch demo-lever-control" id="demo-lamp" aria-pressed="false" aria-label="开启发送端"><svg class="demo-lever" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="112" height="90" viewBox="0 0 112 90" fill="none">
   <g class="lever-base" stroke="#30393b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
     <path d="m19 56 37-17 37 17v12L56 85 19 68Z" fill="#747a78"/>
     <path d="m19 56 37 17v12L19 68Z" fill="#90968f"/>
@@ -110,64 +123,30 @@
     <path d="m53.3 51.6 1.1-.7" stroke="#d5dcc3" stroke-width="1.25"/>
   </g>
 </svg><b>开启发送端</b></button></div></div>
-<div class="signal-wire"><span></span><span></span><span></span><small>同频 · 无线传递</small></div>
-<div class="demo-station demo-receiver"><span class="demo-role">接收端</span><div class="demo-hardware"><span class="device-art demo-radio"><img class="demo-radio-art" src="assets/device-redstone-link.svg" alt="Create 无线红石信号终端" width="160" height="120" loading="lazy"><svg class="demo-antenna-glow" viewBox="0 0 160 120" fill="none" aria-hidden="true"><path d="M57 17h4v5h-4Z" fill="#ff6960" stroke="#a83c39" stroke-width="1.2"/><path d="M59 17v-4" stroke="#ff8c78" stroke-width="2.5" stroke-linecap="round"/></svg></span><span class="demo-install-guide"><svg viewBox="0 0 26 24" fill="none" aria-hidden="true"><path d="M2 12h21m-7-6 7 6-7 6" /></svg><small>放入<br>频率槽</small></span><div class="demo-board"><img class="device-art " src="assets/device-frequency-board.svg" alt="写有频率的黄铜频段板" width="160" height="120" loading="lazy"><code aria-label="workshop.lamp"><span>workshop</span><span>.lamp</span></code></div></div><div class="demo-lamp-output demo-control-space"><img class="demo-receiver-lamp" src="assets/device-redstone-lamp.svg" alt="接收端的红石灯" width="160" height="120" loading="lazy"><b>接收端红石灯</b></div></div>
-<p id="demo-status" class="demo-status" role="status">发送端未激活，接收端红石灯熄灭。</p></div><aside class="note"><b>频段板保存配置，不会被消耗。</b> 在容器中把鼠标移到板上，按 <kbd>空格</kbd> 即可编辑。演示中的发送端拉杆控制接收端灯，两个终端上的板使用相同频率。</aside></section>
-
-<section class="chapter" id="frequency" data-title="频率 匹配 别名 通配符 OR AND 双槽"><div class="section-heading"><span class="chapter-number">02</span><div><span class="eyebrow">FREQUENCIES</span><h2>给工厂一套好记的地址</h2></div></div><div class="frequency-address"><span>factory</span><i>.</i><span>line_1</span><i>.</i><span>motor</span><small>工厂 / 产线 / 设备</small></div><p>点号划分层级。每块板保存主频与最多 5 个别名；发送端写选择器，接收端写具体地址。历史库按层级记住字面地址，便于再次填写。</p>
-<div class="table-wrap"><table><thead><tr><th>写法</th><th>含义</th><th>例子</th></tr></thead><tbody><tr><td><code>*</code></td><td>当前层内的任意字符</td><td><code>factory.*.motor</code></td></tr><tr><td><code>?</code></td><td>当前层的一个字符</td><td><code>factory.line_?.motor</code></td></tr><tr><td><code>[A-C]</code></td><td>当前层内的字符集合或范围</td><td><code>factory.[A-C].motor</code></td></tr><tr><td><code>**</code></td><td>独占一层，覆盖零层或多层</td><td><code>factory.**.motor</code></td></tr><tr><td><code>!名称</code></td><td>排除对应层的名称，可连续排除</td><td><code>factory.*.!private!test</code></td></tr></tbody></table></div>
-<div class="split-grid"><article class="paper-card"><h3>别名：一块板的多个入口</h3><p><b>OR</b>：主频或任一启用别名命中即可。<b>AND</b>：发送选择器必须覆盖全部启用路径。跨层响应允许较短发送地址命中更深接收地址。</p></article><article class="paper-card teal-card"><h3>两个频率槽都要对上</h3><p>含 AFN 板时，双槽匹配与摆放顺序无关；纯 Create 物品双槽沿用原生顺序。副槽也能放普通物品，不必强制使用第二块板。</p></article></div></section>
-
-<section class="chapter" id="security" data-title="鉴权 权限 ACL 长信号 配额 Owner 无限距离 Sable AFN 命令 longsignal information max 字符额度 消息预算 set allset del alldel find confirm"><div class="section-heading"><span class="chapter-number">03</span><div><span class="eyebrow">TRUST & RANGE</span><h2>谁能接收？又能传多远？</h2></div><svg class="heading-icon"><use href="#i-lock"/></svg></div><div class="split-grid"><article class="paper-card"><span class="tag coral">鉴权频段板</span><h3>把频率交给对的人</h3><p>保存 Owner、读取 / 写入权限、隐藏鉴权主频与安装锁。普通板没有身份限制；鉴权板由服务端检查，未获准的玩家看不到隐藏主频。</p><p>桥接器、寻呼机和便携式地图信道终端可由玩家共享使用。编辑板内配置仍需要该板的写入权限。</p><p>已连接的电脑可直接使用桥接器，鉴权板仍由有权限的玩家配置。</p></article><article class="paper-card teal-card"><span class="tag">长信号</span><h3>跨距离，也跨区块加载状态</h3><p>同维度收发端分别开启长信号，使用有效鉴权板。远端未加载时按需唤醒，原有频率与权限规则继续生效。</p><p>默认每位 Owner 额度 <b>15</b>。同设备同 Owner 的多个信道只占 <b>1</b> 份；不同 Owner 分别计数。实际额度以服务器设置与按钮提示为准。</p></article></div><aside class="note"><b>拼接桥接器从信道槽位取得鉴权资格。</b> </aside>
-<h3 id="afn-commands"><span id="longsignal-commands"></span>AFN 命令与服务器配置</h3>
-<h4>长信号管理</h4>
-<p>长信号按钮提示开头的 <code>已用 / 配额</code> 表示登记设备数与当前额度，例如 <code>3/15</code> 表示已登记 3 台、额度为 15 台。额度按鉴权板的 Owner 在整个存档累计，跨维度共用。同设备的双槽或多个信道重复使用同一 Owner 只计 1 台；涉及多个 Owner 时，每位各计 1 台，且都须有额度。已登记的未加载设备仍计数；降低额度不会删除登记，暂未获准的设备也仍在使用量中。每设备默认最多启用 10 个长信号信道，服务器可调低。</p>
-<p>额度接受 <code>0～4096</code> 的整数，<code>0</code> 禁用该 Owner 的长信号。优先级为：<b>个人覆盖 → 本存档的服务器默认值 → 配置 <code>infinite_range.default_owner_quota</code>（默认 15）</b>。<code>set</code> 写入个人覆盖；<code>allset</code> 保存服务器默认值，已有个人覆盖继续优先生效。两者均不替玩家开启设备。</p>
-<div class="table-wrap longsignal-table"><table><thead><tr><th>命令</th><th>权限等级</th><th>作用</th></tr></thead><tbody>
-<tr><td><code>/afn longsignal set &lt;用户名&gt; &lt;额度&gt;</code></td><td>3 级及以上</td><td>设置指定 Owner 的个人额度覆盖。</td></tr>
-<tr><td><code>/afn longsignal allset &lt;额度&gt; [confirm]</code></td><td>4 级</td><td>修改服务器默认额度；先请求，再确认。</td></tr>
-<tr><td><code>/afn longsignal del &lt;用户名&gt;</code></td><td>3 级及以上</td><td>撤销该 Owner 的长信号登记并清除个人覆盖，之后回到服务器默认额度。</td></tr>
-<tr><td><code>/afn longsignal alldel [confirm]</code></td><td>4 级</td><td>撤销所有已登记 Owner 的长信号并清除全部个人覆盖；保留服务器默认额度。</td></tr>
-<tr><td><code>/afn longsignal find</code></td><td>普通玩家</td><td>仅查询自己占用额度的设备，列出名称、维度、位置和信道数；物理结构位置可能暂不可用。</td></tr>
-</tbody></table></div>
-<p><code>用户名</code> 按服务器玩家档案解析，可指定能被服务器解析到的离线玩家；<code>@a</code> 等玩家选择器只匹配在线玩家。<code>find</code> 只能由玩家执行，不接受目标参数。</p>
-<p><code>allset</code> / <code>alldel</code> 须由<b>同一执行者在 600 个服务器 tick 内</b>（20 TPS 时约 30 秒），再次执行原命令并追加 <code>confirm</code>；<code>allset</code> 的数额须相同。过期后重新请求。</p>
-<aside class="note"><b>删除命令会关闭相应长信号。</b> <code>del</code> 撤销所有计入该 Owner 的信道（包括副槽鉴权板），清理对应远程信号与加载租约；其他 Owner 的独立信道保留。未加载设备重载后也不会自动恢复旧开关，需重新启用长信号。设备方块与频率配置保留。</aside>
-<details class="fold"><summary><span>复制命令示例（将 FactoryLin 替换为实际用户名）</span><span class="fold-sign">+</span></summary><div class="fold-content">
-<p>为 FactoryLin 设置 20 台额度；玩家查询自己的设备：</p><pre><code>/afn longsignal set FactoryLin 20
-/afn longsignal find</code></pre>
-<p>将服务器默认额度设为 15，连续执行两条命令完成确认：</p><pre><code>/afn longsignal allset 15
-/afn longsignal allset 15 confirm</code></pre>
-<p>撤销 FactoryLin 的长信号并清除其个人覆盖：</p><pre><code>/afn longsignal del FactoryLin</code></pre>
-<p>清理全服长信号登记与个人覆盖，连续执行两条命令完成确认：</p><pre><code>/afn longsignal alldel
-/afn longsignal alldel confirm</code></pre>
-</div></details><h4 id="information-commands">信道字符额度</h4>
-<p>默认每条信道文本最多 <b>1024 个 Unicode 字符</b>。以下命令要求 <b>OP 权限等级 2 及以上</b>，控制整个存档中各设备共用的文本额度。</p>
-<div class="table-wrap"><table><thead><tr><th>命令</th><th>作用</th></tr></thead><tbody>
-<tr><td><code>/afn information max</code></td><td>查询当前字符上限与对应字节预算。</td></tr>
-<tr><td><code>/afn information max &lt;字符数&gt;</code></td><td>设为任意正整数，立即生效、同步在线客户端并保存到存档配置；无需二次确认。</td></tr>
-</tbody></table></div>
-<p>额度保存于世界目录 <code>serverconfig/create_afn-server.toml</code> 的 <code>information.max_characters</code>，字节预算随字符额度增长；调低额度不会删除已有内容。频率名、语法源码长度、数组与几何数量、解析复杂度仍有独立限制。</p>
-<p>例如，将字符上限调为 65536，再查询：</p><pre><code>/afn information max 65536
-/afn information max</code></pre>
-<h4 id="information-flow-config">消息传输预算</h4>
-<p>传输预算在同一文件的 <code>[information_flow]</code> 中配置。纯信号直接传递，短消息与大消息分别计额；大消息拥塞时排队，完整送达后生效。下列默认值单位为字节：</p>
-<pre><code>[information_flow]
-short_bytes_per_tick = 8388608
-large_bytes_per_tick = 8388608
-short_message_bytes = 16384
-slice_bytes = 262144
-wire_bytes_per_tick = 8388608
-wire_bytes_per_connection_tick = 1048576</code></pre>
-<p>前两项分别为服务器每 tick 的短消息、大消息发布预算（各 8 MiB）；<code>short_message_bytes</code> 为短消息划分（16 KiB）；<code>slice_bytes</code> 为大消息轮转份额（256 KiB）。后两项为大数据包的服务器总发送预算（8 MiB/tick）与单连接双向发送预算（1 MiB/tick）。均可配置正数。大量内容的首次编码、最终解析和绘制仍有成本。</p>
+<div class="signal-wire"><span></span><span></span><span></span><small>同频</small></div>
+<div class="demo-station demo-receiver"><span class="demo-role">接收端</span><div class="demo-hardware"><span class="device-art demo-radio"><img class="demo-radio-art" src="assets/device-redstone-link.svg?v=2.0.3-guide1" alt="Create 无线红石信号终端" width="160" height="120" loading="lazy"><svg class="demo-antenna-glow" viewBox="0 0 160 120" fill="none" aria-hidden="true"><path d="M57 17h4v5h-4Z" fill="#ff6960" stroke="#a83c39" stroke-width="1.2"/><path d="M59 17v-4" stroke="#ff8c78" stroke-width="2.5" stroke-linecap="round"/></svg></span><span class="demo-install-guide"><svg viewBox="0 0 26 24" fill="none" aria-hidden="true"><path d="M2 12h21m-7-6 7 6-7 6" /></svg><small>放入<br>频率槽</small></span><div class="demo-board"><img class="device-art " src="assets/device-frequency-board.svg?v=2.0.3-guide1" alt="普通频段板" width="160" height="120" loading="lazy"><code aria-label="workshop.lamp"><span>workshop</span><span>.lamp</span></code></div></div><div class="demo-lamp-output demo-control-space"><img class="demo-receiver-lamp" src="assets/device-redstone-lamp.svg?v=2.0.3-guide1" alt="接收端的红石灯" width="160" height="120" loading="lazy"><b>接收端红石灯</b></div></div>
+<p id="demo-status" class="demo-status" role="status">拉杆关闭，红石灯熄灭。</p></div><aside class="note">设置频率不会消耗频段板。在容器里把鼠标移到板上，按 <kbd>空格</kbd> 可直接编辑。</aside>
 </section>
 
-<div class="part-heading"><span>02</span><div><b>信道体系的起点：用信箱传信</b><p>认识信道，发送内容，再决定怎样转换与激活。</p></div></div>
+<section class="chapter" id="frequency" data-title="频率 匹配 别名 通配符 OR AND 双槽" aria-labelledby="frequency-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">02</span><div><span class="eyebrow">无线红石</span><h2 id="frequency-title">频率与双槽匹配</h2></div></div>
+<div class="frequency-address"><span>factory</span><i>.</i><span>line_1</span><i>.</i><span>motor</span><small>工厂 / 产线 / 设备</small></div><p>用点号分层。接收端填完整地址，发送端可以用通配符。输入时可从历史记录中选取已用过的地址。</p><div class="split-grid"><article class="paper-card"><h3>双槽顺序</h3><p>只要有 AFN 频段板，两个槽位就能互换。板配铁锭能匹配铁锭配板，但不能匹配板配空槽。两槽都是普通物品时，按 Create 原顺序匹配。</p></article><article class="paper-card teal-card"><h3>别名与跨层响应</h3><p>一块板最多有 5 个别名。<b>OR</b> 匹配主频或任一启用的别名。<b>AND</b> 要求覆盖所有启用路径。开启跨层响应后，较短的发送地址也能匹配下级地址。</p></article></div><h3 id="wildcards">发送端通配符</h3><div class="table-wrap"><table><thead><tr><th>写法</th><th>含义</th><th>例子</th></tr></thead><tbody><tr><td><code>*</code></td><td>当前层内的任意字符</td><td><code>factory.*.motor</code></td></tr><tr><td><code>?</code></td><td>当前层的一个字符</td><td><code>factory.line_?.motor</code></td></tr><tr><td><code>[A-C]</code></td><td>当前层内的字符集合或范围</td><td><code>factory.[A-C].motor</code></td></tr><tr><td><code>**</code></td><td>独占一层，覆盖零层或多层</td><td><code>factory.**.motor</code></td></tr><tr><td><code>!名称</code></td><td>排除对应层的名称，可连续排除</td><td><code>factory.*.!private!test</code></td></tr></tbody></table></div>
+</section>
 
-<section class="chapter" id="mailboxes" data-title="信道 是什么 信箱 发信 收信 数据 激活 例子"><div class="section-heading"><span class="chapter-number">04</span><div><span class="eyebrow">CHANNELS &amp; MAILBOXES</span><h2>用信箱，让信道带上信息</h2></div></div><div class="split-grid"><article class="paper-card"><span class="tag">先认识信道</span><h3>信道是什么？</h3><p>信道同时承载<b>数据</b>和<b>激活信号</b>。数据可以是文字、数字、布尔值或数组；激活强度为 0～15。频率让收发设备匹配，信道名则便于在桥接器与面板内引用数据。</p><p>改了数据，不代表已经发出激活。把内容写好后，还需要红石输入、修改后脉冲、定时或条件触发。</p></article><article class="paper-card mailbox-intro"><div class="mailbox-intro-art"><img class="device-art " src="assets/device-mailbox.svg" alt="信箱的黄铜机壳" width="160" height="120" loading="lazy"></div><span class="tag coral">用信箱收发</span><h3>给无线信号附上一句话</h3><p>潜行右击打开信箱配置，可选择收信、发信或收发模式。发送端保存内容，激活后把当前内容交给同频接收端；接收端可以显示内容，也能继续输出给附着设备。</p><p>定向与调制收信箱负责对应的接收场景；存量信箱读取数量，物流信箱发出物资订单。</p></article></div>
-<h3>发出第一条消息</h3><div class="steps"><article class="step-card"><span class="step-number">1</span><h3>配置发送端 A</h3><p>设置发信模式，填写频率 <code>factory.notice</code>，在信道值中写入 <code>苹果已到货</code>。</p></article><article class="step-card"><span class="step-number">2</span><h3>配置接收端 B</h3><p>设置收信模式，两个频率槽与 A 匹配。先保持输出语法为空，查看收到的原始内容。</p></article><article class="step-card"><span class="step-number">3</span><h3>激活 A，观察 B</h3><p>给 A 提供红石输入。B 收到 <code>苹果已到货</code>；需要显示到设备上时，在 B 开启自动输出。</p></article></div>
+<section class="chapter" id="security" data-title="鉴权 频段板 权限 ACL Owner 长信号 配额 无限距离 区块 Sable" aria-labelledby="security-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">03</span><div><span class="eyebrow">无线红石</span><h2 id="security-title">鉴权与长信号</h2></div></div>
+<div class="split-grid"><article class="paper-card"><h3>谁能改频率</h3><p>普通板不限身份。鉴权板的所有者可分配读写权限、隐藏主频或锁定安装。桥接器、寻呼机和地图终端可共用。编辑鉴权板仍需写入权限。</p></article><article class="paper-card teal-card"><h3>怎样跨区块收发</h3><p>在同一维度的收发两端安装有效鉴权板，分别开启长信号。远端区块或 Sable 物理结构会按需加载。拼接桥接器使用各信道槽内的鉴权板。</p></article></div><p>默认每位所有者可登记 15 台设备。同一台设备上自己的多条信道只占一份。用 <code>/afn longsignal find</code> 查登记，额度与清理见<a href="#afn-commands">服务器命令</a>。</p>
+</section>
+
+<section class="chapter" id="mailboxes" data-title="信道 是什么 信箱 发信 收信 数据 激活 例子" aria-labelledby="mailboxes-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">04</span><div><span class="eyebrow">信箱与信道</span><h2 id="mailboxes-title">信箱收发</h2></div></div>
+<p>潜行右击信箱，选择发信、收信或收发。收发模式不会把收到的信号原路发回。信道有两个读数，分别是内容和 0～15 的激活强度。填好内容后，激活发信箱才会发送。</p><div class="steps">
+<article class="step-card"><span aria-hidden="true" class="step-number">1</span><h3>发信箱 A</h3><p>频率填 <code>factory.notice</code>，信道值填「苹果已到货」。</p></article>
+<article class="step-card"><span aria-hidden="true" class="step-number">2</span><h3>收信箱 B</h3><p>两槽与 A 匹配。先留空输出语法，这样能看到原文。</p></article>
+<article class="step-card"><span aria-hidden="true" class="step-number">3</span><h3>给 A 通电，再断电</h3><p>通电时 B 收到消息。断电后强度归零，B 保留最后一次收到的内容。</p></article>
+</div>
 <div class="mailbox-demo panel" aria-label="同频信箱收发演示">
-<div class="mailbox-demo-station"><span class="demo-role">A · 发信箱</span><span class="device-art demo-radio"><img class="demo-radio-art" src="assets/device-mailbox.svg" alt="发送消息的信箱" width="160" height="120" loading="lazy"><svg class="demo-antenna-glow" viewBox="0 0 160 120" fill="none" aria-hidden="true"><g stroke="#a84640" stroke-width="1.7" stroke-linejoin="round"><path d="m41 20 4-3 7 3-4 3Z" fill="#ffb2a2"/><path d="M41 20v7l7 3v-7Z" fill="#f25e58"/><path d="m48 23 4-3v7l-4 3Z" fill="#ff8470"/></g></svg></span><code class="mailbox-frequency">factory.notice</code><div class="mailbox-message"><small>信道值</small><b>苹果已到货</b></div><div class="demo-control-space"><button type="button" class="demo-switch demo-lever-control" id="demo-message-send" aria-pressed="false" aria-label="开启发信箱"><svg class="demo-lever" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="112" height="90" viewBox="0 0 112 90" fill="none">
+<div class="mailbox-demo-station"><span class="demo-role">A · 发信箱</span><span class="device-art demo-radio"><img class="demo-radio-art" src="assets/device-mailbox.svg?v=2.0.3-guide1" alt="发送消息的信箱" width="160" height="120" loading="lazy"><svg class="demo-antenna-glow" viewBox="0 0 160 120" fill="none" aria-hidden="true"><g stroke="#a84640" stroke-width="1.7" stroke-linejoin="round"><path d="m41 20 4-3 7 3-4 3Z" fill="#ffb2a2"/><path d="M41 20v7l7 3v-7Z" fill="#f25e58"/><path d="m48 23 4-3v7l-4 3Z" fill="#ff8470"/></g></svg></span><code class="mailbox-frequency">factory.notice</code><div class="mailbox-message"><small>信道值</small><b>苹果已到货</b></div><div class="demo-control-space"><button type="button" class="demo-switch demo-lever-control" id="demo-message-send" aria-pressed="false" aria-label="开启发信箱"><svg class="demo-lever" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="112" height="90" viewBox="0 0 112 90" fill="none">
   <g class="lever-base" stroke="#30393b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
     <path d="m19 56 37-17 37 17v12L56 85 19 68Z" fill="#747a78"/>
     <path d="m19 56 37 17v12L19 68Z" fill="#90968f"/>
@@ -207,54 +186,137 @@ wire_bytes_per_connection_tick = 1048576</code></pre>
     <path d="m53.3 51.6 1.1-.7" stroke="#d5dcc3" stroke-width="1.25"/>
   </g>
 </svg><b>开启发信箱</b></button></div></div>
-<div class="signal-wire"><span></span><span></span><span></span><small>激活后 · 无线传递</small></div>
-<div class="mailbox-demo-station"><span class="demo-role">B · 收信箱</span><span class="device-art demo-radio"><img class="demo-radio-art" src="assets/device-mailbox.svg" alt="接收消息的信箱" width="160" height="120" loading="lazy"><svg class="demo-antenna-glow" viewBox="0 0 160 120" fill="none" aria-hidden="true"><g stroke="#a84640" stroke-width="1.7" stroke-linejoin="round"><path d="m41 20 4-3 7 3-4 3Z" fill="#ffb2a2"/><path d="M41 20v7l7 3v-7Z" fill="#f25e58"/><path d="m48 23 4-3v7l-4 3Z" fill="#ff8470"/></g></svg></span><code class="mailbox-frequency">factory.notice</code><div class="mailbox-message mailbox-inbox" aria-live="polite"><small>收到的信道值</small><b id="demo-message-value">尚未收到消息</b></div><div class="demo-control-space"><button type="button" class="mailbox-reset" id="demo-message-reset" disabled>重置演示</button></div></div>
-<p class="demo-status" id="demo-message-status" role="status">两端频率相同。开启拉杆，让 A 激活并把内容送到 B。</p></div>
-<p>需要提取数据、转换单位或组合内容时，在下一章配置<b>信道输出语法</b>。何时激活、输出多强，随后分别设置。</p><p>信道文本默认最多 1024 个 Unicode 字符，服主可调整字符额度与消息传输预算。命令、权限和配置示例见上方 <a href="#information-commands">AFN 命令与服务器配置</a>。</p><details class="fold"><summary><span>消息量很大时会怎样？</span><span class="fold-sign">+</span></summary><div class="fold-content"><p>基本信号直接传递；短消息与大消息使用独立预算，大消息拥塞时延后完整生效。服主可在世界 serverconfig/create_afn-server.toml 的 information_flow 中调整：short_bytes_per_tick、large_bytes_per_tick 默认各为 8388608；short_message_bytes 默认 16384；slice_bytes 默认 262144。大数据同步另受 wire_bytes_per_tick（默认 8388608）和 wire_bytes_per_connection_tick（默认 1048576）约束，逐 tick 分块传输。大量内容的首次编码、最终解析和绘制仍有成本。</p></div></details></section>
-
-<section class="chapter" id="output-syntax" data-title="信道输出语法 函数 数据 路径 JSON number add if switch strength game_time"><div class="section-heading"><span class="chapter-number">05</span><div><span class="eyebrow">A LITTLE DATA MAGIC</span><h2>信道输出语法：提取、转换与计算</h2></div><span class="handwritten">不用写一整个程序。</span></div><p>表达式放进 <code>${…}</code>。单表达式可保留数字或布尔类型；与文字混排则形成文本。信箱与隐藏终端读收到的值，桥接器还能按名称引用其他信道。</p><div class="syntax-basics"><div><span class="tag">信箱 / 隐藏终端</span><code>${user.name}</code><small>读取 JSON 成员</small><code>${$[0]}</code><small>读取文本或第一个分量</small></div><div><span class="tag coral">桥接器</span><code>${温度}</code><small>读取“温度”信道</small><code>${add($.燃料1,$.燃料2)}</code><small>合并两个单数字信道</small></div></div>
-<div class="syntax-workbench"><div class="workbench-title"><span class="status-light"></span><b>语法工作台</b><span>预设示例演示</span></div><div class="workbench-choices" id="syntax-examples"></div><div class="workbench-content"><div><span class="field-label">收到的数据</span><pre id="example-source"></pre><span class="field-label">信道输出语法</span><pre id="example-template"></pre></div><div class="workbench-output"><span class="field-label">输出结果</span><output id="example-result"></output><p id="example-description"></p><span class="example-context" id="example-context"></span></div></div></div><div class="function-heading"><h3>函数工具架</h3><label class="catalog-search"><svg class="icon"><use href="#i-search"/></svg><input id="function-search" type="search" placeholder="number、计算、分支…" aria-label="搜索语法函数"></label></div><div id="function-catalog" class="function-catalog"></div><p class="empty-state" id="function-empty" hidden>没有找到对应函数。</p><details class="fold"><summary><span>路径、参数、缺值与边界</span><span class="fold-sign">+</span></summary><div class="fold-content" id="syntax-rules"></div></details></section>
-
-<section class="chapter" id="automation" data-title="定时发送 修改后立刻激活 条件激活 输出信号强度 动态过滤器"><div class="section-heading"><span class="chapter-number">06</span><div><span class="eyebrow">MAKE IT AUTOMATIC</span><h2>激活条件与信号强度</h2></div></div><div class="table-wrap"><table><thead><tr><th>配置</th><th>实际作用</th></tr></thead><tbody><tr><td>定时发送 / 激活</td><td>按设定间隔触发。</td></tr><tr><td>修改后立刻激活</td><td>提交手动更改后发送一次脉冲。相同数据、配置保存、地图视野操作不触发。</td></tr><tr><td>满足条件时激活</td><td>条件为真持续激活，为假或出错释放条件来源，保留其他来源。仅相关数据变化时检测。</td></tr><tr><td>输出信号强度</td><td>接受数字或输出语法，向下取整并限制到 0～15，缺值 / 出错为 0。留空跟随触发来源；无外部强度的本地自动激活默认 15。</td></tr></tbody></table></div><div class="split-grid"><article class="paper-card"><h3>让信箱按条件激活</h3><p>例如信道值为 <code>{"temperature":32,"ready":true}</code>，下列条件会在温度达到 30 且就绪时激活：</p><pre><code>${$.temperature} ≥ 30 &amp; ${$.ready} = true</code></pre><p>信箱以自身原始内容求值，无线收到的内容不触发条件激活或修改后脉冲。桥接器还可按名称引用其他信道。支持 <code>=</code>、<code>==</code>、<code>!=</code>、<code>&lt;</code>、<code>&gt;</code>、<code>≥</code>、<code>≤</code>、<code>&amp;</code> / <code>&amp;&amp;</code>、<code>||</code> 与括号。</p></article><article class="paper-card teal-card"><h3>把信号变成数字</h3><pre><code>${strength($)}</code></pre><p>信箱读取原始接收 / 输入强度；桥接器可用 <code>${strength($.信道名)}</code>。不需要内容，未激活为 0。隐藏终端当前的输出强度规则仍不接受自身 <code>strength($)</code>。</p></article></div><p><b>动态过滤器：</b>左侧列表显示已选属性与当前参照物品属性，点击属性即可复制完整规则 JSON；“复制已选”保留当前匹配模式与反向条件。</p></section>
-
-<div class="part-heading"><span>03</span><div><b>万物互联</b><p>让设备读出状态，也能远程接收控制。</p></div></div>
-
-<section class="chapter" id="data-io" data-title="信箱 自动读取 自动输出 输入设备 输出设备 机械配置 应力表 动力臂 动力锯 工作盆 仓储链接站 仓储发报机 飞控学 导航终端 网络音乐机 唱片机 播音喇叭 机械动力火炮 火炮底座 固定式火炮底座 target yaw pitch fire_count 自动瞄准 Sable 创想附加 电动马达 蓄电池 FE 进度条 柴油动力 柴油引擎 模块柴油引擎 大型柴油引擎 化学炮塔 化学喷雾器 可控燃烧室 抽油机 推进工程 矢量推进器 油门 偏转"><div class="section-heading"><span class="chapter-number">07</span><div><span class="eyebrow">READ · TRANSFORM · ACT</span><h2>万物互联：读取设备，控制设备</h2></div></div><p class="section-intro">信箱把设备的数据读入信道，也能把收到的内容写给设备。自动读取与自动输出，构成设备之间的数据通路；隐藏式信道终端具备相同的自动输出能力。</p><div class="io-flow"><div><svg class="icon"><use href="#i-screen"/></svg><b>读取设备</b><small>应力、转速、库存…</small></div><svg class="icon"><use href="#i-arrow"/></svg><div class="flow-core"><svg class="icon"><use href="#i-code"/></svg><b>信道 + 输出语法</b><small>提取 · 换算 · 组装</small></div><svg class="icon"><use href="#i-arrow"/></svg><div><svg class="icon"><use href="#i-gear"/></svg><b>输出到设备</b><small>显示、转速、取放位置…</small></div></div><aside class="note"><b>勾选需要的数据。</b> 自动读取与自动输出互斥。读取项与模式统一在下拉列表中勾选，可全选，至少保留一项。</aside>
-
-<div class="catalog-shell"><div class="catalog-toolbar"><div class="segmented" id="io-tabs" role="tablist" aria-label="读写方向"><button type="button" class="active" role="tab" aria-selected="true" data-io="read">读取什么</button><button type="button" role="tab" aria-selected="false" data-io="write">可以控制什么</button></div><label class="catalog-search"><svg class="icon"><use href="#i-search"/></svg><input id="device-search" type="search" placeholder="搜设备、功能或字段…" aria-label="搜索输入输出设备"></label></div><div class="filter-chips" id="device-groups" aria-label="按模组筛选"></div><div class="catalog-meta"><span id="device-count" role="status"></span><span>展开查看用法，代码整段复制</span></div><div id="device-catalog" class="device-catalog"></div><p class="empty-state" id="device-empty" hidden>没有找到这项能力。试试设备名称或字段关键词。</p><button class="button catalog-expand" id="catalog-expand">展开完整目录 ↓</button></div>
+<div class="signal-wire"><span></span><span></span><span></span><small>同频</small></div>
+<div class="mailbox-demo-station"><span class="demo-role">B · 收信箱</span><span class="device-art demo-radio"><img class="demo-radio-art" src="assets/device-mailbox.svg?v=2.0.3-guide1" alt="接收消息的信箱" width="160" height="120" loading="lazy"><svg class="demo-antenna-glow" viewBox="0 0 160 120" fill="none" aria-hidden="true"><g stroke="#a84640" stroke-width="1.7" stroke-linejoin="round"><path d="m41 20 4-3 7 3-4 3Z" fill="#ffb2a2"/><path d="M41 20v7l7 3v-7Z" fill="#f25e58"/><path d="m48 23 4-3v7l-4 3Z" fill="#ff8470"/></g></svg></span><code class="mailbox-frequency">factory.notice</code><div class="mailbox-message mailbox-inbox" aria-live="polite"><small>收到的信道值</small><b id="demo-message-value">尚未收到消息</b></div><div class="demo-control-space"><button type="button" class="mailbox-reset" id="demo-message-reset" disabled>重置演示</button></div></div>
+<p class="demo-status" id="demo-message-status" role="status">拨动拉杆，向 B 发送消息。</p></div><p>信道值可以是文本、布尔值、数字或数值数组。用<a href="#output-syntax">输出语法</a>提取字段，用<a href="#automation">激活条件</a>决定何时发信。文本默认限 1024 个字符，拥塞时大消息会排队，详见<a href="#information-commands">服务器配置</a>。</p><p>定向收信箱按信号来向筛选，调制收信箱按发送距离调节强度。查库存用<a href="#stock-mailbox">存量信箱</a>，下单用<a href="#logistics-mailbox">物流收信箱</a>。</p>
 </section>
 
-<div class="part-heading"><span>04</span><div><b>更多信道设备</b><p>用屏幕、面板、地图与消息构建自己的交互。</p></div></div>
+<section class="chapter" id="output-syntax" data-title="信道输出语法 函数 数据 路径 JSON number add if switch strength game_time" aria-labelledby="output-syntax-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">05</span><div><span class="eyebrow">信箱与信道</span><h2 id="output-syntax-title">信道输出语法</h2></div></div>
+<p>表达式放进 <code>${…}</code>。单表达式可保留数字或布尔类型；与文字混排则形成文本。信箱与隐藏终端读收到的值，桥接器还能按名称引用其他信道。</p><div class="syntax-basics"><div><span class="tag">信箱 / 隐藏终端</span><code>${user.name}</code><small>读取 JSON 成员</small><code>${$[0]}</code><small>读取文本或第一个分量</small></div><div><span class="tag coral">桥接器</span><code>${温度}</code><small>读取“温度”信道</small><code>${add($.燃料1,$.燃料2)}</code><small>合并两个单数字信道</small></div></div><div class="syntax-workbench"><div class="workbench-title"><b>输入与输出示例</b></div><div class="workbench-choices" id="syntax-examples"></div><div class="workbench-content"><div><span class="field-label">收到的数据</span><pre id="example-source"></pre><span class="field-label">信道输出语法</span><pre id="example-template"></pre></div><div class="workbench-output"><span class="field-label">输出结果</span><output id="example-result"></output><p id="example-description"></p><span class="example-context" id="example-context"></span></div></div></div>
+<div class="function-heading"><h3 id="syntax-functions">函数速查</h3><label class="catalog-search"><svg class="icon"><use href="#i-search"/></svg><input id="function-search" type="search" placeholder="number、计算、分支…" aria-label="搜索语法函数"></label></div><div id="function-catalog" class="function-catalog"></div>
+<p class="empty-state" id="function-empty" hidden>没有找到对应函数。</p>
+<details class="fold"><summary><span>路径、参数、缺值与边界</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content" id="syntax-rules"></div></details>
+</section>
 
-<section class="chapter" id="devices" data-title="桥接器 Dashpanel DP面板 便携式地图信道终端 隐藏式信道终端 寻呼机 物流收信箱 物资组 多物品"><div class="section-heading"><span class="chapter-number">08</span><div><span class="eyebrow">MORE CHANNEL DEVICES</span><h2>更多信道设备</h2></div></div><p class="section-intro">从屏幕控制到位置与消息，在同一套信道体系上选择适合的交互方式。</p><div class="toolbox-grid"><a class="tool-card" href="#bridge"><img class="device-art " src="assets/device-bridge.svg" alt="桥接器" width="160" height="120" loading="lazy"><span class="tag">交互与可视化</span><h3>桥接器</h3><p>自由拼接屏幕，用文字、仪表、地图与对话组织多个信道。</p><span class="tool-arrow" aria-hidden="true">↗</span></a><a class="tool-card" href="#dashpanels"><img class="device-art " src="assets/device-dp.svg" alt="Dashpanel模块" width="160" height="120" loading="lazy"><span class="tag">DP面板</span><h3>Dashpanel模块</h3><p>将滑杆、摇杆、仪表、雷达与信息模块组合成自己的控制面板。</p><span class="tool-arrow" aria-hidden="true">↗</span></a><a class="tool-card" href="#map-terminal"><img class="device-art " src="assets/device-map-terminal.svg" alt="便携式地图信道终端" width="160" height="120" loading="lazy"><span class="tag">坐标与导航</span><h3>便携式地图信道终端</h3><p>选择、收藏或广播目标坐标，把地图上的位置交给其他设备。</p><span class="tool-arrow" aria-hidden="true">↗</span></a><a class="tool-card" href="#hidden"><img class="device-art " src="assets/device-hidden-terminal.svg?v=2" alt="隐藏式信道终端" width="160" height="120" loading="lazy"><span class="tag">把接收端藏起来</span><h3>隐藏式信道终端</h3><p>为普通方块的面配置无线接收，弱激活宿主或自动写入设备。</p><span class="tool-arrow" aria-hidden="true">↗</span></a><a class="tool-card" href="#pager"><img class="device-art " src="assets/device-pager.svg" alt="寻呼机" width="160" height="120" loading="lazy"><span class="tag">消息随身携带</span><h3>寻呼机</h3><p>多信道聊天、未读提醒、铃声与快捷回复，让信息及时送达。</p><span class="tool-arrow" aria-hidden="true">↗</span></a><a class="tool-card" href="#logistics-mailbox"><img class="device-art" src="assets/device-logistics-mailbox.svg?v=1" alt="物流收信箱" width="160" height="120" loading="lazy"><span class="tag">物资清单与配送</span><h3>物流收信箱</h3><p>用信道提交多物品、不同数量的清单，按地址向 Create 物流网络下单。</p><span class="tool-arrow" aria-hidden="true">↗</span></a></div><p>手持机械动力扳手，潜行右击可拆下 AFN 方块。</p></section>
+<section class="chapter" id="automation" data-title="定时发送 修改后立刻激活 改变时激活 条件激活 输出信号强度" aria-labelledby="automation-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">06</span><div><span class="eyebrow">信箱与信道</span><h2 id="automation-title">激活条件与强度</h2></div></div>
+<div class="table-wrap"><table><thead><tr><th>配置</th><th>实际作用</th></tr></thead><tbody><tr><td>定时发送 / 激活</td><td>按设定间隔触发。</td></tr><tr><td>修改后立刻激活</td><td>提交手动更改后发送一次脉冲。相同数据、配置保存、地图视野操作不触发。</td></tr><tr><td>满足条件时激活</td><td>条件为真持续激活，为假或出错释放条件来源，保留其他来源。仅相关数据变化时检测。</td></tr><tr><td>输出信号强度</td><td>接受数字或输出语法，向下取整并限制到 0～15，缺值 / 出错为 0。留空跟随触发来源；无外部强度的本地自动激活默认 15。</td></tr></tbody></table></div><div class="split-grid"><article class="paper-card"><h3>按温度和状态激活</h3><p>例如信道值为 <code>{"temperature":32,"ready":true}</code>，下列条件会在温度达到 30 且就绪时激活：</p><pre><code>${$.temperature} ≥ 30 &amp; ${$.ready} = true</code></pre><p>信箱以自身原始内容求值，无线收到的内容不触发条件激活或修改后脉冲。桥接器还可按名称引用其他信道。支持 <code>=</code>、<code>==</code>、<code>!=</code>、<code>&lt;</code>、<code>&gt;</code>、<code>≥</code>、<code>≤</code>、<code>&amp;</code> / <code>&amp;&amp;</code>、<code>||</code> 与括号。</p></article><article class="paper-card teal-card"><h3>读取信号强度</h3><pre><code>${strength($)}</code></pre><p>信箱读取原始接收 / 输入强度；桥接器可用 <code>${strength($.信道名)}</code>。不需要内容，未激活为 0。隐藏终端当前的输出强度规则仍不接受自身 <code>strength($)</code>。</p></article></div>
+</section>
 
-<section class="chapter" id="bridge" data-title="桥接器 屏幕 交互 模式 拼接 地图 对话 仪表盘 柱状图 控制学 CC 导入 导出"><div class="section-heading"><span class="chapter-number">09</span><div><span class="eyebrow">YOUR CONTROL ROOM</span><h2>把整个工坊，装进一块屏幕</h2></div></div><p class="section-intro">桥接器可横向、纵向扩展，组成完整矩形后连成大屏。信道选区可自由调整，没有固定的 4×4 显示面积上限。潜行右击打开配置 GUI。</p>
-<div class="bridge-showcase"><div class="bridge-rivets"><i></i><i></i><i></i><i></i></div><div class="bridge-preview"><div class="preview-heading"><span class="status-light"></span> WORKSHOP / CONTROL <b>ONLINE</b></div><div class="preview-instruments"><div class="preview-chart"><span>原料储备</span><div class="chart-bars"><i style="--bar:42%"></i><i style="--bar:80%"></i><i style="--bar:60%"></i><i style="--bar:95%"></i><i style="--bar:70%"></i></div><small>铁 · 铜 · 金 · 煤 · 木</small></div><div class="preview-gauge"><span>应力负载</span><svg viewBox="0 0 160 100" aria-hidden="true"><path class="gauge-track" d="M20 85a60 60 0 0 1 120 0"/><path class="gauge-value" d="M20 85a60 60 0 0 1 120 0"/><path class="gauge-needle" d="M80 85 105 39"/><circle cx="80" cy="85" r="6"/></svg><strong>68<span>%</span></strong></div><div class="preview-message"><span>仓库来信</span><div class="parcel-icon"><svg class="icon"><use href="#i-box"/></svg></div><p>铜锭已送达。</p><small>工坊的每一处，都有回音。</small></div></div></div><span class="showcase-label">界面示意 · 图表随空间重新排布</span></div>
-<div class="mode-tabs" role="tablist" aria-label="桥接器显示模式" id="mode-tabs"></div><div class="mode-description paper-card" id="mode-description" role="tabpanel" tabindex="0"></div><div class="split-grid compact"><article><h3>布局与配色</h3><p>选区、名称、待机状态、背景色、控件色、其他文字与指针色分别设置。交互与二次确认按选区配置；启用“表现输出语法”自动禁用屏幕交互。</p></article><article><h3>接口与文件</h3><p>频率、屏幕、控制学、CC:T 分页设置，后部端口连接输入输出。<code>.bridge</code> 文件可导入导出配置与数据，屏幕布局不导入。</p></article></div>
-<details class="fold"><summary><span>屏幕配置逐项说明</span><span class="fold-sign">+</span></summary><div class="fold-content"><div class="table-wrap"><table><thead><tr><th>配置项</th><th>作用</th></tr></thead><tbody><tr><td>显示信道名、显示待机状态</td><td>分别控制顶部名称和待机提示，默认均开启；隐藏后内容区会使用腾出的空间。</td></tr><tr><td>表现输出语法</td><td>默认关闭；开启后屏幕展示当前信道输出语法的结果，并禁用该屏幕交互，不会把显示结果覆盖回原始值。</td></tr><tr><td>屏幕交互、更改确认</td><td>默认均开启；前者控制点击、拖动及列表滚动，后者在修改值时先显示确认草稿。</td></tr><tr><td>整数调节、灵敏度</td><td>整数调节默认关闭；开启时交互以整数修改。灵敏度调整拖动 / 滚轮改值幅度，不改变接收数据。</td></tr><tr><td>背景色、控件色、其他色</td><td>分别控制底色、主要控件，以及文字 / 指针等其余元素；不更改信道内容。</td></tr><tr><td>文本选项 / 物流预设 / 对话回复</td><td>文本选项是可点选的数据；物流预设包含名称、地址、物品与数量；对话回复发送预先配置的消息，不是文字样式。</td></tr><tr><td>图表上下限、分量名称 / 范围、横向</td><td>上下限定义数值到长度 / 角度的映射，分量配置按数组下标对应每项；横向仅用于柱状图。</td></tr><tr><td>地图背景、地图源、动态模式、旋转</td><td>背景控制是否画地形；地图源选择 Xaero、FTB Chunks、AFN 探索地图或网格；动态模式跟随所在 Sable 结构姿态；旋转是方向校正角。</td></tr><tr><td>地图连线、距离、坐标、周围实体、敌对生物</td><td>分别控制显示内容；实体和敌对选项决定对应功能按钮是否可用并出现。线面数据不会使用自身到目标的自动连线。</td></tr><tr><td>对话头像 / 名称、仅最近一条</td><td>前两项控制收到消息的身份展示；最近一条开启时只显示最新消息，关闭时显示可滚动历史列表。</td></tr><tr><td>发送头像 / 名称、清空聊天</td><td>发送身份留空采用匿名；启用清空聊天后出现按钮，用于清空本地记录和信道值。</td></tr></tbody></table></div></div></details>
-<h3>地图数据：多个点、命名线与面</h3><p>所有坐标均为世界 <code>x,y,z</code>。单点可写 <code>0,64,0</code>；多点支持连续的三项分组 <code>0,64,0,32,64,16</code>，以及多维数组：</p><pre><code>[[0,64,0],[32,64,16]]</code></pre>
-<p>命名点使用 <code>{"name":"仓库","position":[0,64,0]}</code>，也可用 <code>x</code>、<code>y</code>、<code>z</code> 字段。下例把点、线和面一起显示；各类数据均可单独提供，<code>name</code> 是外显名称：</p><pre><code>{
+<section class="chapter" id="data-io" data-title="自动读取 自动输出 机械配置 设备目录" aria-labelledby="data-io-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">07</span><div><span class="eyebrow">信箱与信道</span><h2 id="data-io-title">设备读写查询</h2></div></div>
+<p>把信箱贴在设备上，选「自动读取」采集数据，或选「自动输出」写入收到的值。两者互斥。读取时至少选一项，可全选。单选保留原值，多选输出 JSON。隐藏式信道终端也能自动输出。</p><div class="catalog-shell"><div class="catalog-toolbar"><div class="segmented" id="io-tabs" role="tablist" aria-label="读写方向"><button type="button" class="active" role="tab" aria-selected="true" data-io="read">自动读取</button><button type="button" role="tab" aria-selected="false" data-io="write">自动输出</button></div><label class="catalog-search"><svg class="icon"><use href="#i-search"/></svg><input id="device-search" type="search" placeholder="搜设备、功能或字段…" aria-label="搜索输入输出设备"></label></div><div class="filter-chips" id="device-groups" aria-label="按模组筛选"></div><div class="catalog-meta"><span id="device-count" role="status"></span></div><div id="device-catalog" class="device-catalog"></div><p class="empty-state" id="device-empty" hidden>没有找到这项能力。试试设备名称或字段关键词。</p><button class="button catalog-expand" id="catalog-expand">展开完整目录 ↓</button></div>
+<details class="fold" id="dynamic-filter"><summary><span>动态过滤器如何复制规则？</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
+<p>左侧列出已选属性和参照物品的属性。点击单个属性复制完整 JSON。「复制已选」还会保留匹配模式和反向条件。</p>
+</div></details>
+</section>
+
+<section class="chapter" id="stock-mailbox" data-title="库存 检测 搜索 全部物品 排除清单 发信 个数 组 总合" aria-labelledby="stock-mailbox-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">08</span><div><span class="eyebrow">库存与物流</span><h2 id="stock-mailbox-title">存量信箱</h2></div></div>
+<p>在「检测」页按名称或物品 ID 搜索，也可以点右侧物品栏。直连容器能选「全部物品」并设置排除清单。接入物流网络时只查指定物品。</p><h3 id="stock-output">同一批物品的三种读数</h3><p>容器里有 65 个铁锭和 3 个铜锭。切换「发信」页的数量选项，查看数组格式的信道值。</p><div class="stock-demo panel">
+<div class="sample-inventory"><div class="sample-item"><i class="ingot iron" aria-hidden="true"></i><span>铁锭</span><b>65</b></div>
+<div class="sample-item" id="copper-sample"><i class="ingot copper" aria-hidden="true"></i><span>铜锭</span><b>3</b></div></div>
+<div class="stock-actions"><div id="stock-options" class="segmented" role="group" aria-label="发信数量"><button type="button" data-stock="count" aria-pressed="true">个数</button><button type="button" data-stock="stacks" aria-pressed="false">组</button><button type="button" data-stock="total" aria-pressed="false">总合</button></div>
+<label><input id="exclude-copper" type="checkbox">排除铜锭</label></div>
+<div class="stock-reading"><span>信道值</span><output id="stock-result" for="exclude-copper" aria-live="polite">65,3</output></div></div><p>「个数」逐项计件。「组」按堆叠上限向上取整，65 个铁锭占两组。「总合」只发总件数。输出语法和激活条件用 <code>$</code> 引用读数。</p><p>要追踪最近经过的包裹，查询<a href="#packager-read">打包机</a>的地址、内容和序号。</p>
+</section>
+
+<section class="chapter" id="logistics-mailbox" data-title="物流网络 物资组 多物品 清单 数量 地址 JSON items count address name 红石 下单" aria-labelledby="logistics-mailbox-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">09</span><div><span class="eyebrow">库存与物流</span><h2 id="logistics-mailbox-title">物流收信箱</h2></div></div>
+<p>物流网络决定从哪座仓库取货，AFN 频率决定接收谁的订单。</p><div class="steps">
+<article class="step-card"><span aria-hidden="true" class="step-number">1</span><h3>绑定仓库</h3><p>手持信箱右击仓储链接站或仓储发报机，再放置信箱。检查打包机、库存和配送路线。</p></article>
+<article class="step-card"><span aria-hidden="true" class="step-number">2</span><h3>匹配频率</h3><p>让普通信箱或桥接器作发送端，两个频率槽与物流收信箱匹配。</p></article>
+<article class="step-card"><span aria-hidden="true" class="step-number">3</span><h3>发送订单</h3><p>把下例的「餐厅」换成收货地址，填入发送端。用大于 0 的强度激活一次。</p></article>
+</div><h3 id="logistics-order">多种物品送到同一地址</h3><p>一次订购 16 个苹果、8 个面包和 1 个蛋糕。</p><pre><code>{
+  "address": "餐厅",
+  "items": [
+    {"item": "minecraft:apple", "count": 16},
+    {"item": "minecraft:bread", "count": 8},
+    {"item": "minecraft:cake", "count": 1}
+  ]
+}</code></pre>
+<p>每个 <code>items</code> 条目用 <code>item</code> 指定物品，<code>count</code> 指定数量。顶层 <code>address</code> 是共用地址。</p>
+<details class="fold"><summary><span>同一份清单送往不同地址</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content"><p>在个别条目内添加 <code>address</code>，即可覆盖共用地址。下例苹果送“餐厅”，面包送“工地”。同地址的条目合并为订单，不同地址分别规划；实际物流可能拆成多个包裹。</p><pre><code>{
+  "address": "餐厅",
+  "items": [
+    {"item": "minecraft:apple", "count": 16},
+    {"item": "minecraft:bread", "count": 8, "address": "工地"}
+  ]
+}</code></pre></div></details>
+<details class="fold"><summary><span>只请求一种物品：三种等价写法</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content"><p>以下每段都单独请求 16 个苹果，送往“餐厅”。选择其中一种发送即可。</p><pre><code>item=minecraft:apple,count=16,address=餐厅</code></pre><pre><code>minecraft:apple,16,餐厅</code></pre><pre><code>{"item":"minecraft:apple","count":16,"address":"餐厅"}</code></pre><p>物品可用注册 ID 或能唯一匹配的名称，例如“苹果”。模组间同名或服务器无法识别名称时，改用 <code>minecraft:apple</code> 这样的完整注册 ID。数量单位是物品个数，不是组数。</p></div></details>
+<details class="fold"><summary><span>字段怎么填，省略后取什么</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content"><div class="table-wrap"><table><thead><tr><th>字段 / 位置</th><th>含义与默认值</th></tr></thead><tbody>
+<tr><td><code>item</code></td><td>单个物品的注册 ID 或唯一名称。JSON 中必须是字符串；items 每项都必须填写 item。</td></tr>
+<tr><td><code>count</code>（单物品）</td><td>本次请求的物品个数；省略时使用常规页默认数量。</td></tr>
+<tr><td><code>count</code>（items 条目）</td><td>优先使用本项数量，省略则取顶层 count，再省略则取常规页默认数量；不读取常规页各物品槽的独立数量。</td></tr>
+<tr><td><code>address</code>（items 条目）</td><td>优先使用本项地址，其次顶层 address，最后常规页默认地址；每项最终都必须有非空地址与正整数数量。</td></tr>
+<tr><td><code>name</code></td><td>选择本台物流收信箱“物资组”页中已保存的组名；不是物品显示名。顶层 name、item、items 三选一。</td></tr>
+<tr><td><code>count</code>（命名物资组）</td><td>整组各项数量的倍数；省略为 1 倍，与常规页默认数量无关。</td></tr>
+</tbody></table></div><p>所有字段名使用小写。JSON 数量写整数，如 <code>16</code>，不要写成 <code>"16"</code> 或 <code>16.0</code>。顶层仅接受 <code>name / item / items / count / address</code>，items 每项仅接受 <code>item / count / address</code>；未知字段与重复字段无效。</p><aside class="note"><b>库存 JSON 与订货 JSON 的字段不同。</b> 存量信箱输出中的 <code>id</code>、物品显示 <code>name</code>、<code>total</code>、<code>truncated</code> 不能直接当作这里的订货字段。订货条目应写 <code>{"item":"minecraft:apple","count":16}</code>，整个数组放在顶层 items 中。</aside></div></details>
+<details class="fold"><summary><span>把常用清单保存为物资组</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content"><p>在“物资组”页新建“早餐”，分别加入苹果 16、面包 8、蛋糕 1，并填写组的统一地址“餐厅”。之后信道内容只需填写组名，收到后会展开整组：</p><pre><code>早餐</code></pre><p>要临时配送两倍数量并统一改送“工地”，发送下列指令；结果是苹果 32、面包 16、蛋糕 2，不会改写保存的物资组：</p><pre><code>早餐,count=2,address=工地</code></pre><p>对应 JSON 写法：</p><pre><code>{"name":"早餐","count":2,"address":"工地"}</code></pre><p>物资组的地址优先级为：<b>本次指令覆盖 → 组的统一地址 → 组内该物品地址 → 常规页默认地址</b>。要让组内物品各送不同地址，应将组的统一地址留空，并逐项设置地址。</p></div></details>
+<details class="fold"><summary><span>常规页默认值与直接红石触发</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content"><p>常规页可指定默认物品及各槽数量、默认地址，或填写默认物资组。已配置默认物资组时优先使用该组；否则使用默认物品列表。清单省略的字段由默认设置补齐，完整填写的指令不要求预先配置默认值。新箱默认数量和地址未填；省略数量并不等于自动请求 1 个，必须能从默认设置中取得正整数。</p><p>从常规页默认物品列表展开时，省略 count 使用各槽独立数量；显式填写 count 则把每项都设为该数量，不作倍数计算。命名物资组的 count 仍是整组倍数。</p><p>网络绑定和默认清单均完整后，给物流收信箱输入一次红石上升沿即可下单；没有文本内容的正强度无线信号也会请求默认清单。持续保持相同信号不会每 tick 重复下单，重复同一订单可先撤销信号，再重新激活。</p><aside class="note"><b>配置前先关闭触发信号。</b> 信号已开启时补齐网络绑定或最后缺失的默认设置，也可能立即提交一次默认请求。改写为新的有效文本并保持激活时，也可能触发新的请求。</aside></div></details>
+<details class="fold"><summary><span>数量限制与没有出货时的检查</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content"><p>GUI 默认物品列表与每个物资组各最多 9 种物品，最多保存 64 个物资组；JSON items 最多 32 项。每项数量为 1～1,000,000 的整数，整份请求合计不超过 4,000,000；组名最多 48 字符，地址最多 128 字符。指令解析上限为 2048 字符，无线文本还受服务器配置的信道文本额度约束；长清单可保存成物资组后，只发送组名。</p><div class="table-wrap"><table><thead><tr><th>状态 / 现象</th><th>检查方法</th></tr></thead><tbody>
+<tr><td>未绑定物流网络</td><td>先手持物品对有效网络节点调谐，再放置；频率正确不代表已绑定物流网络。</td></tr>
+<tr><td>语句或配置无效</td><td>核对 JSON 括号、引号、小写字段名、整数数量、非空地址，以及物品 ID / 物资组名；顶层不能直接写裸数组。</td></tr>
+<tr><td>物流网络当前不可用</td><td>核对所绑定网络、所需物品的整单库存、打包机连接及忙碌状态。任一所需物品不足或打包机忙碌会拒绝整单，不会只发送其余部分；失败后不会自动重试，排除问题后重新触发。</td></tr>
+<tr><td>没有反应或同一单不再发送</td><td>检查收发频率、发送强度与权限；仅写内容不够。先关闭信号，再重新激活。</td></tr>
+<tr><td>请求已提交，但尚未到货</td><td>已提交表示交给 Create 物流系统；继续检查包裹地址、运输路线和收货设备。物流收信箱本身没有储物空间。</td></tr>
+</tbody></table></div><p>游戏内物流收信箱的“帮助”入口打开统一手册中的专用页签，可搜索、收藏并复制同类示例。</p></div></details>
+</section>
+
+<section class="chapter" id="devices" data-title="设备图鉴 拆卸 扳手" aria-labelledby="devices-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">10</span><div><span class="eyebrow">设备指南</span><h2 id="devices-title">设备一览</h2></div></div>
+<p class="model-guide">点击设备名称查看用法。</p><div class="toolbox-grid">
+<article class="tool-card"><div class="model-stage"><img class="device-art" src="assets/device-bridge.svg?v=2.0.3-guide1" alt="" width="160" height="120" loading="lazy"></div><a class="model-link" href="#bridge"><h3>桥接器</h3><p>拼接屏幕，显示和操作多个信道。</p><span class="tool-arrow" aria-hidden="true">↗</span></a></article>
+<article class="tool-card"><div class="model-stage"><img class="device-art" src="assets/device-dp.svg?v=2.0.3-guide1" alt="" width="160" height="120" loading="lazy"></div><a class="model-link" href="#dashpanels"><h3>DP 面板</h3><p>用滑杆、摇杆和仪表控制设备。</p><span class="tool-arrow" aria-hidden="true">↗</span></a></article>
+<article class="tool-card"><div class="model-stage"><img class="device-art" src="assets/device-map-terminal.svg?v=2.0.3-guide1" alt="" width="160" height="120" loading="lazy"></div><a class="model-link" href="#map-terminal"><h3>便携式地图信道终端</h3><p>标记路线，广播坐标或跟踪实体。</p><span class="tool-arrow" aria-hidden="true">↗</span></a></article>
+<article class="tool-card"><div class="model-stage"><img class="device-art" src="assets/device-hidden-terminal.svg?v=2.0.3-guide1" alt="" width="160" height="120" loading="lazy"></div><a class="model-link" href="#hidden"><h3>隐藏式信道终端</h3><p>让方块的一面直接接收信号。</p><span class="tool-arrow" aria-hidden="true">↗</span></a></article>
+<article class="tool-card"><div class="model-stage"><img class="device-art" src="assets/device-pager.svg?v=2.0.3-guide1" alt="" width="160" height="120" loading="lazy"></div><a class="model-link" href="#pager"><h3>信道寻呼机</h3><p>收发消息、物品清单和地图。</p><span class="tool-arrow" aria-hidden="true">↗</span></a></article>
+<article class="tool-card"><div class="model-stage"><img class="device-art" src="assets/device-logistics-mailbox.svg?v=2.0.3-guide1" alt="" width="160" height="120" loading="lazy"></div><a class="model-link" href="#logistics-mailbox"><h3>物流收信箱</h3><p>向仓库下单，指定送货地址。</p><span class="tool-arrow" aria-hidden="true">↗</span></a></article></div><p>手持 Create 扳手，潜行右击可拆下 AFN 方块。</p>
+</section>
+
+<section class="chapter" id="bridge" data-title="桥接器 屏幕 交互 模式 拼接 地图 对话 仪表盘 柱状图 控制学 CC 导入 导出" aria-labelledby="bridge-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">11</span><div><span class="eyebrow">设备指南</span><h2 id="bridge-title">桥接器与屏幕</h2></div></div>
+<p>同向放置桥接器，拼成完整矩形即可扩屏，选区可以超过 4&nbsp;×&nbsp;4。潜行右击打开配置，选择信道、划定显示区域，再选显示模式。</p><div class="bridge-showcase"><div class="mode-tabs" role="tablist" aria-label="显示模式" id="mode-tabs"></div>
+<div id="mode-description" role="tabpanel" tabindex="0"><div class="display-casing"><div id="mode-display" class="mode-display"></div></div>
+<div class="mode-description" id="mode-caption"></div></div></div><div class="split-grid compact"><article class="paper-card"><h3>显示与交互</h3><p>每个选区可单独设置名称、待机画面、背景、控件和文字配色。可要求二次确认。开启「表现输出语法」后，屏幕交互自动关闭。</p></article><article class="paper-card teal-card"><h3>导入与连接</h3><p><code>.bridge</code> 可导入配置和数据，屏幕布局需另设。后部端口可接控制学。电脑接入见 <a href="#computer">CC:Tweaked</a>。</p></article></div><details class="fold"><summary><span>屏幕配置逐项说明</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content"><div class="table-wrap"><table><thead><tr><th>配置项</th><th>作用</th></tr></thead><tbody><tr><td>显示信道名、显示待机状态</td><td>分别控制顶部名称和待机提示，默认均开启；隐藏后内容区会使用腾出的空间。</td></tr><tr><td>表现输出语法</td><td>默认关闭；开启后屏幕展示当前信道输出语法的结果，并禁用该屏幕交互，不会把显示结果覆盖回原始值。</td></tr><tr><td>屏幕交互、更改确认</td><td>默认均开启；前者控制点击、拖动及列表滚动，后者在修改值时先显示确认草稿。</td></tr><tr><td>整数调节、灵敏度</td><td>整数调节默认关闭；开启时交互以整数修改。灵敏度调整拖动 / 滚轮改值幅度，不改变接收数据。</td></tr><tr><td>背景色、控件色、其他色</td><td>分别控制底色、主要控件，以及文字 / 指针等其余元素；不更改信道内容。</td></tr><tr><td>文本选项 / 物流预设 / 对话回复</td><td>文本选项是可点选的数据；物流预设包含名称、地址、物品与数量；对话回复发送预先配置的消息，不是文字样式。</td></tr><tr><td>图表上下限、分量名称 / 范围、横向</td><td>上下限定义数值到长度 / 角度的映射，分量配置按数组下标对应每项；横向仅用于柱状图。</td></tr><tr><td>地图背景、地图源、动态模式、旋转</td><td>背景控制是否画地形；地图源选择 Xaero、FTB Chunks、AFN 探索地图或网格；动态模式跟随所在 Sable 结构姿态；旋转是方向校正角。</td></tr><tr><td>地图连线、距离、坐标、周围实体、敌对生物</td><td>分别控制显示内容；实体和敌对选项决定对应功能按钮是否可用并出现。线面数据不会使用自身到目标的自动连线。</td></tr><tr><td>对话头像 / 名称、仅最近一条</td><td>前两项控制收到消息的身份展示；最近一条开启时只显示最新消息，关闭时显示可滚动历史列表。</td></tr><tr><td>发送头像 / 名称、清空聊天</td><td>发送身份留空采用匿名；启用清空聊天后出现按钮，用于清空本地记录和信道值。</td></tr></tbody></table></div></div></details><details class="fold" id="map-data"><summary><span>地图坐标与点、线、面示例</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
+<p>所有坐标均为世界 <code>x,y,z</code>。单点可写 <code>0,64,0</code>；多点支持连续的三项分组 <code>0,64,0,32,64,16</code>，以及多维数组：</p>
+<pre><code>[[0,64,0],[32,64,16]]</code></pre>
+<p>命名点使用 <code>{"name":"仓库","position":[0,64,0]}</code>，也可用 <code>x</code>、<code>y</code>、<code>z</code> 字段。下例把点、线和面一起显示；各类数据均可单独提供，<code>name</code> 是外显名称：</p>
+<pre><code>{
   "points":[{"name":"仓库","color":"#FF7043","text_color":"#FFE0B2","position":[0,64,0]}],
   "lines":[{"name":"路线","color":"#66BB6A","text_color":"#DCE775","points":[[0,64,0],[32,64,16]]}],
   "areas":[{"name":"作业区","color":"#42A5F5","text_color":"#B3E5FC","points":[[0,64,0],[32,64,0],[32,64,16]]}]
-}</code></pre>
-<h3>地图 JSON 字段逐项说明</h3><div class="table-wrap"><table><thead><tr><th>字段</th><th>含义、格式与省略行为</th></tr></thead><tbody><tr><td><code>points</code></td><td>顶层点列表，每项是 <code>[x,y,z]</code> 或点对象；只放点时可省略 lines、areas。</td></tr><tr><td><code>lines</code></td><td>顶层折线列表，每条线各有自己的 points 顶点列表，按顺序连接，至少 2 个顶点。</td></tr><tr><td><code>areas / polygons</code></td><td>顶层面列表，每个面至少 3 个顶点，按顺序连接并自动闭合。polygons 是桥接器地图的别名。</td></tr><tr><td><code>position / pos</code></td><td>点对象中的世界坐标数组 <code>[x,y,z]</code>，单位为方块，允许小数。</td></tr><tr><td><code>x / y / z</code></td><td>另一种点坐标写法：x 为东西方向，y 为高度，z 为南北方向；同时提供三个数值。</td></tr><tr><td><code>points（在线 / 面内）</code></td><td>该线或面的有序顶点列表；每个顶点也可用点对象，单独设置名称或颜色。</td></tr><tr><td><code>name</code></td><td>点、线或面的外显名称；省略则只画图形。label、title 也可作为名称别名。</td></tr><tr><td><code>color</code></td><td>图形颜色；可用于集合、图形或单个顶点，较内层的有效设置覆盖外层，省略时继承设备 / 上级配色。</td></tr><tr><td><code>text_color / textColor</code></td><td>名称的文字颜色，与图形色分别配置；省略时继承设备 / 上级文字配色。</td></tr></tbody></table></div>
-<p><code>color</code> 控制图形色，<code>text_color</code> 控制名称色，推荐使用 <code>#RRGGBB</code>。未填时分别沿用桥接器对应配色；线、面的顶点默认继承图形配色，显式顶点配置优先。也支持 <code>#RGB</code>、<code>0xRRGGBB</code>、十进制 RGB 整数和 <code>[r,g,b]</code>。</p>
-<p>线至少两点、面至少三点，按顶点顺序连接；<code>areas</code> 也可写成 <code>polygons</code>，线与面都可定义多个。存在图形时，自身到目标的自动连线设置不生效；图形本身照常显示。右下角的坐标和距离使用第一个点与设备自身。</p><aside class="note"><b>点击仍是选择一个坐标。</b> 点击会把信道数据替换为单点，不会向原图形追加顶点；附近点击会吸附显示点，包括线与面的顶点。游戏内“桥接器”帮助页签集中说明各交互模式与数据结构。</aside><h3>桥接器地图的其他兼容字段</h3><div class="table-wrap"><table><thead><tr><th>字段</th><th>含义、格式与省略行为</th></tr></thead><tbody><tr><td><code>type / coordinates</code></td><td>有类型的几何：Point / MultiPoint 配单点 / 多点；LineString / MultiLineString 配折线 / 多折线；Polygon / MultiPolygon 配外环 / 多面。coordinates 保存对应层级的坐标，仍为 MC 的 [x,y,z]，不是经纬度。</td></tr><tr><td><code>geometry / features / geometries</code></td><td>type=Feature 时由 geometry 保存图形；FeatureCollection 的 features 保存特征列表；GeometryCollection 的 geometries 保存图形列表。</td></tr><tr><td><code>properties</code></td><td>特征元信息对象；内部 name / label / title 与 color / text_color 可补充名称和颜色，直接字段优先。</td></tr></tbody></table></div>
-<p>这些宽松兼容结构适用于桥接器、地图终端和 DP 雷达。寻呼机地图卡片使用下文的严格 points / lines / areas 结构。</p><p>屏幕及各模式的字段名、类型与取值限制，见<a href="#fn-channel-display-config">显示配置字段表</a>逐项说明；Lua 字段与仅在 GUI 中开放的控件配置分开列出。</p></section>
+}</code></pre><p>线至少两点、面至少三点，按顶点顺序连接；<code>areas</code> 也可写成 <code>polygons</code>，线与面都可定义多个。存在图形时，自身到目标的自动连线设置不生效；图形本身照常显示。右下角的坐标和距离使用第一个点与设备自身。</p><aside class="note"><b>点击仍是选择一个坐标。</b> 点击会把信道数据替换为单点，不会向原图形追加顶点；附近点击会吸附显示点，包括线与面的顶点。游戏内“桥接器”帮助页签集中说明各交互模式与数据结构。</aside>
+</div></details><details class="fold" id="map-fields"><summary><span>地图 JSON 字段、颜色与兼容写法</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>含义、格式与省略行为</th></tr></thead><tbody><tr><td><code>points</code></td><td>顶层点列表，每项是 <code>[x,y,z]</code> 或点对象；只放点时可省略 lines、areas。</td></tr><tr><td><code>lines</code></td><td>顶层折线列表，每条线各有自己的 points 顶点列表，按顺序连接，至少 2 个顶点。</td></tr><tr><td><code>areas / polygons</code></td><td>顶层面列表，每个面至少 3 个顶点，按顺序连接并自动闭合。polygons 是桥接器地图的别名。</td></tr><tr><td><code>position / pos</code></td><td>点对象中的世界坐标数组 <code>[x,y,z]</code>，单位为方块，允许小数。</td></tr><tr><td><code>x / y / z</code></td><td>另一种点坐标写法：x 为东西方向，y 为高度，z 为南北方向；同时提供三个数值。</td></tr><tr><td><code>points（在线 / 面内）</code></td><td>该线或面的有序顶点列表；每个顶点也可用点对象，单独设置名称或颜色。</td></tr><tr><td><code>name</code></td><td>点、线或面的外显名称；省略则只画图形。label、title 也可作为名称别名。</td></tr><tr><td><code>color</code></td><td>图形颜色；可用于集合、图形或单个顶点，较内层的有效设置覆盖外层，省略时继承设备 / 上级配色。</td></tr><tr><td><code>text_color / textColor</code></td><td>名称的文字颜色，与图形色分别配置；省略时继承设备 / 上级文字配色。</td></tr></tbody></table></div><p><code>color</code> 控制图形色，<code>text_color</code> 控制名称色，推荐使用 <code>#RRGGBB</code>。未填时分别沿用桥接器对应配色；线、面的顶点默认继承图形配色，显式顶点配置优先。也支持 <code>#RGB</code>、<code>0xRRGGBB</code>、十进制 RGB 整数和 <code>[r,g,b]</code>。</p><h3>桥接器地图的其他兼容字段</h3>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>含义、格式与省略行为</th></tr></thead><tbody><tr><td><code>type / coordinates</code></td><td>有类型的几何：Point / MultiPoint 配单点 / 多点；LineString / MultiLineString 配折线 / 多折线；Polygon / MultiPolygon 配外环 / 多面。coordinates 保存对应层级的坐标，仍为 MC 的 [x,y,z]，不是经纬度。</td></tr><tr><td><code>geometry / features / geometries</code></td><td>type=Feature 时由 geometry 保存图形；FeatureCollection 的 features 保存特征列表；GeometryCollection 的 geometries 保存图形列表。</td></tr><tr><td><code>properties</code></td><td>特征元信息对象；内部 name / label / title 与 color / text_color 可补充名称和颜色，直接字段优先。</td></tr></tbody></table></div>
+<p>桥接器、地图终端和 DP 雷达都能读取这些格式。发给<a href="#pager-maps">寻呼机地图卡片</a>时，请用 <code>points</code>、<code>lines</code> 或 <code>areas</code>。</p>
+</div></details><p>Lua 字段和可选值见<a href="#fn-channel-display-config">信道显示配置</a>。</p>
+</section>
 
-<section class="chapter" id="dashpanels" data-title="Dashpanels AFN Modules 面板 模块 滑杆 摇杆 雷达 仪表盘 液晶能柱 无线电 按钮 开关"><div class="section-heading"><span class="chapter-number">10</span><div><span class="eyebrow">DASHPANELS · AFN MODULES</span><h2>DP面板</h2></div></div>
-<p>在 Dashpanels 页签底部的 <b>AFN Modules</b> 中取得模块，放到面板上，用 Panel Wrench 打开属性。频率沿用 Panel Link 中该模块的两个槽位。鼠标悬浮模块物品并按住 <b>V</b>，可打开其原生 Wiki 页面，查看功能与各项配置。</p>
-<h3>控制滑杆</h3><p>标准、长型、水平和长型水平四种滑杆配置一致，尺寸分别为 3×5、3×10、5×3 和 10×3 面板像素。长型的长度与大型雷达直径一致。</p>
+<section class="chapter" id="dashpanels" data-title="Dashpanels AFN Modules 面板 模块 滑杆 摇杆 雷达 仪表盘 液晶能柱 无线电 按钮 开关" aria-labelledby="dashpanels-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">12</span><div><span class="eyebrow">设备指南</span><h2 id="dashpanels-title">DP 面板模块</h2></div></div>
+<p>从 Dashpanels 页签底部的 AFN Modules 取出模块。装到面板后用 Panel Wrench 编辑属性，在 Panel Link 里设置两个频率槽。鼠标悬停在模块物品上时，按住 <kbd>V</kbd> 可查原生说明。</p>
+<details class="fold" id="dp-slider"><summary><span>控制滑杆</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
+<p>标准、长型、水平和长型水平四种滑杆配置一致，尺寸分别为 3×5、3×10、5×3 和 10×3 面板像素。长型的长度与大型雷达直径一致。</p>
 <p>滑杆发送上下限之间的数值，默认范围为 0～100。开启“输出整数”后四舍五入；红石强度默认为 15，范围为 0～15。“改变后脉冲”默认开启：操控期间保持激活并连续更新数值，松手后保留 2 tick 短脉冲。激活条件独立生效，为真时也会保持激活；初始化、重载和配置变化不触发改值脉冲。</p>
 <p><b>节点：</b>填写 <code>20,50,80</code> 或 <code>[20,50,80]</code>，也可使用信道输出语法。只有上下限之间的节点生效，并在刻度侧显示标识。拖到途中的最近节点时，本次拖动停止；松开后再次拖动才能越过该节点。</p>
 <p><b>灵敏度：</b>拖动变化倍率，越小越细；标准滑杆默认 1，长型默认 0.4，支持信道输出语法。右键按住滑杆时可用滚轮微调，灵敏度为当前设置的一半，且忽略节点。</p>
 <p><b>信道输出语法：</b>留空时发送当前数值；填写纯文本时发送固定文本；填写含 <code>${...}</code> 的表达式时发送计算结果，可用模块名称引用同一面板网络内的值。表达式无效或引用来源缺失时停止输出，不会沿用旧值。</p>
 <p><b>配色：</b>滑块、指针、刻度分别配置，支持 <code>RRGGBB</code> 或 <code>#RRGGBB</code>。节点标记沿用刻度色。</p>
-<h3>摇杆</h3><p>拖动摇杆发送二维数组 <code>[x,y]</code>。两个角点分别限定 X、Y 轴取值范围，默认 <code>-1,-1</code> 到 <code>1,1</code>；可开启整数输出。角点、节点、强度、激活条件与输出均支持信道输出语法。</p><p>握住摇杆时，按攻击键扣动扳机。可在面板链路或剥线电缆中单独绑定 <code>trigger</code>，按住时输出设定强度，松开归零；开启扳机反相可交换这两个状态。</p><p><b>节点与记忆：</b>节点支持 <code>0,0</code>、<code>[[0,0],[1,1]]</code> 或信道输出语法，默认节点为 <code>[0,0]</code>。记忆默认关闭，松手后匀速回到最近节点；开启后保持松手时的位置。“改变后脉冲”默认开启，操控期间持续激活并更新数值，松手后保留短脉冲。</p>
-<h3>仪表盘与显示模块</h3><ul><li><b>扇形 / 圆形仪表盘：</b>只接收单个数值，可配置名称、名称显示、上下限及背景、指针、刻度颜色。默认范围 0～100，超限时指针停在端点；圆形仪表盘占用更小。</li><li><b>小型 / 大型无线电：</b>显示寻呼机对话格式的最后一条消息，包括头像、名称和正文，也接受纯文本；右击可清空当前消息，可配置屏幕背景色和文字颜色。</li><li><b>小型 / 大型信息板：</b>直接显示信道内容，可配置屏幕背景色和文字颜色。</li><li><b>按钮 / 开关：</b>可设置名称、信道内容与信号强度，内容和强度均支持信道输出语法。按钮短按发送短脉冲，按住时持续发送，松开停止；开关开启时持续发送。按钮还可设置按压部件颜色。</li><li><b>占位信道元件：</b>扁平的 1×1 格中间信道，接收内容和强度，供同一面板网络内的表达式按名称引用，可配置颜色。</li></ul>
+</div></details>
+<details class="fold" id="dp-joystick"><summary><span>摇杆</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
+<p>拖动摇杆发送二维数组 <code>[x,y]</code>。两个角点分别限定 X、Y 轴取值范围，默认 <code>-1,-1</code> 到 <code>1,1</code>；可开启整数输出。角点、节点、强度、激活条件与输出均支持信道输出语法。</p>
+<p>握住摇杆时，按攻击键扣动扳机。可在面板链路或剥线电缆中单独绑定 <code>trigger</code>，按住时输出设定强度，松开归零；开启扳机反相可交换这两个状态。</p>
+<p><b>节点与记忆：</b>节点支持 <code>0,0</code>、<code>[[0,0],[1,1]]</code> 或信道输出语法，默认节点为 <code>[0,0]</code>。记忆默认关闭，松手后匀速回到最近节点；开启后保持松手时的位置。“改变后脉冲”默认开启，操控期间持续激活并更新数值，松手后保留短脉冲。</p>
+</div></details>
+<details class="fold" id="dp-gauges"><summary><span>仪表盘与显示模块</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
+<ul><li><b>扇形 / 圆形仪表盘：</b>只接收单个数值，可配置名称、名称显示、上下限及背景、指针、刻度颜色。默认范围 0～100，超限时指针停在端点；圆形仪表盘占用更小。</li><li><b>小型 / 大型无线电：</b>显示寻呼机对话格式的最后一条消息，包括头像、名称和正文，也接受纯文本；右击可清空当前消息，可配置屏幕背景色和文字颜色。</li><li><b>小型 / 大型信息板：</b>直接显示信道内容，可配置屏幕背景色和文字颜色。</li><li><b>按钮 / 开关：</b>可设置名称、信道内容与信号强度，内容和强度均支持信道输出语法。按钮短按发送短脉冲，按住时持续发送，松开停止；开关开启时持续发送。按钮还可设置按压部件颜色。</li><li><b>占位信道元件：</b>扁平的 1×1 格中间信道，接收内容和强度，供同一面板网络内的表达式按名称引用，可配置颜色。</li></ul>
 <p>颜色支持 <code>RRGGBB</code> 或 <code>#RRGGBB</code>。空白内容只显示背景；接收模块在信号结束后保留最近一次内容。仪表盘隐藏名称不影响按名称引用，动效沿用 Dashpanels 本体。</p>
-<h3>雷达与大型雷达</h3><p>两种尺寸共用相同配置，以模块自身的世界位置为圆心，显示桥接器地图支持的点、线、面及其名称，支持 Sable 移动结构；不绘制地形，不自动改变比例尺。坐标均为世界绝对 <code>x,y,z</code>，不是相对偏移。可接收单点、连续三项分组、多维数组或地图 JSON：</p>
+</div></details>
+<details class="fold" id="dp-radar"><summary><span>雷达与大型雷达</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
+<p>两种尺寸共用相同配置，以模块自身的世界位置为圆心，显示桥接器地图支持的点、线、面及其名称，支持 Sable 移动结构；不绘制地形，不自动改变比例尺。坐标均为世界绝对 <code>x,y,z</code>，不是相对偏移。可接收单点、连续三项分组、多维数组或地图 JSON：</p>
 <pre><code>0,64,0
 0,64,0,24,64,16
 [[0,64,0],[24,64,16]]</code></pre>
@@ -263,26 +325,57 @@ wire_bytes_per_connection_tick = 1048576</code></pre>
 <div class="table-wrap"><table><thead><tr><th>配置</th><th>作用</th></tr></thead><tbody><tr><td>地图旋转</td><td>顺时针旋转角度，默认为 0，按 360° 归一化；支持信道输出语法，表达式错误时保留上次有效旋转。</td></tr><tr><td>比例尺</td><td>圆心到边缘的水平半径，单位为方块，有效范围 0.001～60000000，默认 64；越大显示范围越广，支持信道输出语法，非法或越界时保留上次有效比例尺。</td></tr><tr><td>地图背景 / 格网颜色</td><td>分别设置圆盘底色和圆形格网颜色。</td></tr><tr><td>点颜色</td><td>接收点、线、面的默认颜色。</td></tr><tr><td>固定点</td><td>额外显示的世界坐标，支持名称、桥接器地图结构和信道输出语法。</td></tr><tr><td>固定点颜色</td><td>固定点、线、面的默认颜色。</td></tr></tbody></table></div>
 <p>固定点可用以下简写；不需要名称时，也可直接填写坐标数组。点线面数据中的 <code>color</code> 和 <code>text_color</code> 优先于模块配色。</p>
 <pre><code>{[0,64,0]:"基地",[24,64,16]:"码头"}</code></pre>
-<h3>液晶能柱</h3><p>提供竖向 1×4、水平 4×1，以及长型 2×10、10×2 四种分节电池状显示器，接收单个数值。上下限默认为 0～100；第一、第二节点划分低、中、高三个区间，默认颜色依次为红、黄、绿。节点留空时按范围三等分，节点和上下限均支持信道输出语法。</p>
-<h3>消息与信息的接收格式</h3><p>无线电接收寻呼机 JSON，显示最后一条消息的头像、名称和内容；纯文本按匿名消息显示。头像使用 <code>item:物品注册名</code> 或 <code>player:玩家UUID</code>。<code>messages</code> 可混排文字与存量对象，以物品图标作为表情显示：</p>
+</div></details>
+<details class="fold" id="dp-bars"><summary><span>液晶能柱</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
+<p>提供竖向 1×4、水平 4×1，以及长型 2×10、10×2 四种分节电池状显示器，接收单个数值。上下限默认为 0～100；第一、第二节点划分低、中、高三个区间，默认颜色依次为红、黄、绿。节点留空时按范围三等分，节点和上下限均支持信道输出语法。</p>
+</div></details>
+<details class="fold" id="dp-messages"><summary><span>消息与信息的接收格式</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
+<p>无线电接收寻呼机 JSON，显示最后一条消息的头像、名称和内容；纯文本按匿名消息显示。头像使用 <code>item:物品注册名</code> 或 <code>player:玩家UUID</code>。<code>messages</code> 可混排文字与存量对象，以物品图标作为表情显示：</p>
 <pre><code>{"avatar":"item:minecraft:apple","name":"仓库","message":"补货完成"}
 {"name":"仓库","messages":["库存",{"minecraft:apple":8}]}</code></pre>
 <p>信息板则直接显示任意信道内容，不把 JSON 解析为对话。仪表盘和液晶能柱只接收单个数值，不接受包含多个数值的数组。</p>
-<h3>信道输出语法与预览</h3><p>数值与内容输入框支持信道输出语法，包括滑杆的上下限、节点、强度、条件与输出，摇杆的坐标、强度、条件与输出，仪表盘的上下限，按钮 / 开关的信道内容与强度，以及地图的旋转、比例尺与固定点。滑杆和摇杆的输出语法留空时发送原始值；填写纯文本时发送固定文本；输入包含 <code>${…}</code> 时，输入框下方显示求值预览。颜色输入框仍填写色值。</p>
+</div></details>
+<details class="fold" id="dp-syntax"><summary><span>信道输出语法与预览</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
+<p>数值与内容输入框支持信道输出语法，包括滑杆的上下限、节点、强度、条件与输出，摇杆的坐标、强度、条件与输出，仪表盘的上下限，按钮 / 开关的信道内容与强度，以及地图的旋转、比例尺与固定点。滑杆和摇杆的输出语法留空时发送原始值；填写纯文本时发送固定文本；输入包含 <code>${…}</code> 时，输入框下方显示求值预览。颜色输入框仍填写色值。</p>
 <p>同一面板网络中的名称均可访问，包括合并底座上的全部模块与线缆连接的其他面板，名称须彼此不同。AFN 模块提供信道内容；原生模块只能读取信号强度，多路模块取各路输出的最大强度。</p>
 <pre><code>${滑杆名}
 ${strength($.开关名)}</code></pre>
 <p>上下限须得到有限数字且下限不大于上限；条件须得到布尔值。滑杆表达式无效时停止输出。</p>
-<details class="fold"><summary><span>模块配置逐项速查</span><span class="fold-sign">+</span></summary><div class="fold-content"><div class="table-wrap"><table><thead><tr><th>适用模块</th><th>配置项</th><th>含义与默认行为</th></tr></thead><tbody><tr><td>所有模块</td><td>名称、Panel Link 频率</td><td>名称用于面板网络内的表达式引用，须避免重名；两个真实频率槽用于无线收发，名称本身不是无线频率。</td></tr><tr><td>滑杆 / 摇杆</td><td>信号强度</td><td>发送时的红石强度，默认 15，限制 0～15，支持输出语法；它与发送的数据内容独立。</td></tr><tr><td>滑杆 / 摇杆</td><td>激活条件</td><td>留空时不启用条件来源；填写条件时，为真持续激活，为假释放该来源。不会关闭仍在操控或脉冲中的其他来源。</td></tr><tr><td>滑杆 / 摇杆</td><td>改变后脉冲</td><td>默认 true；操控中持续传值并激活，松手后留短脉冲。false 关闭此激活来源，仍可由条件激活。</td></tr><tr><td>滑杆 / 摇杆</td><td>输出整数、信道输出语法</td><td>整数默认 false；启用后四舍五入原始数值。输出语法留空发送原始数值 / 二维数组，填写后发送转换结果，不改变滑块 / 摇杆自身位置。</td></tr><tr><td>滑杆</td><td>上下限、节点</td><td>默认 0～100；节点留空为无节点，可写 20,50,80。拖到节点停止，松手后再拖可越过；无效范围停止输出。</td></tr><tr><td>滑杆</td><td>灵敏度、滑块 / 指针 / 刻度色</td><td>灵敏度默认普通 1、长型 0.4；按住右键滚轮使用一半灵敏度且无视节点。默认色依次 #D7AA5E、#FFFFFF、#FFFFFF。</td></tr><tr><td>摇杆</td><td>第一坐标、第二坐标</td><td>默认 -1,-1 与 1,1，各自给出 X、Y 轴的两端；可用 [x,y]。允许某轴反向，不要求两个轴都从小到大。</td></tr><tr><td>摇杆</td><td>灵敏度</td><td>默认 1，有效倍率限制 0.1～5；值越大，等量鼠标移动引起的摇杆位移越大。支持输出语法。</td></tr><tr><td>摇杆</td><td>节点、记忆</td><td>节点默认 [0,0]，可写 [[0,0],[1,1]]；记忆默认 false，松手匀速回最近节点，true 则保持位置。</td></tr><tr><td>扇形 / 圆形仪表盘</td><td>上下限、显示名称、三种颜色</td><td>上下限默认 0～100，定义指针映射范围；显示名称只控制标签，不影响按名称引用。背景色、指针色、刻度色分别作用于盘面、针和刻度。</td></tr><tr><td>无线电 / 信息板</td><td>背景色、文字颜色</td><td>分别设置屏幕底色与文字；无线电解析最后一条对话，信息板原样显示。无线电右击清除当前消息。</td></tr><tr><td>按钮 / 开关 / Push Button</td><td>信道内容、信号强度</td><td>内容指定发出的数据，允许表达式，强度默认 15。普通按钮按住发送、松手释放；开关与 Push Button 单击切换持续开关状态。Push Button 不使用普通按钮的长按语义。</td></tr><tr><td>普通按钮 / 占位元件</td><td>颜色</td><td>普通按钮设置可按部件的颜色；占位元件设置自身颜色。Push Button 的配置与开关相同。</td></tr><tr><td>液晶能柱（全部尺寸）</td><td>上下限、第一节点、第二节点</td><td>上下限默认 0～100；第一节点独立留空取范围的 1/3，第二节点独立留空取 2/3。节点约束到范围内，反序自动交换。</td></tr><tr><td>液晶能柱（全部尺寸）</td><td>低 / 中 / 高颜色</td><td>低区小于第一节点，中区从第一节点到第二节点之前，高区从第二节点起。默认 #DF6259（红）、#E7C44F（黄）、#59C778（绿）。</td></tr></tbody></table></div></div></details>
+</div></details><details class="fold"><summary><span>模块配置逐项速查</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content"><div class="table-wrap"><table><thead><tr><th>适用模块</th><th>配置项</th><th>含义与默认行为</th></tr></thead><tbody><tr><td>所有模块</td><td>名称、Panel Link 频率</td><td>名称用于面板网络内的表达式引用，须避免重名；两个真实频率槽用于无线收发，名称本身不是无线频率。</td></tr><tr><td>滑杆 / 摇杆</td><td>信号强度</td><td>发送时的红石强度，默认 15，限制 0～15，支持输出语法；它与发送的数据内容独立。</td></tr><tr><td>滑杆 / 摇杆</td><td>激活条件</td><td>留空时不启用条件来源；填写条件时，为真持续激活，为假释放该来源。不会关闭仍在操控或脉冲中的其他来源。</td></tr><tr><td>滑杆 / 摇杆</td><td>改变后脉冲</td><td>默认 true；操控中持续传值并激活，松手后留短脉冲。false 关闭此激活来源，仍可由条件激活。</td></tr><tr><td>滑杆 / 摇杆</td><td>输出整数、信道输出语法</td><td>整数默认 false；启用后四舍五入原始数值。输出语法留空发送原始数值 / 二维数组，填写后发送转换结果，不改变滑块 / 摇杆自身位置。</td></tr><tr><td>滑杆</td><td>上下限、节点</td><td>默认 0～100；节点留空为无节点，可写 20,50,80。拖到节点停止，松手后再拖可越过；无效范围停止输出。</td></tr><tr><td>滑杆</td><td>灵敏度、滑块 / 指针 / 刻度色</td><td>灵敏度默认普通 1、长型 0.4；按住右键滚轮使用一半灵敏度且无视节点。默认色依次 #D7AA5E、#FFFFFF、#FFFFFF。</td></tr><tr><td>摇杆</td><td>第一坐标、第二坐标</td><td>默认 -1,-1 与 1,1，各自给出 X、Y 轴的两端；可用 [x,y]。允许某轴反向，不要求两个轴都从小到大。</td></tr><tr><td>摇杆</td><td>灵敏度</td><td>默认 1，有效倍率限制 0.1～5；值越大，等量鼠标移动引起的摇杆位移越大。支持输出语法。</td></tr><tr><td>摇杆</td><td>节点、记忆</td><td>节点默认 [0,0]，可写 [[0,0],[1,1]]；记忆默认 false，松手匀速回最近节点，true 则保持位置。</td></tr><tr><td>扇形 / 圆形仪表盘</td><td>上下限、显示名称、三种颜色</td><td>上下限默认 0～100，定义指针映射范围；显示名称只控制标签，不影响按名称引用。背景色、指针色、刻度色分别作用于盘面、针和刻度。</td></tr><tr><td>无线电 / 信息板</td><td>背景色、文字颜色</td><td>分别设置屏幕底色与文字；无线电解析最后一条对话，信息板原样显示。无线电右击清除当前消息。</td></tr><tr><td>按钮 / 开关 / Push Button</td><td>信道内容、信号强度</td><td>内容指定发出的数据，允许表达式，强度默认 15。普通按钮按住发送、松手释放；开关与 Push Button 单击切换持续开关状态。Push Button 不使用普通按钮的长按语义。</td></tr><tr><td>普通按钮 / 占位元件</td><td>颜色</td><td>普通按钮设置可按部件的颜色；占位元件设置自身颜色。Push Button 的配置与开关相同。</td></tr><tr><td>液晶能柱（全部尺寸）</td><td>上下限、第一节点、第二节点</td><td>上下限默认 0～100；第一节点独立留空取范围的 1/3，第二节点独立留空取 2/3。节点约束到范围内，反序自动交换。</td></tr><tr><td>液晶能柱（全部尺寸）</td><td>低 / 中 / 高颜色</td><td>低区小于第一节点，中区从第一节点到第二节点之前，高区从第二节点起。默认 #DF6259（红）、#E7C44F（黄）、#59C778（绿）。</td></tr></tbody></table></div></div></details>
 </section>
 
-<section class="chapter" id="map-terminal" data-title="地图 坐标 终端 收藏 导航 实体 广播 便携式"><div class="section-heading"><span class="chapter-number">11</span><div><span class="eyebrow">PORTABLE MAP TERMINAL</span><h2>便携式地图信道终端：地图标点与规划的好帮手</h2></div></div><article class="paper-card"><span class="tag">地图终端 / 桥接器地图</span><h3>把位置也当作数据</h3><p>传递 <code>x,y,z</code>，收藏点位、显示连线与距离。桥接器可自动或手动选择 Xaero、FTB Chunks、AFN 探索地图或网格，坐标和背景可分别隐藏。</p><p>滚轮围绕焦点缩放，中键拖动；视野操作不改信道值。重定向将自身与目标纳入视野，动态模式跟随 Sable 姿态旋转。</p><p>配置开放周围实体 / 敌对生物后，屏幕才出现对应按钮。点击标记附近可吸附坐标；便携终端右击实体标记可持续广播其位置。</p></article><p>右击统一打开 GUI，“信道”和“地图”两个页签会记住上次退出位置。“信道”页左侧增删与选择信道，中间配置名称、频率、信道值、激活强度、长信号和输出语法，右侧为背包。旧终端会保留原配置并成为第一个信道。</p><p>手持左键广播准星指向的位置或实体，中键关闭主控信道广播。Alt＋滚轮或数字键切换主控信道并提示名称；其他已激活信道继续广播。已开启广播在玩家背包内或有效工作底座上持续运行，离开背包且无有效底座时释放。</p><p>地图右下角三个符号按钮分别新增点、线与面，绘制时靠近可见的已有点或顶点会自动吸附，新绘制节点使用整数坐标；双击结束线面绘制。创建只保存内容，右键统一启用广播。右击当前信道的单个图形可命名、配色、单独广播或删除此图形，保留其余图形；单独广播会清除其他图形。点击左侧箭头展开信道列表，点击地图收起；鼠标到达顶部时才显示页签栏。物品屏幕也显示点线面，拥挤时会收起名称。</p><p>终端与桥接器共用点线面数据格式，<a href="#bridge">查看地图数据格式</a>。输出语法中的 <code>$</code> 读取当前信道原始值。</p><article class="mode-card" id="xaero-receiver"><h3>Xaero 与 FTB Chunks 地图信道</h3><p>安装 Xaero 世界地图或 FTB Chunks 后，打开对应的大地图，点击左侧的 AFN 图标。地图悬浮面板左侧紧贴信道列表，可增删、命名和切换；每条独立配置双频率引用槽及“在地图上启用”“在小地图上启用”“长信号”。两个显示开关互相独立，新信道默认均开启。悬浮 AFN 图标可快速切换各信道的显示。旧配置自动保留为第一条。面板提供背包，关闭后保留原地图视野。至少一个槽位须为有效 AFN 频段板；引用不消耗物品，频段板可悬浮后按空格编辑。配置按玩家保存，无需手持地图终端。联机需服务端使用同一份 AFN，地图模组在客户端安装即可。</p><p>接收与桥接器地图相同的坐标、点、线、面格式，保留名称与配色。打开相应显示开关后，图形会叠加到大地图、Xaero 小地图或 FTB Chunks 小地图。仅在数据变化时解析几何，按视野裁剪；只显示当前维度内容。每条信道的最近接收内容按玩家保存，停止广播或退出重进后仍保留；配置有效频率后持续接收，两处都隐藏时仍更新最新内容。新消息覆盖旧内容，更换频率或删除信道会清除该信道的旧内容。</p><p>长信号沿用鉴权板与 Owner 额度规则，Xaero 与 FTB Chunks 共用每名玩家的信道配置及最近接收内容，所有信道合计按一台设备计入长信号额度。关闭长信号释放登记，关闭地图不会停用接收。</p><p>Xaero 大地图的节点、轮廓和名称跟随“路径点缩放”；小地图的节点与轮廓跟随“地图上路径点大小”，名称跟随“UI 尺寸”。自动和 Minecraft 档位沿用 Xaero 的计算。FTB Chunks 小地图的节点和名称随小地图尺寸缩放，圆形模式下按圆形边界裁切。线面的位置与覆盖范围按各自地图的世界坐标、缩放和旋转显示。</p></article></section>
+<section class="chapter" id="map-terminal" data-title="地图 坐标 终端 收藏 导航 实体 广播 便携式" aria-labelledby="map-terminal-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">13</span><div><span class="eyebrow">设备指南</span><h2 id="map-terminal-title">便携式地图信道终端</h2></div></div>
+<div class="table-wrap"><table class="key-table"><thead><tr><th scope="col">手持操作</th><th scope="col">效果</th></tr></thead><tbody>
+<tr><td>右键</td><td>打开上次使用的信道或地图页。</td></tr>
+<tr><td>左键</td><td>广播准星指向的位置或实体。</td></tr>
+<tr><td>中键</td><td>停止主控信道的广播。</td></tr>
+<tr><td><kbd>Alt</kbd> + 滚轮或数字键</td><td>切换主控信道，其他信道继续广播。</td></tr>
+</tbody></table></div><p>在「信道」页设置名称、频率、值、强度、长信号与输出语法，最多 16 条。旧配置保留在第一条。终端在背包或有效底座上会持续广播。被动接收需要手持或放在有效底座上，导航台只接收主控信道。</p><h3 id="map-controls">地图操作</h3><ul>
+<li><b>移动视野</b>　滚轮围绕鼠标缩放，中键拖动平移。「重定向」让自身和目标同时入镜，动态模式跟随 Sable 旋转。视野变化不改信道值。</li>
+<li><b>画点、线、面</b>　点右下角的绘图按钮。新节点取整数坐标，靠近已有点或顶点会吸附。双击结束线或面。画好后只保存，右键才广播。</li>
+<li><b>修改图形</b>　右击当前信道的图形可改名、配色或删除。<strong>「单独广播」会清除同信道的其他图形。</strong></li>
+<li><b>跟踪实体</b>　在配置中允许显示周围实体或敌对生物，再右击地图上的实体标记，持续广播它的位置。</li>
+<li><b>切换信道</b>　点左侧箭头展开列表，点地图收起。将鼠标移到顶部显示页签。手持屏幕空间不足时会隐藏图形名称。</li>
+</ul><p>终端、桥接器和 DP 雷达共用<a href="#map-data">地图数据格式</a>。输出语法中的 <code>$</code> 读取当前信道原值。桥接器可切换 Xaero、FTB Chunks、AFN 探索地图和网格背景，也可单独隐藏背景或坐标。</p><details class="fold" id="xaero-receiver"><summary><span>在 Xaero 与 FTB Chunks 上接收地图信道</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
+<ul>
+<li>打开 Xaero 世界地图或 FTB Chunks 大地图，点击左侧 AFN 图标。至少一槽引用有效的 AFN 频段板。引用不消耗物品，悬停按 <kbd>空格</kbd> 编辑。</li>
+<li>每条信道可分别开关大地图、小地图图层，默认都开。悬停 AFN 图标可快速切换。只显示当前维度，隐藏图层或关闭地图仍会接收。</li>
+<li>两款地图共用玩家的信道与最新内容，不用手持终端。停播、重进游戏仍保留最后一条。更换频率或删除信道会清空旧值。旧配置在第一条信道。</li>
+<li>所有信道合计占一台长信号额度，关闭长信号释放登记。联机时服务端需要同版 AFN，地图模组只装在客户端即可。</li>
+</ul><p>Xaero 大地图的节点、轮廓和名称跟随“路径点缩放”；小地图的节点与轮廓跟随“地图上路径点大小”，名称跟随“UI 尺寸”。自动和 Minecraft 档位沿用 Xaero 的计算。FTB Chunks 小地图的节点和名称随小地图尺寸缩放，圆形模式下按圆形边界裁切。线面的位置与覆盖范围按各自地图的世界坐标、缩放和旋转显示。</p>
+</div></details>
+</section>
 
-<section class="chapter" id="hidden" data-title="隐藏 终端 面 配置器 鉴权 弱激活 复制 动态结构"><div class="section-heading"><span class="chapter-number">12</span><div><span class="eyebrow">HIDDEN CHANNEL TERMINALS</span><h2>隐藏式信道终端：线缆控制的上位替代</h2></div></div><p class="section-intro">不增加可见设备，为普通方块的一个面配置接收频率。手持配置器即可查看与编辑已配置的面。</p><div><p>手持配置器，右击非 AFN 方块的面创建空配置，再右击进入自动保存的接收配置。蓝框表示已配置，红框表示空配置，聚焦时显示频率。</p><div class="key-guide"><span><kbd>右键</kbd> 创建 / 编辑</span><span><kbd>潜行 + 右键</kbd> 移除面</span><span><kbd>中键</kbd> 复制</span><span><kbd>潜行 + 中键</kbd> 退出复制</span></div><p>面被堵住也能接收；弱激活宿主，不向邻居充能。自动输出与信箱使用同一能力。活塞、Create 动态结构与 Sable 移动保留配置，永久破坏宿主时删除。鉴权面需要相应权限才能编辑或移除。</p></div></section>
+<section class="chapter" id="hidden" data-title="隐藏 终端 面 配置器 鉴权 弱激活 复制 动态结构" aria-labelledby="hidden-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">14</span><div><span class="eyebrow">设备指南</span><h2 id="hidden-title">隐藏式信道终端</h2></div></div>
+<p>手持配置器右击非 AFN 方块的一面，新建空配置。再右击设置接收频率，修改自动保存。红框为空，蓝框为已配置，瞄准时可看频率。</p><div class="key-guide"><span><kbd>右键</kbd> 创建 / 编辑</span><span><kbd>潜行 + 右键</kbd> 移除面</span><span><kbd>中键</kbd> 复制</span><span><kbd>潜行 + 中键</kbd> 退出复制</span></div><p>遮住该面仍能接收。信号弱激活宿主，不给邻居充能。<a href="#data-io">自动输出</a>可直接写入宿主。活塞、Create 动态结构和 Sable 移动时保留配置，永久破坏宿主时删除。编辑或移除鉴权面需要对应权限。</p>
+</section>
 
-<section class="chapter" id="pager" data-title="寻呼机 消息 聊天 JSON messages 头像 名称 铃声 常用语 几何 地图 点线面"><div class="section-heading"><span class="chapter-number">13</span><div><span class="eyebrow">CHANNEL PAGER</span><h2>信道寻呼机：一台神器的的电话</h2></div></div><article class="paper-card coral-card"><span class="tag coral">信道寻呼机</span><h3>仓库来消息了！没错，万物皆可予你来信，不只是人！</h3><p>可配置多信道，一条信道就是一条专属群聊。</p><p>每信道独立配置频率、头像 / 名称开关、铃声、唱片、循环次数和常用语；可搜索物品作为头像。同信道快捷映射不能重复。</p><p>手持左击点亮输入，回车或再次左击发送映射消息。寻呼机也可放到讲台 / Create 置物板上</p></article><details class="fold" open><summary><span>让其他设备给寻呼机或桥接器发消息</span><span class="fold-sign">+</span></summary><div class="fold-content"><p>纯文本按匿名消息显示。聊天 JSON 可带物品 / 玩家头像、名称和正文，桥接器对话模式共用此格式：</p><pre><code>{"avatar":"item:minecraft:apple","name":"仓库","message":"苹果已到货"}</code></pre><h3>聊天 JSON 字段逐项说明</h3><div class="table-wrap"><table><thead><tr><th>字段</th><th>含义、格式与省略行为</th></tr></thead><tbody><tr><td><code>avatar</code></td><td>发送者头像字符串，如 <code>item:minecraft:apple</code> 或 <code>player:玩家UUID</code>；前者使用物品图标，后者使用玩家头像。省略 / 留空使用默认头像，不接受图片网址。</td></tr><tr><td><code>name</code></td><td>外显发送者名称，最多 64 字符；省略 / 留空显示匿名。JSON 显示名称不用于鉴权。</td></tr><tr><td><code>message</code></td><td>单条正文文本，可直接填写普通文字。旧别名 content、text 也支持；同时存在时依次优先 message、content、text。</td></tr><tr><td><code>messages</code></td><td>结构化正文，可填写文字、物品数量对象或地图对象，也可用数组按顺序混排多个内容；仅在 message / content / text 均不存在或不是字符串时读取；其中的空字符串仍有优先权。</td></tr><tr><td><code>物品键: 数量</code></td><td>正文中的存量对象，例如 <code>{"minecraft:apple":8}</code>；键指定物品，数字指定数量。显示为图标与数量，不会实际生成或发送物品。</td></tr></tbody></table></div>
-<p><code>messages</code> 可混排文字与多个存量对象。物品图标与数量像“表情包”一样排入消息：</p><pre><code>{"name":"仓库","messages":["刚刚收到",{"minecraft:apple":8},"以及",{"minecraft:iron_ingot":16},"请查收"]}</code></pre><p>物品可用注册名或可唯一识别的名称。桥接器对话可切换最近一条 / 滚动历史，配置头像、名称、回复和清空按钮；头像与名称留空时采用匿名身份。</p></div></details>
-<details class="fold"><summary><span>在消息中附上点、线、面地图</span><span class="fold-sign">+</span></summary><div class="fold-content"><p>地图终端输出的 <code>points</code>、<code>lines</code>、<code>areas</code> 对象可直接发送给寻呼机，也可放入 <code>messages</code> 与文字、存量图标混排，无需额外包装。下面这段可直接发送；点对象用 <code>position</code> 指定坐标：</p><pre><code>{&quot;points&quot;:[{&quot;position&quot;:[0,64,0],&quot;name&quot;:&quot;仓库&quot;}],&quot;lines&quot;:[{&quot;points&quot;:[[0,64,0],[32,64,16]],&quot;name&quot;:&quot;路线&quot;}]}</code></pre><p><code>type:"map"</code> 与 <code>geometry</code> 的显式写法也支持，适合指定卡片标题和维度。寻呼机显示可点击的地图卡片，桥接器对话与 DP 无线电显示摘要：</p><pre><code>{
+<section class="chapter" id="pager" data-title="寻呼机 消息 聊天 JSON messages 头像 名称 铃声 常用语 几何 地图 点线面" aria-labelledby="pager-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">15</span><div><span class="eyebrow">设备指南</span><h2 id="pager-title">信道寻呼机</h2></div></div>
+<p>每条信道单独设置频率、头像、名称、铃声、唱片和循环次数。可搜索物品作头像，同一信道的常用语不能重复绑定快捷键。</p><p>手持左击开始输入，按 <kbd>回车</kbd> 或再次左击发送映射消息。也可将寻呼机放在讲台或 Create 置物板上。</p><details id="pager-messages" class="fold" open><summary><span>文本、头像与物品消息</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content"><p>纯文本按匿名消息显示。聊天 JSON 可带物品 / 玩家头像、名称和正文，桥接器对话模式共用此格式：</p><pre><code>{"avatar":"item:minecraft:apple","name":"仓库","message":"苹果已到货"}</code></pre><h3>聊天 JSON 字段逐项说明</h3><div class="table-wrap"><table><thead><tr><th>字段</th><th>含义、格式与省略行为</th></tr></thead><tbody><tr><td><code>avatar</code></td><td>发送者头像字符串，如 <code>item:minecraft:apple</code> 或 <code>player:玩家UUID</code>；前者使用物品图标，后者使用玩家头像。省略 / 留空使用默认头像，不接受图片网址。</td></tr><tr><td><code>name</code></td><td>外显发送者名称，最多 64 字符；省略 / 留空显示匿名。JSON 显示名称不用于鉴权。</td></tr><tr><td><code>message</code></td><td>单条正文文本，可直接填写普通文字。旧别名 content、text 也支持；同时存在时依次优先 message、content、text。</td></tr><tr><td><code>messages</code></td><td>结构化正文，可填写文字、物品数量对象或地图对象，也可用数组按顺序混排多个内容；仅在 message / content / text 均不存在或不是字符串时读取；其中的空字符串仍有优先权。</td></tr><tr><td><code>物品键: 数量</code></td><td>正文中的存量对象，例如 <code>{"minecraft:apple":8}</code>；键指定物品，数字指定数量。显示为图标与数量，不会实际生成或发送物品。</td></tr></tbody></table></div>
+<p><code>messages</code> 可混排文字与多个存量对象。下例包含物品图标和数量。</p><pre><code>{"name":"仓库","messages":["刚刚收到",{"minecraft:apple":8},"以及",{"minecraft:iron_ingot":16},"请查收"]}</code></pre><p>物品可用注册名或可唯一识别的名称。桥接器对话可切换最近一条 / 滚动历史，配置头像、名称、回复和清空按钮；头像与名称留空时采用匿名身份。</p></div></details><details id="pager-maps" class="fold"><summary><span>地图卡片与大小限制</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content"><p>地图终端输出的 <code>points</code>、<code>lines</code>、<code>areas</code> 对象可直接发送给寻呼机，也可放入 <code>messages</code> 与文字、存量图标混排，无需额外包装。下面这段可直接发送；点对象用 <code>position</code> 指定坐标：</p><pre><code>{&quot;points&quot;:[{&quot;position&quot;:[0,64,0],&quot;name&quot;:&quot;仓库&quot;}],&quot;lines&quot;:[{&quot;points&quot;:[[0,64,0],[32,64,16]],&quot;name&quot;:&quot;路线&quot;}]}</code></pre><p><code>type:"map"</code> 与 <code>geometry</code> 的显式写法也支持，适合指定卡片标题和维度。寻呼机显示可点击的地图卡片，桥接器对话与 DP 无线电显示摘要：</p><pre><code>{
   &quot;name&quot;: &quot;调度&quot;,
   &quot;messages&quot;: [
     &quot;请查看路线&quot;,
@@ -359,75 +452,30 @@ ${strength($.开关名)}</code></pre>
 <p>背景沿客户端地图设置，依次选择 Xaero、FTB Chunks、AFN 探索地图和网格；未探索区域使用网格。卡片进入聊天可视区后绘制低清预览，露出一部分即可。点击打开详情，滚轮缩放、左键或中键拖动平移，“重置视野”重新容纳全部图形；关闭后返回原聊天位置。</p><p>每张地图最多 128 个顶点、16 条线与面合计；每条消息最多 4 张地图、256 个顶点合计。消息正文遵循服务器的信道文本额度。无效几何保留为文字，不会静默丢掉部分顶点；地图消息不强制加载远方世界区块。</p></div></details>
 </section>
 
-<section class="chapter" id="blueprints" data-title="蓝图 编辑器 Create Sable 鉴权 打印 票券 铸模台 模板 验票机 身份验证柱"><div class="section-heading"><span class="chapter-number">14</span><div><span class="eyebrow">BUILD IT AGAIN</span><h2>复制工程，重新安排身份</h2></div></div><div class="blueprint-note"><div class="blueprint-tabs"><span>频率</span><span>鉴权</span><span>编辑</span></div><h3>蓝图频率编辑器</h3><p>支持 Create 与新旧 Sable 蓝图。搜索频率、别名、物品、设备与位置类型；展开多频率设备、替换物品，空格编辑板。全空组不显示，已有组的空副槽仍可补入物品。</p><p>一键鉴权绑定到自己，从玩家列表分配读写权限。编辑页增改按点分段的前后缀，或全局替换主频与别名字符。</p><p>保存文件位于蓝图目录的 <code>afn/</code> 下，保留可辨认的原名称。任何人都能施工；经验证且可确认打印者时，鉴权板绑定打印者并保留共享权限。未验证复制不继承原 Owner。</p></div><p><a href="#ticketing">查看票券制作、36 张票面与交易流程</a></p></section>
-
-<section class="chapter" id="logistics-mailbox" data-title="物流收信箱 物资组 多物品 清单 数量 地址 JSON items count address name 默认值 红石 下单 存量信箱"><div class="section-heading"><span class="chapter-number">15</span><div><span class="eyebrow">ORDER BY CHANNEL</span><h2>物流收信箱：一条信道，发送一份物资清单</h2></div></div>
-<p class="section-intro">物流收信箱接收信道中的订货文本，向已绑定的 Create 物流网络提交物品与数量清单。需要实际调货时，使用物流收信箱。</p>
-<h3 id="stock-mailbox">存量信箱</h3>
-<p>在「检测」页按物品名称或注册 ID 搜索，也可以从右侧物品栏选取。物流网络只读取指定清单。直连容器还可以选择「全部物品」，把不想计入的物品加入排除清单。</p>
-<p>在「发信」页，「个数」逐项输出件数，「组」按每种物品的堆叠上限分别向上取整，「总合」只发一个总件数。例如容器里有 65 个铁锭和 3 个铜锭，选择「总合」会得到 68，排除铜锭后得到 65。「信道值」显示本次库存读数；在信道输出语法和激活条件中用 <code>$</code> 引用它。</p>
-<h3>先接通网络，再发送订单</h3>
-<div class="steps"><article class="step-card"><span class="step-number">1</span><h3>调谐物流网络</h3><p>手持物流收信箱，右击已接入目标网络的仓储链接站、仓储发报机等节点，调谐后再放置。确认该网络有可用的打包机与库存，并接好通往收货地址的物流路线。</p></article><article class="step-card"><span class="step-number">2</span><h3>设置收发频率</h3><p>给物流收信箱和发送端配置匹配的频率槽。发送端可用普通信箱或桥接器；物流网络绑定与 AFN 频率是两项独立设置，都需要正确。</p></article><article class="step-card"><span class="step-number">3</span><h3>写入文本并激活</h3><p>把下面的完整指令填入发送端的信道内容，再以大于 0 的强度激活一次。只改内容而未激活，不会下单。示例中的“餐厅”应换成实际收货地址。</p></article></div>
-<h3>一次发送多种物品，每种数量不同</h3>
-<p>下面一次请求 <b>16 个苹果、8 个面包和 1 个蛋糕</b>，全部送往“餐厅”。整段 JSON 是一条指令，可保留换行，也可合并成一行：</p>
-<pre><code>{
-  "address": "餐厅",
-  "items": [
-    {"item": "minecraft:apple", "count": 16},
-    {"item": "minecraft:bread", "count": 8},
-    {"item": "minecraft:cake", "count": 1}
-  ]
-}</code></pre>
-<p><code>items</code> 中每个对象是一项需求，<code>item</code> 指定物品，<code>count</code> 指定该物品数量。顶层 <code>address</code> 为所有条目提供共用地址，无需预先创建物资组。</p>
-<details class="fold"><summary><span>同一份清单送往不同地址</span><span class="fold-sign">+</span></summary><div class="fold-content"><p>在个别条目内添加 <code>address</code>，即可覆盖共用地址。下例苹果送“餐厅”，面包送“工地”。同地址的条目合并为订单，不同地址分别规划；实际物流可能拆成多个包裹。</p><pre><code>{
-  "address": "餐厅",
-  "items": [
-    {"item": "minecraft:apple", "count": 16},
-    {"item": "minecraft:bread", "count": 8, "address": "工地"}
-  ]
-}</code></pre></div></details>
-<details class="fold"><summary><span>只请求一种物品：三种等价写法</span><span class="fold-sign">+</span></summary><div class="fold-content"><p>以下每段都单独请求 16 个苹果，送往“餐厅”。选择其中一种发送即可。</p><pre><code>item=minecraft:apple,count=16,address=餐厅</code></pre><pre><code>minecraft:apple,16,餐厅</code></pre><pre><code>{"item":"minecraft:apple","count":16,"address":"餐厅"}</code></pre><p>物品可用注册 ID 或能唯一匹配的名称，例如“苹果”。模组间同名或服务器无法识别名称时，改用 <code>minecraft:apple</code> 这样的完整注册 ID。数量单位是物品个数，不是组数。</p></div></details>
-<details class="fold"><summary><span>字段怎么填，省略后取什么</span><span class="fold-sign">+</span></summary><div class="fold-content"><div class="table-wrap"><table><thead><tr><th>字段 / 位置</th><th>含义与默认值</th></tr></thead><tbody>
-<tr><td><code>item</code></td><td>单个物品的注册 ID 或唯一名称。JSON 中必须是字符串；items 每项都必须填写 item。</td></tr>
-<tr><td><code>count</code>（单物品）</td><td>本次请求的物品个数；省略时使用常规页默认数量。</td></tr>
-<tr><td><code>count</code>（items 条目）</td><td>优先使用本项数量，省略则取顶层 count，再省略则取常规页默认数量；不读取常规页各物品槽的独立数量。</td></tr>
-<tr><td><code>address</code>（items 条目）</td><td>优先使用本项地址，其次顶层 address，最后常规页默认地址；每项最终都必须有非空地址与正整数数量。</td></tr>
-<tr><td><code>name</code></td><td>选择本台物流收信箱“物资组”页中已保存的组名；不是物品显示名。顶层 name、item、items 三选一。</td></tr>
-<tr><td><code>count</code>（命名物资组）</td><td>整组各项数量的倍数；省略为 1 倍，与常规页默认数量无关。</td></tr>
-</tbody></table></div><p>所有字段名使用小写。JSON 数量写整数，如 <code>16</code>，不要写成 <code>"16"</code> 或 <code>16.0</code>。顶层仅接受 <code>name / item / items / count / address</code>，items 每项仅接受 <code>item / count / address</code>；未知字段与重复字段无效。</p><aside class="note"><b>库存 JSON 与订货 JSON 的字段不同。</b> 存量信箱输出中的 <code>id</code>、物品显示 <code>name</code>、<code>total</code>、<code>truncated</code> 不能直接当作这里的订货字段。订货条目应写 <code>{"item":"minecraft:apple","count":16}</code>，整个数组放在顶层 items 中。</aside></div></details>
-<details class="fold"><summary><span>把常用清单保存为物资组</span><span class="fold-sign">+</span></summary><div class="fold-content"><p>在“物资组”页新建“早餐”，分别加入苹果 16、面包 8、蛋糕 1，并填写组的统一地址“餐厅”。之后信道内容只需填写组名，收到后会展开整组：</p><pre><code>早餐</code></pre><p>要临时配送两倍数量并统一改送“工地”，发送下列指令；结果是苹果 32、面包 16、蛋糕 2，不会改写保存的物资组：</p><pre><code>早餐,count=2,address=工地</code></pre><p>对应 JSON 写法：</p><pre><code>{"name":"早餐","count":2,"address":"工地"}</code></pre><p>物资组的地址优先级为：<b>本次指令覆盖 → 组的统一地址 → 组内该物品地址 → 常规页默认地址</b>。要让组内物品各送不同地址，应将组的统一地址留空，并逐项设置地址。</p></div></details>
-<details class="fold"><summary><span>常规页默认值与直接红石触发</span><span class="fold-sign">+</span></summary><div class="fold-content"><p>常规页可指定默认物品及各槽数量、默认地址，或填写默认物资组。已配置默认物资组时优先使用该组；否则使用默认物品列表。清单省略的字段由默认设置补齐，完整填写的指令不要求预先配置默认值。新箱默认数量和地址未填；省略数量并不等于自动请求 1 个，必须能从默认设置中取得正整数。</p><p>从常规页默认物品列表展开时，省略 count 使用各槽独立数量；显式填写 count 则把每项都设为该数量，不作倍数计算。命名物资组的 count 仍是整组倍数。</p><p>网络绑定和默认清单均完整后，给物流收信箱输入一次红石上升沿即可下单；没有文本内容的正强度无线信号也会请求默认清单。持续保持相同信号不会每 tick 重复下单，重复同一订单可先撤销信号，再重新激活。</p><aside class="note"><b>配置前先关闭触发信号。</b> 信号已开启时补齐网络绑定或最后缺失的默认设置，也可能立即提交一次默认请求。改写为新的有效文本并保持激活时，也可能触发新的请求。</aside></div></details>
-<details class="fold"><summary><span>数量限制与没有出货时的检查</span><span class="fold-sign">+</span></summary><div class="fold-content"><p>GUI 默认物品列表与每个物资组各最多 9 种物品，最多保存 64 个物资组；JSON items 最多 32 项。每项数量为 1～1,000,000 的整数，整份请求合计不超过 4,000,000；组名最多 48 字符，地址最多 128 字符。指令解析上限为 2048 字符，无线文本还受服务器配置的信道文本额度约束；长清单可保存成物资组后，只发送组名。</p><div class="table-wrap"><table><thead><tr><th>状态 / 现象</th><th>检查方法</th></tr></thead><tbody>
-<tr><td>未绑定物流网络</td><td>先手持物品对有效网络节点调谐，再放置；频率正确不代表已绑定物流网络。</td></tr>
-<tr><td>语句或配置无效</td><td>核对 JSON 括号、引号、小写字段名、整数数量、非空地址，以及物品 ID / 物资组名；顶层不能直接写裸数组。</td></tr>
-<tr><td>物流网络当前不可用</td><td>核对所绑定网络、所需物品的整单库存、打包机连接及忙碌状态。任一所需物品不足或打包机忙碌会拒绝整单，不会只发送其余部分；失败后不会自动重试，排除问题后重新触发。</td></tr>
-<tr><td>没有反应或同一单不再发送</td><td>检查收发频率、发送强度与权限；仅写内容不够。先关闭信号，再重新激活。</td></tr>
-<tr><td>请求已提交，但尚未到货</td><td>已提交表示交给 Create 物流系统；继续检查包裹地址、运输路线和收货设备。物流收信箱本身没有储物空间。</td></tr>
-</tbody></table></div><p>游戏内物流收信箱的“帮助”入口打开统一手册中的专用页签，可搜索、收藏并复制同类示例。</p></div></details>
+<section class="chapter" id="blueprints" data-title="蓝图 编辑器 Create Sable Schematics 鉴权 打印" aria-labelledby="blueprints-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">16</span><div><span class="eyebrow">设备指南</span><h2 id="blueprints-title">蓝图频率编辑器</h2></div></div>
+<p>Create 蓝图和已有内容的 Sable 蓝图会直接打开。放入 Photomancy 空白原稿时，先在中栏选择客户端 <code>Sable-Schematics/</code> 下的文件，再点「载入原稿」。保存后原稿绑定新副本，取消或取走原稿会丢弃草稿。</p><div class="table-wrap"><table><thead><tr><th scope="col">页签</th><th scope="col">操作</th></tr></thead><tbody>
+<tr><td>频率</td><td>按频率、别名、物品、设备或位置类型搜索。展开设备即可换槽内物品，悬停按 <kbd>空格</kbd> 编辑板。全空组会隐藏，已有组的空副槽可补普通物品。</td></tr>
+<tr><td>鉴权</td><td>一键绑定到自己，在玩家列表分配读写权限。</td></tr>
+<tr><td>编辑</td><td>按点号分层增改前后缀，或批量替换主频与别名中的字符。</td></tr>
+</tbody></table></div><p>Create 副本保存在 <code>schematics/afn/</code>。任何玩家都能施工。服务器验证蓝图并确认打印者后，鉴权板绑定打印者，保留共享权限。未验证的副本不继承原所有者。</p>
 </section>
 
-<div class="part-heading"><span>05</span><div><b>API与开发</b><p>通过 CC:Tweaked、Synaxis 与公共接口扩展信道。</p></div></div>
-
-<section class="chapter" id="ticketing" data-title="票券 验票机 鉴权刷卡机 铸模台 模板 钱包 卡套 收银机 货币 期货 交易台 桌布 列车交易员 票面样册 自动交易"><div class="section-heading"><span class="chapter-number">16</span><div><span class="eyebrow">TICKETS &amp; TRADE</span><h2>票务、货币与自动化交易</h2></div></div>
-<p>从一张空白票纸开始，可以做一张进站即收回的车票，也可以发行一张凭票提货的仓单。先在铸模台确定发行身份、票种和票面，再把铸好的模板装到冲压机上批量印票。</p>
-<h3>先选票种</h3>
+<section class="chapter" id="ticketing" data-title="验证票 货币 期货 自由 验票机 鉴权刷卡机 铸模台 模板 钱包 卡套 收银机 票面样册" aria-labelledby="ticketing-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">17</span><div><span class="eyebrow">票务与列车</span><h2 id="ticketing-title">票券与铸模</h2></div></div>
 <div class="table-wrap"><table><thead><tr><th scope="col">票种</th><th scope="col">每张票代表什么</th><th scope="col">如何使用</th></tr></thead><tbody>
 <tr><th scope="row">验证</th><td>发行凭证，可填写备注。</td><td>手持票券右击验票机，通过后收走一张；鉴权刷卡机可重复刷验。空手验证时，须把票装入钱包或卡套，并为该票开启「自动验证」。</td></tr>
 <tr><th scope="row">货币</th><td>面值由发行人设定。币种按发行人和一对发行频率识别，红蓝槽互换仍属同一币种。</td><td>同币种的不同面额可共同结算。改名、换票面或添加备注不会创造新币种，同名但发行条件不同的货币不能混付。</td></tr>
 <tr><th scope="row">期货</th><td>每张票约定一份货物清单，可指定收货地址。</td><td>持券向发行方兑付。可以一次兑付一叠中的部分张数，每张都须足额交割；成功交割的票才销毁。</td></tr>
 <tr><th scope="row">自由</th><td>自定文本作为备注随票携带。</td><td>适合寄语、纪念券或附说明的入场纪念品。</td></tr>
-</tbody></table></div>
-<h3>从画票到印票</h3>
-<ol>
+</tbody></table></div><h3 id="printing">制票步骤</h3><ol>
 <li>动力锯切割一张 Create 砂纸（<code>create:sand_paper</code>）得到两张空白票券。合成空白模板时，四角放铁粒，中列从上到下放黄铜板、锌块、黄铜板，中排左侧放发信线圈，右侧放红石粉。</li>
 <li>在铸模台装入发行频段板。首块板认领台体，取下全部板后可重新认领。配置有效的鉴权板、发行频率、名称和票种，再填写面额、货物或备注。</li>
 <li>在 64 × 32 的画布上选择预设或从空白开始。画笔与橡皮可调大小，也可填色、画线、矩形或椭圆。滚轮放大、中键拖动画布；切换「雕刻正面 / 反面」分别编辑两面。要做相同的背面，可复制正面再粘贴到反面。</li>
 <li>将空白或旧模板放入原料槽，留空成品槽，长按铸模按钮约 10 秒。手持成品模板右击闲置的动力冲压机安装；手持另一枚模板可替换，空手潜行右击可卸下。</li>
 <li>将空白票送到冲压机下方两格的置物台或传送带，提供转速并激活模板的发行频率。灯亮时才能开始新冲程。若中途断信，已经开始的一次仍会印完。</li>
-</ol>
-<aside class="note"><b>试做一张往返车票。</b>正面套用「拱廊门票」，复制到反面，再用矩形和画笔在反面画一个彩色验票框。票名写线路，备注写乘车站。同一枚模板即可印出两面不同的车票。</aside>
-<h3 id="ticket-designs">票面样册</h3><p>以下是铸模台内置的 36 张基础票面。在游戏内打开「票面预设」，选中一张即可作为正面或反面的底稿。</p>
-<h4>验证票</h4>
+</ol><details class="fold" id="ticket-designs"><summary><span>铸模台票面样册 · 36 张</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
+<p>在「票面预设」里选底稿，正反面可分别套用。</p><h4>验证票</h4>
 <div class="ticket-gallery">
 <figure><img src="assets/ticket-faces/verify-1.webp" width="64" height="32" loading="lazy" alt=""><figcaption>拱廊门票</figcaption></figure>
 <figure><img src="assets/ticket-faces/verify-2.webp" width="64" height="32" loading="lazy" alt=""><figcaption>信鸽封缄</figcaption></figure>
@@ -472,45 +520,58 @@ ${strength($.开关名)}</code></pre>
 <figure><img src="assets/ticket-faces/future-11.webp" width="64" height="32" loading="lazy" alt=""><figcaption>蜂蜜提单</figcaption></figure>
 <figure><img src="assets/ticket-faces/future-12.webp" width="64" height="32" loading="lazy" alt=""><figcaption>纸坊仓单</figcaption></figure>
 </div>
-<h3>随身票务与收银</h3>
+</div></details><h3 id="wallet">随身票务与收银</h3>
 <p>票夹钱包有 20 个位置，可集中存放多种票样。硬质卡套容纳一种票样；装入货币后可作为银行卡使用。在钱包或卡套中选中票样，按张数取出验证票和期货，或按金额取出货币。开启自动收纳后，新获得的相容票券可直接入袋。安装 Curios 时可把钱包挂到腰带，默认按 B 打开。</p>
 <p>收银机适合固定收费。台主选择币种、单次收款的正整数金额及 1–10 秒脉冲时长。顾客手持可付款的票券或载体右击；成功收款后亮绿灯，并向已配置的频率发送强度 15 的脉冲，可用来驱动收费闸门。</p>
-<h3>约定与兑付期货</h3>
+<h3 id="futures">约定与兑付期货</h3>
 <p>在铸模台选择「期货」，用物品选择器添加清单。下面这张票承诺 16 个铁锭和 2 个铜锭。items 是每张票的清单，item 是物品注册名，count 是每张的数量，address 是发包地址。货物也可选指定币种或另一种期货券。</p>
 <pre><code>{"items":[{"item":"minecraft:iron_ingot","count":16},{"item":"minecraft:copper_ingot","count":2}],"address":"Depot-A"}</code></pre>
 <p>持券右击发行人所属列车的交易员，可从车上兑付。手持物品类期货右击已上锁且物流网络所有者与发行人相同的仓储管理员，库存足够时会发包；未指定地址时使用管理员的默认地址。</p>
-<h3>把交易接入车站</h3>
-<ol>
-<li>桌布负责卖货。给商品设置货币价格，普通右击编辑金额，潜行右击清除。玩家持交易清单向仓储管理员购买；用散钞付款须能精确支付，用相应币种的银行卡或钱包可按余额扣款。</li>
-<li>交易台负责收货。台主安装鉴权板，选择收购物品、目标件数、单价与结算币，存入资金并留出货位。卖家手持目标物品右击交货。要让列车参与，先把交易台或桌布物品绑定到车站，在有效范围放置；交易台还须启用自动交易。</li>
-<li>在列车交易表设置有效频率，交给车上的生物或已装入烈焰人的燃烧室，一列车只任命一名交易员。可以只买、只卖，也可以先不设订单。空手潜行右击交易员可取回交易表，保留配置和车长的行车时刻表。</li>
-<li>在列车交易表内指定商品和币种。买入规则在库存低于阈值时补到上限，选择符合限价的低价桌布；卖出规则保留指定库存，优先选择出价高的交易台，可限制每站销量。到站先处理期货，然后卖出、再买入。可用资金、库存、货位和可结算的面额共同决定成交数量。</li>
-<li>列车资产槽可存期货。到站后，列车尝试从发行人绑定桌布的物流仓库提货。反过来，交易台可在车站按钮中存入期货，等待发行人的列车交付到后仓或台内。兑付所得若仍是期货，优先进入相应期货槽，参与下一轮兑付。</li>
-</ol>
-<aside class="note"><b>例：给商店运海晶灯。</b>供货站的桌布按每个 1 港湾币出售海晶灯。空车带 64 港湾币，买入规则选海晶灯，单价填 1，买入阈值填 16，库存上限填 64。仓库有货且车上有空间时，首站可买到 64 个。商店站的交易台备足资金，按每个 2 港湾币收购；列车的卖出价填 2，保留库存填 16，这一站最多交出 48 个。</aside>
-<h3>用交易台自身的频率改订单</h3>
-<p>把命令发到交易台红蓝槽匹配且通过鉴权的频率。true 开始营业，false 暂停营业，fresh 清零已收购数。下例以单价 1.25 收购 64 个海晶灯；open、item、unit_price 和 goal 分别设置营业开关、货物、单价和目标总件数，也可加入 "fresh":true。省略的配置沿用原值。只发送强度时，每个上升沿切换一次营业状态。</p>
-<pre><code>{"open":true,"item":"minecraft:sea_lantern","unit_price":1.25,"goal":64}</code></pre>
-<p><a href="#trade-counter-status">查看信箱可读取的交易台状态字段</a></p>
 </section>
-<section class="chapter" id="train-schedules" data-title="列车时刻表 动态车站调度 解除锁定 恢复锁定 交易完成 资金不足 资金充足 交易员"><div class="section-heading"><span class="chapter-number">17</span><div><span class="eyebrow">TRAIN SCHEDULES</span><h2>列车时刻表的 AFN 动作与条件</h2></div></div>
+
+<section class="chapter" id="trade" data-title="列车交易表 交易员 仓储管理员 桌布 单价 交易台 动态价格 刷新 订单 期货 自动交易" aria-labelledby="trade-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">18</span><div><span class="eyebrow">票务与列车</span><h2 id="trade-title">交易台、桌布与列车</h2></div></div>
+<h3 id="trade-rules">买卖与到站结算</h3><ol>
+<li><b>桌布卖货。</b>右击商品价格可修改，潜行右击可清除。玩家持交易清单向仓储管理员购买。散钞需精确付款，钱包和银行卡可直接扣余额。</li>
+<li><b>交易台收货。</b>安装鉴权板，选商品和结算币，填收购数量与单价。备好资金和货位，卖家手持货物右击交货。要自动交易，先把交易台或桌布绑定到车站，再放在有效范围内。交易台还需开启自动交易。</li>
+<li><b>任命交易员。</b>配置列车交易表的频率，交给车上的生物或装有烈焰人的燃烧室。一列车只能有一名交易员。空手潜行右击可取回交易表，原配置和车长时刻表都会保留。</li>
+<li><b>设置买卖规则。</b>可只买、只卖或暂不下单。库存低于买入阈值时，从限价内最便宜的桌布补到上限。卖出先扣除保留库存，再选出价最高的交易台，可限制每站销量。资金、货位、库存和可结算面额都会限制成交量。</li>
+<li><b>到站先兑期货，再卖、最后买。</b>列车资产槽的期货可向发行人绑定桌布的仓库兑货。交易台也可从车站按钮存入期货，等发行人的列车交到后仓或台内。兑得的期货优先进入对应槽，供下一轮兑付。</li>
+</ol><aside class="note"><b>例 · 运送海晶灯</b>　列车带 64 港湾币，空车到达供货站。桌布售价和列车限价都是 1，买入阈值 16，库存上限 64。货位和库存充足时买入 64 个。商店站按单价 2 收购。列车卖价设为 2，保留 16 个，最多卖出 <b>48 个</b>。</aside><h3 id="trade-orders">用信箱修改收购单</h3><p>让信箱与交易台的两个频率槽匹配。通过鉴权后，在信箱填写指令并激活。</p>
+<div class="table-wrap"><table><thead><tr><th>发送内容</th><th>交易台的反应</th></tr></thead><tbody>
+<tr><td><code>true</code> / <code>false</code></td><td>开始营业 / 暂停营业。</td></tr>
+<tr><td><code>fresh</code></td><td>把已收购数清零，保留营业状态。</td></tr>
+<tr><td><code>{"unit_price":3}</code></td><td>单价改为 3，保留收购进度。</td></tr>
+<tr><td>只发强度，不带值</td><td>每次从无信号变为有信号时切换营业状态。</td></tr>
+</tbody></table></div>
+<p>下例让交易台开始营业（<code>open</code>），以单价 <code>1.25</code> 收购海晶灯（<code>item</code>），目标总数（<code>goal</code>）为 64 个。</p>
+<pre><code>{"open":true,"item":"minecraft:sea_lantern","unit_price":1.25,"goal":64}</code></pre>
+<p>未填写的设置沿用原值。换商品时进度会清零。仍收同一种商品时，可加 <code>"fresh":true</code> 重新计数。保留进度时，目标总数最低为已收购数。</p>
+<p><a href="#trade-counter-status">交易台状态字段</a></p>
+</section>
+
+<section class="chapter" id="train-schedules" data-title="列车时刻表 动态车站调度 解除锁定 恢复锁定 交易完成 资金不足 资金充足 交易员" aria-labelledby="train-schedules-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">19</span><div><span class="eyebrow">票务与列车</span><h2 id="train-schedules-title">列车时刻表</h2></div></div>
 <p>列车交易表交给交易员，管理货物、资金和订单。下面六项在 Create 的列车时刻表里编辑，用来决定车长何时发车、开往哪里，以及何时开放车载容器。</p>
-<h3>行车动作</h3>
+<h3 id="schedule-actions">行车动作</h3>
 <div class="table-wrap"><table><thead><tr><th scope="col">动作</th><th scope="col">配置与执行</th></tr></thead><tbody>
 <tr><th scope="row">AFN 动态车站调度</th><td>在两个频率槽至少放入一块有效 AFN 板。运行到此项时，向该频率发送完整站名，例如「中央仓库」。车长在当前轨道网络内查找同名可达站，成功后驶往该站，抵达后执行该项等待条件。没有有效消息或可达线路时继续等待。使用鉴权板时列车所有者还需有读取权限。</td></tr>
 <tr><th scope="row">解除锁定</th><td>临时开放已任命交易员的私有列车，适合装卸货。此动作的解锁状态会持续到「恢复锁定」或撤职交易员。</td></tr>
 <tr><th scope="row">恢复锁定</th><td>结束时刻表的临时解锁。若交易表的无线解锁频率仍有信号，列车会等信号关闭后恢复保护。</td></tr>
 </tbody></table></div>
-<h3>发车等待条件</h3>
+<h3 id="schedule-conditions">发车等待条件</h3>
 <div class="table-wrap"><table><thead><tr><th scope="col">条件</th><th scope="col">何时满足</th></tr></thead><tbody>
 <tr><th scope="row">交易完成</th><td>列车在本站停稳，已任命交易员，且本轮交易结算结束。即使没有合适的买卖，本轮处理完也能发车。</td></tr>
 <tr><th scope="row">资金不足</th><td>把货币样本拖进引用槽选择币种（不扣钱），填写金额阈值。该币种可用余额严格小于阈值时满足。</td></tr>
 <tr><th scope="row">资金充足</th><td>设置方式相同，余额大于或等于阈值时满足。两项均需交易员，按指定币种统计列车货仓与交易表资产中的可用金额。</td></tr>
 </tbody></table></div>
-<h3>示例：采购后发往指定仓库</h3>
+<h3>采购后发往指定仓库</h3>
 <p>在采购站的停靠项加入「交易完成」，让列车等到本站结算结束。下一项设置「AFN 动态车站调度」，从发信端发送纯文本站名。若仓库还承担补款，可在仓库停靠项加入「资金充足」，拖入结算币并填写 100；余额恰好为 100 时即可发车。</p>
 </section>
-<section class="chapter" id="computer" data-title="CC:Tweaked Lua API 编程 Synaxis Channel SDK afn_bridge"><div class="section-heading"><span class="chapter-number">18</span><div><span class="eyebrow">A PROGRAMMABLE WORKSHOP</span><h2>想写程序？接口也准备好了</h2></div></div><p>安装 CC:Tweaked 后，让电脑紧贴桥接器，或通过有线调制解调器连接。桥接器开放所需能力后，使用自带的 <code>afn</code> 模块：</p><pre class="lua-code"><code>local afn = require("afn")
+
+<section class="chapter" id="computer" data-title="CC:Tweaked Lua API 编程 Synaxis Channel SDK afn_bridge" aria-labelledby="computer-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">20</span><div><span class="eyebrow">接口与管理</span><h2 id="computer-title">CC:Tweaked 与 Lua</h2></div></div>
+<p>将电脑紧贴桥接器，或接入有线调制解调器。连接后即可使用内置 <code>afn</code> 模块。下例列出信道，再给已有的 <code>door</code> 发一次脉冲。</p><pre class="lua-code"><code>local afn = require("afn")
 
 for _, channel in ipairs(afn.channels()) do
   print(channel.name, channel.primary_frequency)
@@ -518,13 +579,11 @@ end
 
 -- door 是桥接器中已有的信道名
 local result = afn.pulse("door")
-assert(result.success, result.error)</code></pre><div class="split-grid compact"><article><h3>屏幕也能编程</h3><p><code>afn.screen()</code> / <code>afn.set_screen()</code> 管理屏幕；<code>afn.display()</code> / <code>afn.set_display()</code> 设置信道选区、模式、交互与样式。改写数据和激活分别调用。</p></article><article><h3>还有两条接入路径</h3><p>Synaxis 连接激活、值输入和值输出端口。附属模组使用公共 Channel API 接入端点、权限与长信号；开发文档位于项目 Channel SDK。</p></article></div><a class="button primary reference-link" href="FUNCTIONS.md">打开完整 Lua 函数手册 <svg class="icon"><use href="#i-arrow"/></svg></a><details class="fold cc-reference" id="cc-reference"><summary><span>在此阅读完整 API、返回值、事件与错误码</span><span class="fold-sign">+</span></summary><div class="fold-content" id="cc-body">
+assert(result.success, result.error)</code></pre><p>用 <a href="#fn-screen"><code>afn.screen()</code></a> 读取屏幕，<a href="#fn-channel-display-config"><code>afn.set_display()</code></a> 设置选区、模式和交互。写值与激活要分别调用。电脑不能绕过鉴权板的写入限制。</p><a class="reference-link" href="FUNCTIONS.md">独立 Lua 手册 ↗</a><details class="fold cc-reference" id="cc-reference"><summary><span>Lua 函数、返回值与错误码</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content" id="cc-body">
 <!-- CC_REFERENCE_START -->
-<h1 id="afn-lua">AFN 桥接器 Lua 函数手册</h1>
-<p><strong>适用版本：AFN 2.0.3。</strong> <a href="./index.html">AFN WIKI</a> · <a href="./README.zh-CN.md">中文总览</a> · <a href="./README.md">English overview</a></p>
-<p><code>require("afn")</code> 包与 raw <code>afn_bridge</code> 外设的函数、权限、事件、错误码及兼容字段参考。</p>
-<h2 id="_1">五分钟入门</h2>
-<h3 id="1">1. 信道结构</h3>
+<span id="afn-lua"></span>
+<details class="lua-part" id="lua-section-1"><summary><h3 id="_1">连接与收发</h3></summary>
+<h4 id="1">1. 信道结构</h4>
 <p>每条信道都可以同时拥有主频、可选副频、可选值和激活状态；<code>frequency</code> 与 <code>information</code> 不是互斥的存储类型：</p>
 <pre><code class="language-text">信道名 + 主频 + 可选副频 + 可选值 + 激活状态
 </code></pre>
@@ -560,7 +619,7 @@ assert(result.success, result.error)</code></pre><div class="split-grid compact"
 </tbody>
 </table>
 <p>代码中的 <code>door</code> 是<strong>信道名</strong>，不是主频。除临时发送函数外，绝大多数 API 都按信道名查找。</p>
-<h3 id="2">2. 连接并查看信道</h3>
+<h4 id="2">2. 连接并查看信道</h4>
 <p>电脑紧贴桥接器，或通过有线调制解调器接入。运行：</p>
 <pre><code class="language-lua">local afn = require(&quot;afn&quot;)
 
@@ -572,13 +631,13 @@ for _, channel in ipairs(afn.channels()) do
 end
 </code></pre>
 <p>预期能看到 <code>door factory.door</code>。<code>afn</code>、<code>bridge</code>、<code>channel</code> 都只是示例中的普通 Lua 变量名，可以换成别的名字。</p>
-<h3 id="3">3. 发送一秒信号</h3>
+<h4 id="3">3. 发送一秒信号</h4>
 <pre><code class="language-lua">local afn = require(&quot;afn&quot;)
 local result = afn.pulse(&quot;door&quot;) -- 默认强度 15、持续 20 tick
 assert(result.success, result.error)
 </code></pre>
 <p><code>pulse</code> 激活的是桥接器内已经存在的信道。该信道有有效主频，因此会发送 Create/AFN 无线信号；若主频为空，它仍会在桥接器内激活，但不会注册无线发送端。</p>
-<h3 id="4">4. 直接读写值</h3>
+<h4 id="4">4. 直接读写值</h4>
 <pre><code class="language-lua">local afn = require(&quot;afn&quot;)
 
 local before = assert(afn.value(&quot;door&quot;))
@@ -591,7 +650,7 @@ local after = assert(afn.value(&quot;door&quot;))
 print(&quot;after:&quot;, after.value)
 </code></pre>
 <p>普通覆盖不需要 revision。<code>set_value</code> 本身不等于激活；GUI 中另行配置的条件规则可能因值变化而激活。激活也不会自动创建值。</p>
-<h3 id="5">5. 设置主频和副频</h3>
+<h4 id="5">5. 设置主频和副频</h4>
 <pre><code class="language-lua">local afn = require(&quot;afn&quot;)
 
 assert(afn.set_primary_frequency(&quot;door&quot;, &quot;factory.door&quot;).success)
@@ -601,7 +660,8 @@ assert(afn.set_secondary(&quot;door&quot;, &quot;manual&quot;, &quot;factory.zon
 assert(afn.set_secondary(&quot;door&quot;, &quot;none&quot;).success)
 </code></pre>
 <p>副频模式有 <code>none</code>、<code>manual</code>、<code>auth</code>。<code>none</code> 清除副频，<code>manual</code> 写普通频率文本。当前拼接桥接器的鉴权板应由玩家在 GUI 的真实信道频率槽中配置；Lua 不能提交或重建 Owner、ACL、隐藏鉴权身份。<code>auth</code> 保留旧桥接器关联凭证语义；它不代表“在当前信道中新建鉴权板”，缺少旧凭证时不会获得有效鉴权无线链路。</p>
-<h2 id="_2">常用操作速查</h2>
+</details>
+<details class="lua-part" id="lua-section-2"><summary><h3 id="_2">常用操作</h3></summary>
 <p>以下代码都先执行 <code>local afn = require("afn")</code>。</p>
 <table>
 <thead>
@@ -677,8 +737,9 @@ assert(afn.set_secondary(&quot;door&quot;, &quot;none&quot;).success)
 </tr>
 </tbody>
 </table>
-<h2 id="revision">可选参数、变量和 revision</h2>
-<h3 id="lua">方括号不是 Lua 代码</h3>
+</details>
+<details class="lua-part" id="lua-section-3"><summary><h3 id="revision">可选参数与 revision</h3></summary>
+<h4 id="lua">方括号不是 Lua 代码</h4>
 <p>签名中的方括号表示可选：</p>
 <pre><code class="language-text">afn.set_value(channel, value[, revision[, bridge_name]])
 </code></pre>
@@ -687,7 +748,7 @@ assert(afn.set_secondary(&quot;door&quot;, &quot;none&quot;).success)
 afn.set_secondary(&quot;door&quot;, &quot;none&quot;, nil, &quot;left&quot;)
 </code></pre>
 <p><code>bridge_name</code> 是 CC 分配的外设名，例如 <code>left</code> 或有线网络上的名称；不是信道名、方块标题或主频。</p>
-<h3 id="oldcurrent"><code>old</code>、<code>current</code> 是什么</h3>
+<h4 id="oldcurrent"><code>old</code>、<code>current</code> 是什么</h4>
 <pre><code class="language-lua">local current = assert(afn.value(&quot;counter&quot;))
 </code></pre>
 <p><code>current</code> 只是作者自取的局部变量，保存返回表：</p>
@@ -699,7 +760,7 @@ afn.set_secondary(&quot;door&quot;, &quot;none&quot;, nil, &quot;left&quot;)
 }
 </code></pre>
 <p>它不是 AFN 关键字。换成 <code>old</code>、<code>data</code>、<code>counter_state</code> 都一样。</p>
-<h3 id="revision_1">revision 为什么通常可以省略</h3>
+<h4 id="revision_1">revision 为什么通常可以省略</h4>
 <p>只想把值改成指定内容时直接写：</p>
 <pre><code class="language-lua">local result = afn.set_value(&quot;notice&quot;, &quot;列车即将进站&quot;)
 assert(result.success, result.error)
@@ -715,8 +776,9 @@ else
 end
 </code></pre>
 <p>revision 是每台桥接器上的单调版本号。清除值也会推进 tombstone revision，因此“有值 → 无值 → 再有值”不会出现 ABA 误判。冲突后不要盲目循环提交，应重新读取并重新计算。</p>
-<h2 id="_3">统一信道和值</h2>
-<h3 id="_4">值的三种可写类型</h3>
+</details>
+<details class="lua-part" id="lua-section-4"><summary><h3 id="_3">信道值与屏幕模式</h3></summary>
+<h4 id="_4">值的三种可写类型</h4>
 <table>
 <thead>
 <tr>
@@ -758,7 +820,7 @@ local bad = afn.set_value(&quot;pose&quot;, {1, 2, 0/0})
 print(bad.success, bad.error) -- false invalid_information_value
 </code></pre>
 <p>空文本 <code>""</code> 是一个存在的文本值。只有 <code>clear_value</code> 才得到 <code>present=false</code>。旧存档中的 <code>coordinate/player</code> 可读取，但始终只读。</p>
-<h3 id="_5">无线携值边界</h3>
+<h4 id="_5">无线携值边界</h4>
 <ul>
 <li>AFN 桥接器 → AFN 桥接器：强度可以携带当前值快照。</li>
 <li>AFN 桥接器 → 普通 Create 接收器：只传强度，普通设备忽略值。</li>
@@ -767,10 +829,11 @@ print(bad.success, bad.error) -- false invalid_information_value
 <li>多来源强度取最大值；携值来源按强度和稳定来源 ID 选择唯一胜者。</li>
 <li>同 tick 写入优先级为玩家 &gt; CC:T &gt; Synaxis &gt; 无线。</li>
 </ul>
-<h3 id="_6">八种屏幕模式</h3>
+<h4 id="_6">八种屏幕模式</h4>
 <p><code>default</code>、<code>switch</code>、<code>bar</code>、<code>gauge</code>、<code>map</code>、<code>logistics</code>、<code>stock</code>、<code>dialogue</code> 分别对应文本、开关、柱状图、仪表盘、地图、物流、存量和对话。模式解释统一信道值，不限制存储类型；物流独立展示预先配置的物资组。对话使用寻呼机 JSON，支持文字与物品数量表情包、最新一条 / 历史列表及简单回复。非法值只视觉回退，不会因为切换视图覆写原始值。</p>
 <p>整数调节只影响屏幕触控，不影响 CC:T、Synaxis、无线或普通 GUI 写值。拼接桥接器使用矩形选区，不再轮播整屏信道；旧展示清单与选中项函数保留，新程序使用 <code>screen/set_screen</code>。</p>
-<h2 id="_7">电脑接入与频率保护</h2>
+</details>
+<details class="lua-part" id="lua-section-5"><summary><h3 id="_7">电脑接入与频率保护</h3></summary>
 <p>连接到桥接器外设的电脑可以读取、激活和配置信道。</p>
 <p>Lua 可以激活已配置的鉴权信道。改写、替换或移除鉴权板的请求返回 <code>frequency_board_permission_denied</code>。需要修改鉴权频率时，由有权限的玩家在游戏内编辑。旧 <code>auth</code> 副频保留给现有配置。</p>
 <p>服务器为已连接的电脑提供不可变读取快照。断开时清理该电脑的持续租约和临时发送。</p>
@@ -782,16 +845,17 @@ elseif not result_or_error.success then
   printError(result_or_error.error) -- 例如 unknown_channel
 end
 </code></pre>
-<h2 id="_8">通用返回表</h2>
-<h3 id="_9">动作结果</h3>
+</details>
+<details class="lua-part" id="lua-section-6"><summary><h3 id="_8">返回值</h3></summary>
+<h4 id="_9">动作结果</h4>
 <pre><code class="language-lua">{ success=boolean, error=string, active=boolean, strength=number }
 </code></pre>
 <p><code>set_value/clear_value</code> 还返回 <code>value_present/value_kind/value/revision</code>。成功时 <code>error=""</code>。</p>
-<h3 id="_10">配置结果</h3>
+<h4 id="_10">配置结果</h4>
 <pre><code class="language-lua">{ success=boolean, error=string, channel=table|nil }
 </code></pre>
 <p>成功新建/修改时 <code>channel</code> 是最新完整快照；成功删除时为 <code>nil</code>。失败不会部分修改。</p>
-<h3 id="v2">完整快照 v2</h3>
+<h4 id="v2">完整快照 v2</h4>
 <p><code>channels/get</code> 的主要字段：</p>
 <table>
 <thead>
@@ -845,7 +909,8 @@ end
 </table>
 <p>兼容字段 <code>type/subtype/value/attach_auth/revision</code> 仍保留：主频非空或值不存在时投影为 <code>type="frequency"</code>；否则投影为 <code>type="information"</code>。该投影无法表达“同时有主频和值”，新代码应使用 v2 字段。</p>
 <p>信道没有启用/禁用状态，创建后始终可被红石、CC:T 与 Synaxis 激活并发送。<code>receive_enabled=false</code> 仅表示“仅发送”，不会接收 Create 无线入站；<code>true</code> 表示“允许发送和接收”。展示同样是显式配置：新信道默认展示，是否激活不会自动改变展示清单。</p>
-<h2 id="lua_1">精确 Lua 函数索引</h2>
+</details>
+<details class="lua-part" id="lua-section-7"><summary><h3 id="lua_1">Lua 函数索引</h3></summary>
 <ul>
 <li>拼接屏幕：<a href="#fn-screen">screen</a> · <a href="#fn-screen-config">set_screen</a> · <a href="#fn-channel-display">display</a> · <a href="#fn-channel-display-config">set_display</a></li>
 <li>发现与读取：<a href="#fn-find">find</a> · <a href="#fn-channels">channels</a> · <a href="#fn-active">active</a> · <a href="#fn-display-channels">display_channels</a> · <a href="#fn-get">get</a> · <a href="#fn-state">state</a> · <a href="#fn-value">value</a> · <a href="#fn-channel-value">channel_value</a> · <a href="#fn-information">information</a> · <a href="#fn-frequency">frequency</a> · <a href="#fn-last-error">last_error</a></li>
@@ -857,8 +922,7 @@ end
 <li>Synaxis 与红石：<a href="#fn-set-synaxis-activation">set_synaxis_activation</a> · <a href="#fn-set-synaxis-receive">set_synaxis_receive</a> · <a href="#fn-set-synaxis-publish">set_synaxis_publish</a> · <a href="#fn-bind-redstone">bind_redstone</a> · <a href="#fn-unbind-redstone">unbind_redstone</a></li>
 <li>临时发送：<a href="#fn-transmit-temporary">transmit_temporary</a> · <a href="#fn-pulse-temporary">pulse_temporary</a> · <a href="#fn-clear-temporary">clear_temporary</a> · <a href="#fn-clear-temporary-all">clear_temporary_all</a></li>
 </ul>
-<p><a id="fn-find"></a></p>
-<h3 id="afnfind"><code>afn.find</code></h3>
+<details class="lua-call" id="fn-find"><summary><h4 id="afnfind"><code>afn.find</code></h4></summary>
 <pre><code class="language-text">afn.find([bridge_name]) -&gt; raw_bridge, resolved_name
 </code></pre>
 <p>发现 <code>afn_bridge</code> 外设；不传名称时取找到的第一台。</p>
@@ -870,8 +934,8 @@ print(name, type(raw))
 local ok, err = pcall(afn.find, &quot;left&quot;)
 if not ok then printError(err) end
 </code></pre>
-<p><a id="fn-channels"></a></p>
-<h3 id="afnchannels"><code>afn.channels</code></h3>
+</details>
+<details class="lua-call" id="fn-channels"><summary><h4 id="afnchannels"><code>afn.channels</code></h4></summary>
 <pre><code class="language-text">afn.channels([bridge_name]) -&gt; channel_snapshot[]
 </code></pre>
 <p>返回配置顺序中的全部完整快照。</p>
@@ -881,8 +945,8 @@ for _, c in ipairs(afn.channels()) do print(c.name, c.primary_frequency) end
 local ok, err = pcall(afn.channels)
 if not ok then printError(err) end
 </code></pre>
-<p><a id="fn-active"></a></p>
-<h3 id="afnactive"><code>afn.active</code></h3>
+</details>
+<details class="lua-call" id="fn-active"><summary><h4 id="afnactive"><code>afn.active</code></h4></summary>
 <pre><code class="language-text">afn.active([bridge_name]) -&gt; string[]
 </code></pre>
 <p>返回有效强度大于 0 的信道名，包括本地与无线入站激活。</p>
@@ -893,8 +957,8 @@ for _, name in ipairs(afn.active()) do print(&quot;active&quot;, name) end
 local ok, err = pcall(afn.active, &quot;missing&quot;)
 if not ok then printError(err) end
 </code></pre>
-<p><a id="fn-display-channels"></a></p>
-<h3 id="afndisplay_channels"><code>afn.display_channels</code></h3>
+</details>
+<details class="lua-call" id="fn-display-channels"><summary><h4 id="afndisplay_channels"><code>afn.display_channels</code></h4></summary>
 <pre><code class="language-text">afn.display_channels([bridge_name]) -&gt; string[]
 </code></pre>
 <p>返回当前有效展示清单。旧屏幕使用其顺序，新拼接屏幕的位置由 <code>screen().placements</code> 决定。</p>
@@ -905,8 +969,8 @@ print(textutils.serialize(afn.display_channels()))
 local ok, err = pcall(afn.display_channels, 123)
 if not ok then printError(err) end
 </code></pre>
-<p><a id="fn-get"></a></p>
-<h3 id="afnget"><code>afn.get</code></h3>
+</details>
+<details class="lua-call" id="fn-get"><summary><h4 id="afnget"><code>afn.get</code></h4></summary>
 <pre><code class="language-text">afn.get(channel[, bridge_name]) -&gt; channel_snapshot|nil
 </code></pre>
 <p>返回一条完整快照；未知名称返回 <code>nil</code>。</p>
@@ -917,8 +981,8 @@ print(c.primary_frequency, c.value_present)
 -- 失败结果：未知信道不是异常
 assert(afn.get(&quot;missing&quot;) == nil)
 </code></pre>
-<p><a id="fn-state"></a></p>
-<h3 id="afnstate"><code>afn.state</code></h3>
+</details>
+<details class="lua-call" id="fn-state"><summary><h4 id="afnstate"><code>afn.state</code></h4></summary>
 <pre><code class="language-text">afn.state(channel[, bridge_name]) -&gt; table|nil
 </code></pre>
 <p>返回 <code>{receive_enabled,active,strength,displayed,type,subtype,value_present,value_kind,revision}</code>。<code>receive_enabled=false</code> 表示仅发送；<code>type/subtype</code> 是旧投影；未知信道返回 <code>nil</code>。</p>
@@ -930,8 +994,8 @@ print(s.active, s.strength, s.value_present)
 local ok, err = pcall(afn.state, &quot;door&quot;)
 if not ok then printError(err) end
 </code></pre>
-<p><a id="fn-value"></a></p>
-<h3 id="afnvalue"><code>afn.value</code></h3>
+</details>
+<details class="lua-call" id="fn-value"><summary><h4 id="afnvalue"><code>afn.value</code></h4></summary>
 <pre><code class="language-text">afn.value(channel[, bridge_name]) -&gt; {present,kind,value,revision}|nil
 </code></pre>
 <p>未知信道返回 <code>nil</code>；已知但无值返回 <code>{present=false,kind="",value="",revision=tombstone}</code>。</p>
@@ -942,8 +1006,8 @@ if v.present then print(v.kind, textutils.serialize(v.value)) else print(&quot;�
 -- 失败结果：未知信道
 assert(afn.value(&quot;missing&quot;) == nil)
 </code></pre>
-<p><a id="fn-channel-value"></a></p>
-<h3 id="afnchannel_value"><code>afn.channel_value</code></h3>
+</details>
+<details class="lua-call" id="fn-channel-value"><summary><h4 id="afnchannel_value"><code>afn.channel_value</code></h4></summary>
 <p><code>afn.value</code> 的完全别名，参数与返回值相同。</p>
 <pre><code class="language-lua">-- 成功
 local v = assert(afn.channel_value(&quot;door&quot;))
@@ -953,8 +1017,8 @@ print(v.revision)
 local ok, err = pcall(afn.channel_value, &quot;door&quot;, &quot;missing_bridge&quot;)
 if not ok then printError(err) end
 </code></pre>
-<p><a id="fn-information"></a></p>
-<h3 id="afninformation"><code>afn.information</code>（兼容）</h3>
+</details>
+<details class="lua-call" id="fn-information"><summary><h4 id="afninformation"><code>afn.information</code>（兼容）</h4></summary>
 <pre><code class="language-text">afn.information(channel[, bridge_name]) -&gt; {value,subtype,revision}|nil
 </code></pre>
 <p><code>afn.information</code> 是统一值的兼容读取接口：值存在时返回，不检查旧 <code>type</code>；无值或未知信道返回 <code>nil</code>。新代码使用 <code>afn.value</code> 区分未知信道与已知无值。</p>
@@ -965,8 +1029,8 @@ print(info.subtype, info.value)
 -- 失败结果：无值时 nil
 if afn.information(&quot;value_less&quot;) == nil then print(&quot;没有值&quot;) end
 </code></pre>
-<p><a id="fn-frequency"></a></p>
-<h3 id="afnfrequency"><code>afn.frequency</code></h3>
+</details>
+<details class="lua-call" id="fn-frequency"><summary><h4 id="afnfrequency"><code>afn.frequency</code></h4></summary>
 <pre><code class="language-text">afn.frequency(channel[, bridge_name]) -&gt; {primary,secondary_mode,secondary_frequency,attach_auth}|nil
 </code></pre>
 <p><code>attach_auth</code> 是 <code>secondary_mode=="auth"</code> 的兼容布尔投影。</p>
@@ -977,8 +1041,8 @@ print(f.primary, f.secondary_mode)
 -- 失败结果
 assert(afn.frequency(&quot;missing&quot;) == nil)
 </code></pre>
-<p><a id="fn-last-error"></a></p>
-<h3 id="afnlast_error"><code>afn.last_error</code></h3>
+</details>
+<details class="lua-call" id="fn-last-error"><summary><h4 id="afnlast_error"><code>afn.last_error</code></h4></summary>
 <pre><code class="language-text">afn.last_error(channel[, bridge_name]) -&gt; string|nil
 </code></pre>
 <p>返回最近无线错误，例如 <code>invalid_frequency_or_auth</code>、<code>wireless_unavailable</code>；无错误或未知信道返回 <code>nil</code>。</p>
@@ -989,8 +1053,8 @@ if err then printError(err) end
 local ok, err2 = pcall(afn.last_error, &quot;door&quot;)
 if not ok then printError(err2) end
 </code></pre>
-<p><a id="fn-get-display-channel"></a></p>
-<h3 id="afnget_display_channel"><code>afn.get_display_channel</code></h3>
+</details>
+<details class="lua-call" id="fn-get-display-channel"><summary><h4 id="afnget_display_channel"><code>afn.get_display_channel</code></h4></summary>
 <pre><code class="language-text">afn.get_display_channel([bridge_name]) -&gt; string|nil
 </code></pre>
 <p>返回旧选中项模型的当前信道；列表为空时 <code>nil</code>。</p>
@@ -1001,8 +1065,8 @@ print(afn.get_display_channel() or &quot;standby&quot;)
 local ok, err = pcall(afn.get_display_channel, &quot;missing&quot;)
 if not ok then printError(err) end
 </code></pre>
-<p><a id="fn-set-display-channel"></a></p>
-<h3 id="afnset_display_channel"><code>afn.set_display_channel</code></h3>
+</details>
+<details class="lua-call" id="fn-set-display-channel"><summary><h4 id="afnset_display_channel"><code>afn.set_display_channel</code></h4></summary>
 <pre><code class="language-text">afn.set_display_channel(channel[, bridge_name]) -&gt; boolean
 </code></pre>
 <p>选择当前展示列表中的信道；不激活、不改值。</p>
@@ -1012,8 +1076,8 @@ assert(afn.set_display_channel(&quot;door&quot;))
 -- 失败结果：不在展示列表
 assert(not afn.set_display_channel(&quot;hidden&quot;))
 </code></pre>
-<p><a id="fn-next-display-channel"></a></p>
-<h3 id="afnnext_display_channel"><code>afn.next_display_channel</code></h3>
+</details>
+<details class="lua-call" id="fn-next-display-channel"><summary><h4 id="afnnext_display_channel"><code>afn.next_display_channel</code></h4></summary>
 <pre><code class="language-text">afn.next_display_channel([bridge_name]) -&gt; string|nil
 </code></pre>
 <p>切换下一项并返回名称；空列表返回 <code>nil</code>。</p>
@@ -1024,8 +1088,8 @@ print(afn.next_display_channel() or &quot;standby&quot;)
 local ok, err = pcall(afn.next_display_channel, false)
 if not ok then printError(err) end
 </code></pre>
-<p><a id="fn-previous-display-channel"></a></p>
-<h3 id="afnprevious_display_channel"><code>afn.previous_display_channel</code></h3>
+</details>
+<details class="lua-call" id="fn-previous-display-channel"><summary><h4 id="afnprevious_display_channel"><code>afn.previous_display_channel</code></h4></summary>
 <pre><code class="language-text">afn.previous_display_channel([bridge_name]) -&gt; string|nil
 </code></pre>
 <p>切换上一项并返回名称；空列表返回 <code>nil</code>。</p>
@@ -1036,8 +1100,8 @@ print(afn.previous_display_channel() or &quot;standby&quot;)
 local ok, err = pcall(afn.previous_display_channel, &quot;missing&quot;)
 if not ok then printError(err) end
 </code></pre>
-<p><a id="fn-set"></a></p>
-<h3 id="afnset"><code>afn.set</code></h3>
+</details>
+<details class="lua-call" id="fn-set"><summary><h4 id="afnset"><code>afn.set</code></h4></summary>
 <pre><code class="language-text">afn.set(channel[, strength[, bridge_name]]) -&gt; action_result
 </code></pre>
 <p>为当前 ComputerID 建立/替换持续激活租约。强度 1～15，默认 15。</p>
@@ -1049,8 +1113,8 @@ assert(r.success, r.error)
 local bad = afn.set(&quot;missing&quot;, 15)
 print(bad.success, bad.error) -- false unknown_channel
 </code></pre>
-<p><a id="fn-pulse"></a></p>
-<h3 id="afnpulse"><code>afn.pulse</code></h3>
+</details>
+<details class="lua-call" id="fn-pulse"><summary><h4 id="afnpulse"><code>afn.pulse</code></h4></summary>
 <pre><code class="language-text">afn.pulse(channel[, strength[, ticks[, bridge_name]]]) -&gt; action_result
 </code></pre>
 <p>建立 1～1200 tick 定时租约。默认 15 强度、20 tick。</p>
@@ -1061,8 +1125,8 @@ assert(afn.pulse(&quot;bell&quot;, 15, 40).success)
 local ok, err = pcall(afn.pulse, &quot;bell&quot;, 15, 1201)
 if not ok then printError(err) end
 </code></pre>
-<p><a id="fn-toggle"></a></p>
-<h3 id="afntoggle"><code>afn.toggle</code></h3>
+</details>
+<details class="lua-call" id="fn-toggle"><summary><h4 id="afntoggle"><code>afn.toggle</code></h4></summary>
 <pre><code class="language-text">afn.toggle(channel[, strength[, bridge_name]]) -&gt; action_result
 </code></pre>
 <p>只切换当前 ComputerID 的持续租约，不清其他电脑、红石、Synaxis 或无线来源。</p>
@@ -1074,8 +1138,8 @@ print(r.success, r.active)
 local bad = afn.toggle(&quot;missing&quot;, 8)
 print(bad.error) -- unknown_channel
 </code></pre>
-<p><a id="fn-clear"></a></p>
-<h3 id="afnclear"><code>afn.clear</code></h3>
+</details>
+<details class="lua-call" id="fn-clear"><summary><h4 id="afnclear"><code>afn.clear</code></h4></summary>
 <pre><code class="language-text">afn.clear(channel[, bridge_name]) -&gt; action_result
 </code></pre>
 <p>清除当前 ComputerID 在该信道的租约。</p>
@@ -1086,8 +1150,8 @@ assert(afn.clear(&quot;door&quot;).success)
 local bad = afn.clear(&quot;missing&quot;)
 print(bad.error) -- unknown_channel
 </code></pre>
-<p><a id="fn-clear-all"></a></p>
-<h3 id="afnclear_all"><code>afn.clear_all</code></h3>
+</details>
+<details class="lua-call" id="fn-clear-all"><summary><h4 id="afnclear_all"><code>afn.clear_all</code></h4></summary>
 <pre><code class="language-text">afn.clear_all(channel[, bridge_name]) -&gt; action_result
 </code></pre>
 <p>清除目标信道的全部运行来源。</p>
@@ -1097,8 +1161,8 @@ assert(afn.clear_all(&quot;emergency&quot;).success)
 local ok, err = pcall(afn.clear_all, &quot;emergency&quot;)
 if not ok then printError(err) end
 </code></pre>
-<p><a id="fn-set-value"></a></p>
-<h3 id="afnset_value"><code>afn.set_value</code></h3>
+</details>
+<details class="lua-call" id="fn-set-value"><summary><h4 id="afnset_value"><code>afn.set_value</code></h4></summary>
 <pre><code class="language-text">afn.set_value(channel, value[, expected_revision[, bridge_name]]) -&gt; value_action_result
 </code></pre>
 <p>按 Lua 类型写入/替换统一值，可从无值直接创建；不激活。<code>expected_revision</code> 可省略。</p>
@@ -1111,8 +1175,8 @@ print(r.value_kind, r.revision)
 local bad = afn.set_value(&quot;door&quot;, {[1]=1, [3]=3})
 print(bad.success, bad.error) -- false invalid_information_value
 </code></pre>
-<p><a id="fn-set-channel-value"></a></p>
-<h3 id="afnset_channel_value"><code>afn.set_channel_value</code></h3>
+</details>
+<details class="lua-call" id="fn-set-channel-value"><summary><h4 id="afnset_channel_value"><code>afn.set_channel_value</code></h4></summary>
 <p><code>afn.set_value</code> 的完全别名。</p>
 <pre><code class="language-lua">-- 成功
 assert(afn.set_channel_value(&quot;door&quot;, true).success)
@@ -1121,8 +1185,8 @@ assert(afn.set_channel_value(&quot;door&quot;, true).success)
 local bad = afn.set_channel_value(&quot;door&quot;, false, -1)
 print(bad.success, bad.error) -- false revision_conflict
 </code></pre>
-<p><a id="fn-set-information"></a></p>
-<h3 id="afnset_information"><code>afn.set_information</code>（兼容）</h3>
+</details>
+<details class="lua-call" id="fn-set-information"><summary><h4 id="afnset_information"><code>afn.set_information</code>（兼容）</h4></summary>
 <pre><code class="language-text">afn.set_information(channel, value[, expected_revision[, bridge_name]]) -&gt; action_result
 </code></pre>
 <p><code>afn.set_information</code> 是统一值的兼容写入接口，可从无值创建；语义与 <code>set_value</code> 相同，但兼容 raw 方法只返回基础动作字段。新代码使用 <code>set_value</code> 获取值与 revision 字段。</p>
@@ -1133,8 +1197,8 @@ assert(afn.set_information(&quot;door&quot;, &quot;OPEN&quot;).success)
 local bad = afn.set_information(&quot;door&quot;, 0/0)
 print(bad.success, bad.error) -- false invalid_information_value
 </code></pre>
-<p><a id="fn-clear-value"></a></p>
-<h3 id="afnclear_value"><code>afn.clear_value</code></h3>
+</details>
+<details class="lua-call" id="fn-clear-value"><summary><h4 id="afnclear_value"><code>afn.clear_value</code></h4></summary>
 <pre><code class="language-text">afn.clear_value(channel[, expected_revision[, bridge_name]]) -&gt; value_action_result
 </code></pre>
 <p>清为“无值”，并在值实际存在时推进 tombstone revision；不停止激活。</p>
@@ -1146,8 +1210,8 @@ assert(r.success and not r.value_present, r.error)
 local bad = afn.clear_value(&quot;door&quot;, -1)
 print(bad.success, bad.error) -- false revision_conflict
 </code></pre>
-<p><a id="fn-clear-channel-value"></a></p>
-<h3 id="afnclear_channel_value"><code>afn.clear_channel_value</code></h3>
+</details>
+<details class="lua-call" id="fn-clear-channel-value"><summary><h4 id="afnclear_channel_value"><code>afn.clear_channel_value</code></h4></summary>
 <p><code>afn.clear_value</code> 的完全别名。</p>
 <pre><code class="language-lua">-- 成功
 assert(afn.clear_channel_value(&quot;door&quot;).success)
@@ -1156,8 +1220,8 @@ assert(afn.clear_channel_value(&quot;door&quot;).success)
 local bad = afn.clear_channel_value(&quot;missing&quot;)
 print(bad.error) -- unknown_channel
 </code></pre>
-<p><a id="fn-set-primary-frequency"></a></p>
-<h3 id="afnset_primary_frequency"><code>afn.set_primary_frequency</code></h3>
+</details>
+<details class="lua-call" id="fn-set-primary-frequency"><summary><h4 id="afnset_primary_frequency"><code>afn.set_primary_frequency</code></h4></summary>
 <pre><code class="language-text">afn.set_primary_frequency(channel, frequency[, bridge_name]) -&gt; configuration_result
 </code></pre>
 <p>设置主频；空字符串合法，表示清除主频并退出无线网络，不清值和本地配置。</p>
@@ -1168,8 +1232,8 @@ assert(afn.set_primary_frequency(&quot;door&quot;, &quot;factory.door.*&quot;).s
 local bad = afn.set_primary_frequency(&quot;door&quot;, &quot;broken.[&quot;)
 print(bad.success, bad.error) -- false invalid_frequency
 </code></pre>
-<p><a id="fn-set-secondary"></a></p>
-<h3 id="afnset_secondary"><code>afn.set_secondary</code></h3>
+</details>
+<details class="lua-call" id="fn-set-secondary"><summary><h4 id="afnset_secondary"><code>afn.set_secondary</code></h4></summary>
 <pre><code class="language-text">afn.set_secondary(channel, mode[, frequency[, bridge_name]]) -&gt; configuration_result
 </code></pre>
 <p><code>mode</code> 为 <code>none/manual/auth</code>。<code>manual</code> 必须提供有效频段；其他模式忽略频段。<code>auth</code> 仅关联旧设备凭证，不能创建鉴权板或改用任意信道的身份；当前真实鉴权板在 GUI 配置。指定命名桥接器而省略频段时用 <code>nil</code> 占位。</p>
@@ -1181,8 +1245,8 @@ assert(afn.set_secondary(&quot;door&quot;, &quot;none&quot;).success)
 local bad = afn.set_secondary(&quot;door&quot;, &quot;manual&quot;)
 print(bad.success, bad.error) -- false invalid_secondary
 </code></pre>
-<p><a id="fn-set-channel-displayed"></a></p>
-<h3 id="afnset_channel_displayed"><code>afn.set_channel_displayed</code></h3>
+</details>
+<details class="lua-call" id="fn-set-channel-displayed"><summary><h4 id="afnset_channel_displayed"><code>afn.set_channel_displayed</code></h4></summary>
 <pre><code class="language-text">afn.set_channel_displayed(channel, displayed[, bridge_name]) -&gt; boolean
 </code></pre>
 <p>修改一条信道的展示标记；目标必须存在。激活状态不会自动改变展示标记。</p>
@@ -1192,8 +1256,8 @@ assert(afn.set_channel_displayed(&quot;door&quot;, true))
 -- 失败结果
 assert(not afn.set_channel_displayed(&quot;missing&quot;, true))
 </code></pre>
-<p><a id="fn-set-display-channels"></a></p>
-<h3 id="afnset_display_channels"><code>afn.set_display_channels</code></h3>
+</details>
+<details class="lua-call" id="fn-set-display-channels"><summary><h4 id="afnset_display_channels"><code>afn.set_display_channels</code></h4></summary>
 <pre><code class="language-text">afn.set_display_channels(channel_names[, bridge_name]) -&gt; boolean
 </code></pre>
 <p>原子替换展示清单和顺序。参数必须是无重复、全部存在的连续字符串数组；空数组合法。未列入的信道不会显示，即使正在激活也不会自动加入。</p>
@@ -1203,8 +1267,8 @@ assert(afn.set_display_channels({&quot;door&quot;, &quot;notice&quot;, &quot;boi
 -- 失败结果：重复名称，旧清单保留
 assert(not afn.set_display_channels({&quot;door&quot;, &quot;door&quot;}))
 </code></pre>
-<p><a id="fn-create-channel"></a></p>
-<h3 id="afncreate_channel"><code>afn.create_channel</code></h3>
+</details>
+<details class="lua-call" id="fn-create-channel"><summary><h4 id="afncreate_channel"><code>afn.create_channel</code></h4></summary>
 <pre><code class="language-text">afn.create_channel(definition[, bridge_name]) -&gt; configuration_result
 </code></pre>
 <p>推荐使用 v2 字段，不填写旧 <code>type</code>：</p>
@@ -1285,8 +1349,8 @@ local bad = afn.create_channel({
 print(bad.success, bad.error)
 </code></pre>
 <p>旧字段 <code>type/frequency/subtype/value/attach_auth</code> 仍可读入，供旧程序迁移；不要与含义不同的 v2 字段同时提交，冲突会抛出 Lua 参数错误。</p>
-<p><a id="fn-update-channel"></a></p>
-<h3 id="afnupdate_channel"><code>afn.update_channel</code></h3>
+</details>
+<details class="lua-call" id="fn-update-channel"><summary><h4 id="afnupdate_channel"><code>afn.update_channel</code></h4></summary>
 <pre><code class="language-text">afn.update_channel(channel, changes[, bridge_name]) -&gt; configuration_result
 </code></pre>
 <p>原子更新给出的字段，缺失字段保持不变。推荐字段为 <code>name/primary_frequency/secondary_mode/secondary_frequency/value_present/value_kind/channel_value/receive_enabled/displayed</code>。<code>receive_enabled=false</code> 只关闭无线入站，不会禁用信道或停止本地发送。清除值应只给 <code>value_present=false</code>；并发敏感的值修改应改用 <code>set_value</code>。</p>
@@ -1305,8 +1369,8 @@ local bad = afn.update_channel(&quot;yard_door&quot;, {
 })
 print(bad.success, bad.error)
 </code></pre>
-<p><a id="fn-remove-channel"></a></p>
-<h3 id="afnremove_channel"><code>afn.remove_channel</code></h3>
+</details>
+<details class="lua-call" id="fn-remove-channel"><summary><h4 id="afnremove_channel"><code>afn.remove_channel</code></h4></summary>
 <pre><code class="language-text">afn.remove_channel(channel[, bridge_name]) -&gt; configuration_result
 </code></pre>
 <p>删除持久信道，并清理其租约、无线 actor 与 Synaxis endpoint。成功时 <code>channel=nil</code>。</p>
@@ -1318,8 +1382,8 @@ assert(r.success and r.channel == nil, r.error)
 local bad = afn.remove_channel(&quot;missing&quot;)
 print(bad.error) -- unknown_channel
 </code></pre>
-<p><a id="fn-set-channel-type"></a></p>
-<h3 id="afnset_channel_type"><code>afn.set_channel_type</code>（弃用兼容）</h3>
+</details>
+<details class="lua-call" id="fn-set-channel-type"><summary><h4 id="afnset_channel_type"><code>afn.set_channel_type</code>（弃用兼容）</h4></summary>
 <pre><code class="language-text">afn.set_channel_type(channel, legacy_type[, replacement[, bridge_name]])
   -&gt; configuration_result
 </code></pre>
@@ -1337,8 +1401,8 @@ assert(r.success, r.error)
 local bad = afn.set_channel_type(&quot;value_only&quot;, &quot;frequency&quot;)
 print(bad.success, bad.error)
 </code></pre>
-<p><a id="fn-set-information-subtype"></a></p>
-<h3 id="afnset_information_subtype"><code>afn.set_information_subtype</code>（弃用兼容）</h3>
+</details>
+<details class="lua-call" id="fn-set-information-subtype"><summary><h4 id="afnset_information_subtype"><code>afn.set_information_subtype</code>（弃用兼容）</h4></summary>
 <pre><code class="language-text">afn.set_information_subtype(channel, subtype[, replacement[, bridge_name]])
   -&gt; configuration_result
 </code></pre>
@@ -1350,8 +1414,8 @@ assert(afn.set_information_subtype(&quot;door&quot;, &quot;boolean&quot;, true).
 local bad = afn.set_information_subtype(&quot;door&quot;, &quot;coordinate&quot;, {0, 64, 0})
 print(bad.success, bad.error) -- information_subtype_read_only
 </code></pre>
-<p><a id="fn-set-synaxis-activation"></a></p>
-<h3 id="afnset_synaxis_activation"><code>afn.set_synaxis_activation</code></h3>
+</details>
+<details class="lua-call" id="fn-set-synaxis-activation"><summary><h4 id="afnset_synaxis_activation"><code>afn.set_synaxis_activation</code></h4></summary>
 <pre><code class="language-text">afn.set_synaxis_activation(channel, enabled[, format[, x, y[, bridge_name]]])
   -&gt; configuration_result
 </code></pre>
@@ -1364,8 +1428,8 @@ assert(r.success, r.error)
 local bad = afn.set_synaxis_activation(&quot;door&quot;, true, &quot;vec3&quot;)
 print(bad.success, bad.error) -- unsupported_synaxis_activation_format
 </code></pre>
-<p><a id="fn-set-synaxis-receive"></a></p>
-<h3 id="afnset_synaxis_receive"><code>afn.set_synaxis_receive</code></h3>
+</details>
+<details class="lua-call" id="fn-set-synaxis-receive"><summary><h4 id="afnset_synaxis_receive"><code>afn.set_synaxis_receive</code></h4></summary>
 <pre><code class="language-text">afn.set_synaxis_receive(channel, enabled[, format[, x, y[, bridge_name]]])
   -&gt; configuration_result
 </code></pre>
@@ -1377,8 +1441,8 @@ assert(afn.set_synaxis_receive(&quot;pose&quot;, true, &quot;vec3&quot;, 20, 70)
 local bad = afn.set_synaxis_receive(&quot;pose&quot;, true, &quot;vec3&quot;, 200, 70)
 print(bad.success, bad.error) -- invalid_synaxis_position
 </code></pre>
-<p><a id="fn-set-synaxis-publish"></a></p>
-<h3 id="afnset_synaxis_publish"><code>afn.set_synaxis_publish</code></h3>
+</details>
+<details class="lua-call" id="fn-set-synaxis-publish"><summary><h4 id="afnset_synaxis_publish"><code>afn.set_synaxis_publish</code></h4></summary>
 <pre><code class="language-text">afn.set_synaxis_publish(channel, enabled[, format[, x, y[, bridge_name]]])
   -&gt; configuration_result
 </code></pre>
@@ -1391,8 +1455,8 @@ local bad = afn.set_synaxis_publish(&quot;pose&quot;, true, &quot;pose&quot;)
 print(bad.success, bad.error) -- unsupported_synaxis_format
 </code></pre>
 <p>全桥三个方向合计最多开放 32 个 Synaxis 端口。只开放值输入/输出不算激活；只有激活口收到有效 Real/Boolean 才建立 Synaxis 激活租约。</p>
-<p><a id="fn-bind-redstone"></a></p>
-<h3 id="afnbind_redstone"><code>afn.bind_redstone</code></h3>
+</details>
+<details class="lua-call" id="fn-bind-redstone"><summary><h4 id="afnbind_redstone"><code>afn.bind_redstone</code></h4></summary>
 <pre><code class="language-text">afn.bind_redstone(channel, side, strength[, bridge_name])
   -&gt; configuration_result
 </code></pre>
@@ -1404,8 +1468,8 @@ assert(afn.bind_redstone(&quot;door&quot;, &quot;all&quot;, &quot;all&quot;).suc
 local bad = afn.bind_redstone(&quot;door&quot;, &quot;north&quot;, 15)
 print(bad.success, bad.error) -- invalid_redstone_binding
 </code></pre>
-<p><a id="fn-unbind-redstone"></a></p>
-<h3 id="afnunbind_redstone"><code>afn.unbind_redstone</code></h3>
+</details>
+<details class="lua-call" id="fn-unbind-redstone"><summary><h4 id="afnunbind_redstone"><code>afn.unbind_redstone</code></h4></summary>
 <pre><code class="language-text">afn.unbind_redstone(channel, side[, bridge_name]) -&gt; configuration_result
 </code></pre>
 <p>删除这个<strong>精确 side 选择器</strong>下的所有强度行。<code>"all"</code> 只删除全向行，不会删除六个具体方向。</p>
@@ -1416,8 +1480,8 @@ assert(afn.unbind_redstone(&quot;door&quot;, &quot;front&quot;).success)
 local bad = afn.unbind_redstone(&quot;door&quot;, &quot;north&quot;)
 print(bad.success, bad.error) -- invalid_redstone_binding
 </code></pre>
-<p><a id="fn-transmit-temporary"></a></p>
-<h3 id="afntransmit_temporary"><code>afn.transmit_temporary</code></h3>
+</details>
+<details class="lua-call" id="fn-transmit-temporary"><summary><h4 id="afntransmit_temporary"><code>afn.transmit_temporary</code></h4></summary>
 <pre><code class="language-text">afn.transmit_temporary(frequency[, strength[, attach_auth[, bridge_name]]])
   -&gt; {success,error,active,strength,handle}
 </code></pre>
@@ -1431,8 +1495,8 @@ print(tx.handle)
 local bad = afn.transmit_temporary(&quot;broken.[&quot;)
 print(bad.success, bad.error)
 </code></pre>
-<p><a id="fn-pulse-temporary"></a></p>
-<h3 id="afnpulse_temporary"><code>afn.pulse_temporary</code></h3>
+</details>
+<details class="lua-call" id="fn-pulse-temporary"><summary><h4 id="afnpulse_temporary"><code>afn.pulse_temporary</code></h4></summary>
 <pre><code class="language-text">afn.pulse_temporary(frequency[, strength[, ticks[, attach_auth[, bridge_name]]]])
   -&gt; {success,error,active,strength,handle}
 </code></pre>
@@ -1445,8 +1509,8 @@ assert(tx.success, tx.error)
 local ok, err = pcall(afn.pulse_temporary, &quot;station.bell&quot;, 15, 1201)
 if not ok then printError(err) end
 </code></pre>
-<p><a id="fn-clear-temporary"></a></p>
-<h3 id="afnclear_temporary"><code>afn.clear_temporary</code></h3>
+</details>
+<details class="lua-call" id="fn-clear-temporary"><summary><h4 id="afnclear_temporary"><code>afn.clear_temporary</code></h4></summary>
 <pre><code class="language-text">afn.clear_temporary(handle[, bridge_name]) -&gt; action_result
 </code></pre>
 <p>停止当前 ComputerID 拥有的一个临时发送。</p>
@@ -1458,8 +1522,8 @@ assert(afn.clear_temporary(tx.handle).success)
 local bad = afn.clear_temporary(&quot;missing-handle&quot;)
 print(bad.success, bad.error) -- unknown_temporary_handle
 </code></pre>
-<p><a id="fn-clear-temporary-all"></a></p>
-<h3 id="afnclear_temporary_all"><code>afn.clear_temporary_all</code></h3>
+</details>
+<details class="lua-call" id="fn-clear-temporary-all"><summary><h4 id="afnclear_temporary_all"><code>afn.clear_temporary_all</code></h4></summary>
 <pre><code class="language-text">afn.clear_temporary_all([bridge_name]) -&gt; integer
 </code></pre>
 <p>停止当前 ComputerID 的全部临时发送，返回删除数量。</p>
@@ -1469,13 +1533,14 @@ print(&quot;removed&quot;, afn.clear_temporary_all())
 local ok, err = pcall(afn.clear_temporary_all)
 if not ok then printError(err) end
 </code></pre>
-<h2 id="_11">拼接屏幕与交互配置</h2>
+</details>
+</details>
+<details class="lua-part" id="lua-section-8"><summary><h3 id="_11">拼接屏幕与交互配置</h3></summary>
 <p>当前使用可横纵拼接的桥接器屏幕，不需要旧大型 CRT 设备。先在 GUI 建立信道或用 <code>create_channel</code> 创建，然后配置选区和显示。布局 API 使用方块单位；单个选区没有旧的 4×4 上限，但须位于实际屏幕矩形内，且不能与其他选区重叠。</p>
-<p><a id="fn-screen"></a></p>
-<h3 id="afnscreenbridge_name-raw-getscreen"><code>afn.screen([bridge_name])</code> / raw <code>getScreen()</code></h3>
+<details class="lua-call" id="fn-screen"><summary><h4 id="afnscreenbridge_name-raw-getscreen"><code>afn.screen([bridge_name])</code> / raw <code>getScreen()</code></h4></summary>
 <p>返回 <code>{adaptive,width,height,enabled,interaction_locked,revision,placements}</code>；<code>width/height</code> 是整屏方块数，<code>revision</code> 是配置版本，不是值版本。每个选区包含 <code>{channel,channel_id,x,y,width,height}</code>，坐标从左上角 <code>0,0</code> 起算。</p>
-<p><a id="fn-screen-config"></a></p>
-<h3 id="afnset_screenchanges-bridge_name-raw-setscreenchanges"><code>afn.set_screen(changes[, bridge_name])</code> / raw <code>setScreen(changes)</code></h3>
+</details>
+<details class="lua-call" id="fn-screen-config"><summary><h4 id="afnset_screenchanges-bridge_name-raw-setscreenchanges"><code>afn.set_screen(changes[, bridge_name])</code> / raw <code>setScreen(changes)</code></h4></summary>
 <p>可修改 <code>enabled</code>、<code>interaction_locked</code>、<code>placements</code>，可带 <code>expected_revision=afn.screen().revision</code> 防止覆盖其他配置。未给出的字段保持不变；<code>placements</code> 是整份替换，空数组清空布局。条目用 <code>channel</code> 或 <code>channel_id</code> 标识信道；两者均给出时必须指向同一条信道。每条信道最多一个选区，选区可在已连接桥接器的屏幕边界内使用任意正整数宽高，但不能重叠或越界；矩形布局仅适用于拼接桥接器。</p>
 <p>返回 <code>{success,error,screen}</code>，失败时原配置不变。关闭屏幕或交互锁不停止无线信道。</p>
 <pre><code class="language-lua">local afn = require(&quot;afn&quot;)
@@ -1487,11 +1552,11 @@ local result = afn.set_screen({
 })
 assert(result.success, result.error)
 </code></pre>
-<p><a id="fn-channel-display"></a></p>
-<h3 id="afndisplaychannel-bridge_name-raw-getchanneldisplaychannel"><code>afn.display(channel[, bridge_name])</code> / raw <code>getChannelDisplay(channel)</code></h3>
+</details>
+<details class="lua-call" id="fn-channel-display"><summary><h4 id="afndisplaychannel-bridge_name-raw-getchanneldisplaychannel"><code>afn.display(channel[, bridge_name])</code> / raw <code>getChannelDisplay(channel)</code></h4></summary>
 <p>返回该信道的屏幕配置；未知信道返回 <code>nil</code>。读取只使用服务端发布的不可变快照，不等待 <code>task_complete</code>，不会抢占 <code>timer</code> 事件。</p>
-<p><a id="fn-channel-display-config"></a></p>
-<h3 id="afnset_displaychannel-changes-bridge_name-raw-setchanneldisplaychannel-changes"><code>afn.set_display(channel, changes[, bridge_name])</code> / raw <code>setChannelDisplay(channel, changes)</code></h3>
+</details>
+<details class="lua-call" id="fn-channel-display-config"><summary><h4 id="afnset_displaychannel-changes-bridge_name-raw-setchanneldisplaychannel-changes"><code>afn.set_display(channel, changes[, bridge_name])</code> / raw <code>setChannelDisplay(channel, changes)</code></h4></summary>
 <p>仅修改给出的字段，可附加 <code>expected_revision=afn.screen().revision</code>。返回 <code>{success,error,display}</code>；失败不部分提交，不改变原始信道内容，也不触发玩家确认弹窗。未知字段、错误类型、非有限数或越界数值会拒绝。</p>
 <table>
 <thead>
@@ -1633,7 +1698,7 @@ assert(afn.set_display(&quot;导航&quot;, {mode=&quot;map&quot;, map_source=&qu
 </code></pre>
 <p>物流屏幕由玩家选择物资组后发送。CC 主动调配仍使用现有 <code>set_value</code> 写入合法语句，再用 <code>pulse</code> 激活；配置物资组本身不会发单。存量视图解析存量信箱输出，仅显示物品图标与数量。地图滚轮以焦点缩放，中键仅平移；右键选点或外部普通/长信号更新为不同的合法坐标后，仅在任一点越界时自动适配，两点可见则保持视野。显示地图时，设备水平移动也会触发低频检查：两点可见便保持视野，任一点越界才适配；未移动不适配，中键拖动和待确认草稿优先。相同数据和 CC 写入不自动跟随。开启二次确认时，草稿保持原视野，成功确认后才判断是否适配；编辑期间的无线适配等草稿结束后再判断。</p>
 <p><code>get_display_channel/set_display_channel/next_display_channel/previous_display_channel</code> 继续保留旧选中项语义，不移动拼接屏幕的选区。<code>set_display_channels/set_channel_displayed</code> 控制展示资格，不自动分配矩形；新程序请明确配置 <code>placements</code>。</p>
-<h3 id="_12">对话屏幕示例</h3>
+</details><h4 id="_12">对话屏幕示例</h4>
 <p>先在 GUI 建立“消息”信道，再配置它的显示与回复。<code>dialogue_latest_only=false</code> 显示历史列表，<code>true</code> 只显示最新一条；关闭交互也会阻止玩家滚动历史。</p>
 <pre><code class="language-lua">local afn = require(&quot;afn&quot;)
 assert(afn.set_display(&quot;消息&quot;, {
@@ -1654,7 +1719,8 @@ assert(afn.pulse(&quot;消息&quot;).success)
 </code></pre>
 <p><code>messages</code> 可混排文字与多个存量对象，物品条目作为图标 / 数量表情包排列。没有聊天 JSON 包装的纯文本按匿名消息解释。</p>
 <p>地图实体按钮、GUI 的“修改后立即激活”及 <code>.bridge</code> 导入导出并不意味着存在同名 Lua 字段；当前 <code>set_display</code> 的合法字段以上表为准。未知字段会拒绝整次修改，不能直接写 GUI 文本作为 API 键。</p>
-<h2 id="cc">CC 事件</h2>
+</details>
+<details class="lua-part" id="lua-section-9"><summary><h3 id="cc">CC 事件</h3></summary>
 <p>已连接的电脑可监听以下事件。</p>
 <table>
 <thead>
@@ -1709,7 +1775,8 @@ while true do
 end
 </code></pre>
 <p>事件是有界、去重的状态通知，不是无限消息队列：首次建立监听不会补发全部历史状态；每 tick 有总预算。需要权威当前状态时收到事件后再调用 <code>afn.get/value</code>。</p>
-<h2 id="raw-afn_bridge">raw <code>afn_bridge</code> 外设方法</h2>
+</details>
+<details class="lua-part" id="lua-section-10"><summary><h3 id="raw-afn_bridge">原始外设方法</h3></summary>
 <p><code>require("afn")</code> 只是对 raw 外设的便捷包装。启用/禁用信道 API 已移除，当前 raw 动态方法索引为 0～42；屏幕方法追加在末尾，原 0～38 的名称和参数不变。下面的 <code>p</code> 是：</p>
 <pre><code class="language-lua">local p = peripheral.find(&quot;afn_bridge&quot;)
 assert(p, &quot;no AFN bridge&quot;)
@@ -1986,7 +2053,8 @@ assert(p, &quot;no AFN bridge&quot;)
 </tbody>
 </table>
 <p>raw 方法没有包装器的最后 <code>bridge_name</code> 参数，因为 <code>p</code> 已经代表具体外设。</p>
-<h2 id="_13">兼容迁移</h2>
+</details>
+<details class="lua-part" id="lua-section-11"><summary><h3 id="_13">旧版迁移</h3></summary>
 <ul>
 <li>raw 索引为 0～42；新增屏幕方法只追加在原有 0～38 后，旧脚本的函数名称与参数保持兼容。</li>
 <li><code>createChannel/updateChannel</code> 使用 <code>receive_enabled</code> 切换“仅发送”与“允许发送和接收”；没有独立的启用状态。</li>
@@ -1996,7 +2064,8 @@ assert(p, &quot;no AFN bridge&quot;)
 <li><code>afn_information_changed</code> 与新 <code>afn_channel_value_changed</code> 同时发送，旧监听器可以继续工作。</li>
 <li>旧 Synaxis 值端口兼任激活的存档语义会保留，直到玩家或 CC 明确调用新的 activation 端口设置；显式启用或禁用 activation 都表示完成迁移。</li>
 </ul>
-<h2 id="_14">常见错误码</h2>
+</details>
+<details class="lua-part" id="lua-section-12"><summary><h3 id="_14">错误码</h3></summary>
 <table>
 <thead>
 <tr>
@@ -2083,13 +2152,70 @@ assert(p, &quot;no AFN bridge&quot;)
 </tr>
 </tbody>
 </table>
-<h2 id="_15">频段表达式速查</h2>
-<p>主频和 manual 副频使用 AFN 发送端表达式：<code>?</code> 单字符、<code>*</code> 单层任意文本、<code>**</code> 跨层、<code>[A-C]</code> 字符集合、<code>正向.!排除!排除</code> 当前层多重排除。接收端地址保持字面量；更完整的规则和可复制示例见 <a href="./index.html">AFN WIKI</a> 与 <a href="./README.zh-CN.md">中文总览</a>。</p>
+</details>
+<details class="lua-part" id="lua-section-13"><summary><h3 id="_15">频段表达式</h3></summary>
+<p>主频和 manual 副频使用 AFN 发送端表达式：<code>?</code> 单字符、<code>*</code> 单层任意文本、<code>**</code> 跨层、<code>[A-C]</code> 字符集合、<code>正向.!排除!排除</code> 当前层多重排除。接收端地址保持字面量；更完整的规则和可复制示例见 <a href="./index.html">AFN Wiki</a> 与 <a href="./README.zh-CN.md">中文总览</a>。</p>
+</details>
 <!-- CC_REFERENCE_END -->
-</div></details></section>
+</div></details>
+</section>
 
-<section class="chapter" id="faq" data-title="兼容 常见问题 前置 模组 版本 CC Tweaked Dashpanels Synaxis CreateImprove 飞控 航空学 Sable Photomancy NetMusic SFN API SDK 交流 柴油动力 柴油引擎 模块柴油引擎 大型柴油引擎 化学炮塔 化学喷雾器 可控燃烧室 抽油机"><div class="section-heading"><span class="chapter-number">19</span><div><span class="eyebrow">BEFORE YOU GO</span><h2>兼容与常见问题</h2></div></div>
-<details class="fold"><summary><span>哪些模组已兼容或接入 AFN？需要什么版本？</span><span class="fold-sign">+</span></summary><div class="fold-content">
+<section class="chapter" id="afn-commands" data-title="AFN 命令 OP 配置 longsignal information max 字符额度 消息预算 set allset del alldel find confirm" aria-labelledby="afn-commands-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">21</span><div><span class="eyebrow">接口与管理</span><h2 id="afn-commands-title">服务器命令与额度</h2></div></div>
+<h3 id="longsignal-commands">长信号登记与清理</h3>
+<p>输入 <code>/afn longsignal find</code> 查看自己登记的设备。长信号按钮提示里的 <code>3/15</code> 表示已登记 3 台，额度为 15 台。</p>
+<div class="table-wrap longsignal-table"><table><thead><tr><th>命令</th><th>权限</th><th>作用</th></tr></thead><tbody>
+<tr><td><code>/afn longsignal find</code></td><td>玩家</td><td>列出自己的设备名、维度、位置和信道数。物理结构的位置有时无法获取。</td></tr>
+<tr><td><code>/afn longsignal set &lt;用户名&gt; &lt;额度&gt;</code></td><td>3 级及以上</td><td>设置个人额度。</td></tr>
+<tr><td><code>/afn longsignal allset &lt;额度&gt; [confirm]</code></td><td>4 级</td><td>修改本存档的默认额度，保留个人设置。</td></tr>
+<tr><td><code>/afn longsignal del &lt;用户名&gt;</code></td><td>3 级及以上</td><td>撤销该玩家的登记，恢复默认额度。</td></tr>
+<tr><td><code>/afn longsignal alldel [confirm]</code></td><td>4 级</td><td>清除全服登记和个人设置，保留默认额度。</td></tr>
+</tbody></table></div>
+<p>用户名可指定服务器有记录的离线玩家。<code>@a</code> 等选择器只匹配在线玩家。<code>find</code> 只能由玩家执行，不接受目标参数。</p>
+<p><b>全服操作需确认。</b>执行 <code>allset</code> 或 <code>alldel</code> 后，由同一人在 600 tick 内（20 TPS 时约 30 秒）重发原命令，末尾加 <code>confirm</code>。额度保持相同，超时需重新申请。</p>
+<aside class="note"><b>撤销登记会关闭对应的长信号。</b>副槽鉴权板也算在内。服务器会清除远程信号并释放加载租约，保留设备、频率和其他玩家的独立信道。设备重新加载后也要手动开启长信号。</aside>
+<details id="longsignal-quota" class="fold"><summary><span>哪些设备占用额度？</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
+<ul><li>同一存档的所有维度共用额度。一台设备上，同一所有者的双槽或多条信道只计 1 台。多人共用时，每人各占 1 台，都要有剩余额度。</li>
+<li>卸载设备或降低额度不会清除登记。暂时超额的设备仍计入已用数量。每台设备默认最多开 10 条长信号信道，服务器可调低。</li>
+<li>额度可填 <code>0～4096</code> 的整数，<code>0</code> 禁用长信号。优先使用个人设置，再查本存档的默认值，最后查 <code>infinite_range.default_owner_quota</code>（默认 15）。提高额度后，玩家仍需手动开启设备。</li></ul>
+</div></details>
+<details class="fold"><summary><span>复制命令示例（将 FactoryLin 替换为实际用户名）</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
+<p>为 FactoryLin 设置 20 台额度；玩家查询自己的设备：</p><pre><code>/afn longsignal set FactoryLin 20
+/afn longsignal find</code></pre>
+<p>将服务器默认额度设为 15，连续执行两条命令完成确认：</p><pre><code>/afn longsignal allset 15
+/afn longsignal allset 15 confirm</code></pre>
+<p>撤销 FactoryLin 的长信号并清除其个人覆盖：</p><pre><code>/afn longsignal del FactoryLin</code></pre>
+<p>清理全服长信号登记与个人覆盖，连续执行两条命令完成确认：</p><pre><code>/afn longsignal alldel
+/afn longsignal alldel confirm</code></pre>
+</div></details><h3 id="information-commands">信道字符额度</h3>
+<p>默认每条信道文本最多 <b>1024 个 Unicode 字符</b>。以下命令要求 <b>OP 权限等级 2 及以上</b>，控制整个存档中各设备共用的文本额度。</p>
+<div class="table-wrap"><table><thead><tr><th>命令</th><th>作用</th></tr></thead><tbody>
+<tr><td><code>/afn information max</code></td><td>查询当前字符上限与对应字节预算。</td></tr>
+<tr><td><code>/afn information max &lt;字符数&gt;</code></td><td>设为任意正整数，立即生效、同步在线客户端并保存到存档配置；无需二次确认。</td></tr>
+</tbody></table></div>
+<p>额度保存于世界目录 <code>serverconfig/create_afn-server.toml</code> 的 <code>information.max_characters</code>，字节预算随字符额度增长；调低额度不会删除已有内容。频率名、语法源码长度、数组与几何数量、解析复杂度仍有独立限制。</p>
+<p>例如，将字符上限调为 65536，再查询：</p>
+<pre><code>/afn information max 65536
+/afn information max</code></pre>
+<h3 id="information-flow-config">消息传输预算</h3>
+<p>传输预算在同一文件的 <code>[information_flow]</code> 中配置。纯信号直接传递，短消息与大消息分别计额；大消息拥塞时排队，完整送达后生效。下列默认值单位为字节：</p>
+<pre><code>[information_flow]
+short_bytes_per_tick = 8388608
+large_bytes_per_tick = 8388608
+short_message_bytes = 16384
+slice_bytes = 262144
+wire_bytes_per_tick = 8388608
+wire_bytes_per_connection_tick = 1048576</code></pre>
+<p>前两项分别为服务器每 tick 的短消息、大消息发布预算（各 8 MiB）；<code>short_message_bytes</code> 为短消息划分（16 KiB）；<code>slice_bytes</code> 为大消息轮转份额（256 KiB）。后两项为大数据包的服务器总发送预算（8 MiB/tick）与单连接双向发送预算（1 MiB/tick）。均可配置正数。大量内容的首次编码、最终解析和绘制仍有成本。</p>
+</section>
+
+<section class="chapter" id="faq" data-title="兼容 常见问题 前置 模组 版本 CC Tweaked Dashpanels Synaxis CreateImprove 飞控 航空学 Sable Photomancy NetMusic SFN API SDK 交流 柴油动力 柴油引擎 模块柴油引擎 大型柴油引擎 化学炮塔 化学喷雾器 可控燃烧室 抽油机" aria-labelledby="faq-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">22</span><div><span class="eyebrow">接口与管理</span><h2 id="faq-title">常见问题与兼容性</h2></div></div>
+<details class="fold" id="faq-link"><summary><span>拉杆已开，接收端为什么没有信号？</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
+<p>先确认两端分别是发送和接收。对照<a href="#frequency">两个频率槽</a>，空槽也要匹配。远端区块未加载时，再检查两端的<a href="#security">长信号和额度</a>。</p>
+</div></details><details class="fold" id="faq-values"><summary><span>信道还有旧内容，为什么强度是 0？</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
+<p>停发只会撤掉激活。接收端能保留上次内容。检查<a href="#automation">激活条件和强度</a>，再看发送端是否真的触发。</p>
+</div></details><details id="compatibility-mods" class="fold"><summary><span>运行环境与兼容模组</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
 <p>AFN 2.0.3 的基础环境为 <b>Minecraft 1.21.1、NeoForge 21.1.218+、Java 21</b>。下表的“可选”表示按需安装，缺少它们仍可使用 AFN 基础功能。</p>
 <div class="table-wrap compatibility-table"><table><thead><tr><th>模组</th><th>必需性</th><th>联动与版本条件</th></tr></thead><tbody>
 <tr><td><a href="https://modrinth.com/mod/create" target="_blank" rel="noopener noreferrer">Create</a></td><td>必需</td><td><code>6.0.0+</code>；提供红石网络、物流、显示与设备基础。</td></tr>
@@ -2107,20 +2233,17 @@ assert(p, &quot;no AFN bridge&quot;)
 <tr><td><a href="https://modrinth.com/mod/create-big-cannons" target="_blank" rel="noopener noreferrer">Create Big Cannons（机械动力：火炮）</a></td><td>可选</td><td>火炮底座与固定式火炮底座的数据读取、调角、瞄准和发射控制。</td></tr>
 <tr><td><a href="https://github.com/TartaricAcid/NetMusic" target="_blank" rel="noopener noreferrer">NetMusic（网络音乐机）</a></td><td>可选</td><td>唱片机的状态、歌曲与歌词读取；播音喇叭读取与播放控制。</td></tr>
 <tr><td><a href="https://modrinth.com/mod/create-aeronautics" target="_blank" rel="noopener noreferrer">Create: Aeronautics（航空学）</a></td><td>可选</td><td>导航台、传感器、螺旋桨轴承、热空气燃烧室与蒸汽排放口的读数和参数配置；车轮支座的悬挂强度配置。</td></tr>
-<tr><td><a href="https://modrinth.com/mod/sable" target="_blank" rel="noopener noreferrer">Sable</a></td><td>可选</td><td>移动结构坐标、终端随动与航空学结构长信号保活；<a href="#security">长信号说明</a>含大型结构限制。</td></tr>
+<tr><td><a href="https://modrinth.com/mod/sable" target="_blank" rel="noopener noreferrer">Sable</a></td><td>可选</td><td>读取移动结构的世界坐标。终端随结构移动，<a href="#security">长信号</a>按需加载所在结构。</td></tr>
 <tr><td><a href="https://modrinth.com/mod/sable-schematic-tool" target="_blank" rel="noopener noreferrer">Sable Photomancy / Sable Schematic API</a></td><td>可选</td><td>提供 <code>sable_schematic_api</code> 时接入蓝图采集、编辑与施工。</td></tr>
 <tr><td><a href="https://modrinth.com/mod/xaeros-world-map" target="_blank" rel="noopener noreferrer">Xaero's World Map</a></td><td>可选 · 客户端</td><td>地图地形源；服务器无需安装。</td></tr>
 <tr><td>FTB Chunks</td><td>可选 · 客户端</td><td>地图地形源与大小地图信道图层。AFN 不限制版本，具体功能取决于当前版本提供的地图接口。</td></tr>
 <tr><td><a href="https://www.mcmod.cn/class/31749.html" target="_blank" rel="noopener noreferrer">车万女仆：管家（SFN）</a></td><td>可选附属</td><td>通过 AFN API 接入女仆管家、信道与物流调度；当前依赖声明为 <b>AFN 1.2.1+</b>、<a href="https://github.com/TartaricAcid/TouhouLittleMaid" target="_blank" rel="noopener noreferrer">车万女仆</a> <b>1.5.2+</b>。</td></tr>
 </tbody></table></div>
 <p>未标版本门槛的适配按实际接口识别，不表示所有版本均已验证。各模组自身的前置与版本搭配，请以其下载页为准。</p>
-</div></details>
-<details class="fold"><summary><span>想把其他模组接入 AFN 信道系统，该从哪里开始？</span><span class="fold-sign">+</span></summary><div class="fold-content"><p>前往 <a href="https://github.com/zhengkanqin/AFN-WIKI/tree/main/API" target="_blank" rel="noopener noreferrer">GitHub 的 API 目录</a>，打开 <a href="https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/create_afn-channel-api.jar" target="_blank" rel="noopener noreferrer"><code>create_afn-channel-api.jar</code></a> 并点击 <b>Download raw file</b> 下载。目录也提供 Javadoc 与接入示例。</p><p>按 <a href="https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/QUICKSTART.md" target="_blank" rel="noopener noreferrer">SDK 快速开始</a>以 <code>compileOnly</code> 引入，只使用 <code>com.createafn.api.channel</code> 公共接口。当前 SDK 要求 AFN <b>1.1.6+</b>，Channel API 为 <b>1.1</b>。运行环境安装完整 AFN；API JAR 只用于开发，附属成品不打包 API 类。</p></div></details>
-<details class="fold"><summary><span>AFN 后续会往什么方向发展？</span><span class="fold-sign">+</span></summary><div class="fold-content"><p>万物互联是 AFN 的目标：让不同模组的设备共享数据、响应指令，组成玩家自己的智能系统。</p><p>接下来会继续兼容更多模组，并进一步开放适配能力。AFN 从内部完善连接，其他模组作者从外部通过 API 扩展信道体系，双方一起发力——让更多设备接上线，让数据流动起来，让玩家的创意走得更远！</p></div></details>
-<details class="fold"><summary><span>后续在哪里讨论与交流？</span><span class="fold-sign">+</span></summary><div class="fold-content"><p>WIKI后续也许会开放交流群，视情况而定</p></div></details>
-<div class="closing-note"><svg><use href="#i-gear"/></svg><div><h3>让更多设备连接起来</h3><p>从一块频段板开始，让数据在设备之间流动。</p></div><a class="button" href="#quickstart">回到第一步 ↑</a></div></section>
-<footer><a class="footer-brand" href="#welcome">AFN<span>.</span></a><p>Create: Advanced Frequency Network · AFN WIKI 2.0.3<br>Neoforge 1.21.1 · 万物互联，让数据随心流动 </p><div><a href="README.zh-CN.md">中文概览</a><a href="index.en.html" hreflang="en" lang="en">English</a><a href="https://space.bilibili.com/396190439" target="_blank" rel="noopener noreferrer">B站</a></div></footer>
+</div></details><details id="channel-sdk" class="fold"><summary><span>附属模组接入 Channel API</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content"><p>前往 <a href="https://github.com/zhengkanqin/AFN-WIKI/tree/main/API" target="_blank" rel="noopener noreferrer">GitHub 的 API 目录</a>，打开 <a href="https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/create_afn-channel-api.jar" target="_blank" rel="noopener noreferrer"><code>create_afn-channel-api.jar</code></a> 并点击 <b>Download raw file</b> 下载。目录也提供 Javadoc 与接入示例。</p><p>按 <a href="https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/QUICKSTART.md" target="_blank" rel="noopener noreferrer">SDK 快速开始</a>以 <code>compileOnly</code> 引入，只使用 <code>com.createafn.api.channel</code> 公共接口。当前 SDK 要求 AFN <b>1.1.6+</b>，Channel API 为 <b>1.1</b>。运行环境安装完整 AFN；API JAR 只用于开发，附属成品不打包 API 类。</p></div></details>
+</section>
+<footer><a class="footer-brand" href="#welcome">AFN<span>.</span></a><p>Create: Advanced Frequency Network · v2.0.3<br>Minecraft 1.21.1 · NeoForge</p><div><a href="README.zh-CN.md">中文概览</a><a href="index.en.html" hreflang="en" lang="en">English</a><a href="https://space.bilibili.com/396190439" target="_blank" rel="noopener noreferrer">B站</a></div></footer>
 </main></div>
-<dialog id="search-dialog" aria-labelledby="search-title"><div class="search-dialog-header"><h2 id="search-title">搜索 AFN WIKI</h2><button class="icon-button" id="close-search" aria-label="关闭搜索"><svg class="icon"><use href="#i-close"/></svg></button></div><label class="dialog-search"><svg class="icon"><use href="#i-search"/></svg><input id="global-search" type="search" placeholder="信箱、动力臂、number、地图…" autocomplete="off" aria-label="搜索全部手册"></label><p class="search-hint">章节、设备与函数，放在一处检索。</p><div id="search-results" role="region" aria-label="搜索结果"></div><div class="dialog-footer"><span>选择结果前往对应内容</span><kbd>ESC 关闭</kbd></div></dialog>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="search-dialog-header"><h2 id="search-title">搜索 AFN Wiki</h2><button class="icon-button" id="close-search" aria-label="关闭搜索"><svg class="icon"><use href="#i-close"/></svg></button></div><label class="dialog-search"><svg class="icon"><use href="#i-search"/></svg><input id="global-search" type="search" placeholder="信箱、动力臂、number、地图…" autocomplete="off" aria-label="搜索全部手册"></label><p class="search-hint">输入设备、字段或函数名。多个关键词用空格分开。</p><div id="search-results" role="region" aria-label="搜索结果"></div><div class="dialog-footer"><span>↑ ↓ 选择　↵ 跳转</span><kbd>ESC 关闭</kbd></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div><noscript><div class="noscript-note">正文可直接阅读；设备 / 函数目录和搜索需启用 JavaScript。完整参考也可阅读同目录的 Markdown。</div></noscript>
 </body></html>

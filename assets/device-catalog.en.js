@@ -9,13 +9,14 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Readings",
           "paragraphs": [
-            "A successful unpack or a parcel reaching the output tray increments the sequence. Simulation and collecting the parcel from the tray do not count again.",
-            "Contents list the item ID and count of each occupied slot. Selecting just the address returns its text. Multiple selections use the stable keys below.",
-            "Activate on change queues one pulse per parcel, even for identical parcels in the same tick or when reading only the address."
+            "A package reaching the output or a successful unpack increments the sequence. Simulating a move or collecting the package does not.",
+            "Address alone returns its text. Contents report the ID and count in each occupied slot. Multiple fields use the keys below.",
+            "With Activate on change, two identical packages in one tick produce two pulses, even when only the address is selected."
           ],
           "code": "{\"package_address\":\"123\",\"package_contents\":[{\"item\":\"minecraft:iron_ingot\",\"count\":16}],\"package_sequence\":42}"
         }
-      ]
+      ],
+      "anchor": "packager-read"
     },
     {
       "name": "Nixie Tube",
@@ -292,13 +293,13 @@ window.AFN_DEVICE_CATALOG = {
     {
       "name": "Stock Ticker",
       "group": "Create",
-      "description": "Read the AFN name of the logistics network this device belongs to. An unnamed network only displays \"Unnamed Network\"; actual networks retain their separate Create identities and are not merged automatically.",
+      "description": "Logistics network name",
       "example": "main",
       "sections": [
         {
           "heading": "Readout reference",
           "paragraphs": [
-            "Network name: explicitly configured logistics-network label. Unnamed Network is placeholder display text, not a shared network destination."
+            "Returns the configured name. “Unnamed Network” is a placeholder. Networks with the same name remain separate."
           ]
         },
         {
@@ -310,13 +311,13 @@ window.AFN_DEVICE_CATALOG = {
     {
       "name": "Stock Link",
       "group": "Create",
-      "description": "Read the AFN name of the logistics network this device belongs to. An unnamed network only displays \"Unnamed Network\"; actual networks retain their separate Create identities and are not merged automatically.",
+      "description": "Logistics network name",
       "example": "main",
       "sections": [
         {
           "heading": "Readout reference",
           "paragraphs": [
-            "Network name: explicitly configured logistics-network label. It is a network identifier, not a delivery address."
+            "Returns the configured name. “Unnamed Network” is a placeholder. Networks with the same name remain separate."
           ]
         },
         {
@@ -328,13 +329,13 @@ window.AFN_DEVICE_CATALOG = {
     {
       "name": "Mailbox",
       "group": "AFN",
-      "description": "Attach a reading Mailbox to this device to read its current effective channel content.",
+      "description": "Current channel value",
       "example": "{\"fuel\":64}",
       "sections": [
         {
           "heading": "Readout reference",
           "paragraphs": [
-            "Channel content: the source device’s effective output, including its output syntax result, rather than an unsubmitted draft, frequency or redstone strength.",
+            "Reads the value after the source mailbox applies its output syntax. Excludes drafts, frequencies and signal strength.",
             "The source need not be active; no content returns empty. JSON remains one source and is not split into selectable fields. Extract individual fields with output syntax.",
             "In this example, fuel is a sender-defined field and 64 is its value, not a built-in Mailbox reading."
           ]
@@ -348,13 +349,13 @@ window.AFN_DEVICE_CATALOG = {
     {
       "name": "Directional Receiver",
       "group": "AFN",
-      "description": "Attach a reading Mailbox to this device to read its current effective channel content.",
+      "description": "Current channel value",
       "example": "{\"fuel\":64}",
       "sections": [
         {
           "heading": "Readout reference",
           "paragraphs": [
-            "Channel content: the source device’s effective output, including its output syntax result, rather than an unsubmitted draft, frequency or redstone strength.",
+            "Reads the value after the source mailbox applies its output syntax. Excludes drafts, frequencies and signal strength.",
             "The source need not be active; no content returns empty. JSON remains one source and is not split into selectable fields. Extract individual fields with output syntax.",
             "In this example, fuel is a sender-defined field and 64 is its value, not a built-in Mailbox reading."
           ]
@@ -368,13 +369,13 @@ window.AFN_DEVICE_CATALOG = {
     {
       "name": "Modulated Receiver",
       "group": "AFN",
-      "description": "Attach a reading Mailbox to this device to read its current effective channel content.",
+      "description": "Current channel value",
       "example": "{\"fuel\":64}",
       "sections": [
         {
           "heading": "Readout reference",
           "paragraphs": [
-            "Channel content: the source device’s effective output, including its output syntax result, rather than an unsubmitted draft, frequency or redstone strength.",
+            "Reads the value after the source mailbox applies its output syntax. Excludes drafts, frequencies and signal strength.",
             "The source need not be active; no content returns empty. JSON remains one source and is not split into selectable fields. Extract individual fields with output syntax.",
             "In this example, fuel is a sender-defined field and 64 is its value, not a built-in Mailbox reading."
           ]
@@ -521,14 +522,14 @@ window.AFN_DEVICE_CATALOG = {
     {
       "name": "Nameplate (all colours)",
       "group": "Aeronautics",
-      "description": "Text on the plate",
+      "description": "Nameplate text",
       "example": "Airship Alpha",
       "mod": "Create: Aeronautics",
       "sections": [
         {
           "heading": "Readout reference",
           "paragraphs": [
-            "Attach the Mailbox to the nameplate and select Nameplate text in Automatic Read."
+            "Returns the text on the plate for every nameplate color."
           ]
         },
         {
@@ -1624,7 +1625,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Attach a mailbox and select the required readings. Only selected fields are sampled. Numbers have no unit suffix; multi-select uses the standard mailbox JSON. No circuit resimulation or chunk loading is performed."
+            "Values omit units. Reading does not simulate circuits or load chunks."
           ]
         },
         {
@@ -1648,7 +1649,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Attach a mailbox and select the required readings. Only selected fields are sampled. Numbers have no unit suffix; multi-select uses the standard mailbox JSON. No circuit resimulation or chunk loading is performed."
+            "Values omit units. Reading does not simulate circuits or load chunks."
           ]
         },
         {
@@ -1672,7 +1673,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Attach a mailbox and select the required readings. Only selected fields are sampled. Numbers have no unit suffix; multi-select uses the standard mailbox JSON. No circuit resimulation or chunk loading is performed."
+            "Values omit units. Reading does not simulate circuits or load chunks."
           ]
         },
         {
@@ -1696,7 +1697,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Attach a mailbox and select the required readings. Only selected fields are sampled. Numbers have no unit suffix; multi-select uses the standard mailbox JSON. No circuit resimulation or chunk loading is performed."
+            "Values omit units. Reading does not simulate circuits or load chunks."
           ]
         },
         {
@@ -1720,7 +1721,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Attach a mailbox and select the required readings. Only selected fields are sampled. Numbers have no unit suffix; multi-select uses the standard mailbox JSON. No circuit resimulation or chunk loading is performed."
+            "Values omit units. Reading does not simulate circuits or load chunks."
           ]
         },
         {
@@ -1744,7 +1745,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Attach a mailbox and select the required readings. Only selected fields are sampled. Numbers have no unit suffix; multi-select uses the standard mailbox JSON. No circuit resimulation or chunk loading is performed."
+            "Values omit units. Reading does not simulate circuits or load chunks."
           ]
         },
         {
@@ -1768,7 +1769,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Attach a mailbox and select the required readings. Only selected fields are sampled. Numbers have no unit suffix; multi-select uses the standard mailbox JSON. No circuit resimulation or chunk loading is performed."
+            "Values omit units. Reading does not simulate circuits or load chunks."
           ]
         },
         {
@@ -1792,7 +1793,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Attach a mailbox and select the required readings. Only selected fields are sampled. Numbers have no unit suffix; multi-select uses the standard mailbox JSON. No circuit resimulation or chunk loading is performed."
+            "Values omit units. Reading does not simulate circuits or load chunks."
           ]
         },
         {
@@ -1816,7 +1817,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Attach a mailbox and select the required readings. Only selected fields are sampled. Numbers have no unit suffix; multi-select uses the standard mailbox JSON. No circuit resimulation or chunk loading is performed."
+            "Values omit units. Reading does not simulate circuits or load chunks."
           ]
         },
         {
@@ -4015,7 +4016,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+            "Send a value or full or partial JSON. Extra fields are ignored. Values use the device’s units and step size."
           ]
         },
         {
@@ -4039,7 +4040,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+            "Send a value or full or partial JSON. Extra fields are ignored. Values use the device’s units and step size."
           ]
         },
         {
@@ -4063,7 +4064,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+            "Send a value or full or partial JSON. Extra fields are ignored. Values use the device’s units and step size."
           ]
         },
         {
@@ -4087,7 +4088,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+            "Send a value or full or partial JSON. Extra fields are ignored. Values use the device’s units and step size."
           ]
         },
         {
@@ -4111,7 +4112,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+            "Send a value or full or partial JSON. Extra fields are ignored. Values use the device’s units and step size."
           ]
         },
         {
@@ -4135,7 +4136,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+            "Send a value or full or partial JSON. Extra fields are ignored. Values use the device’s units and step size."
           ]
         },
         {
@@ -4159,7 +4160,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+            "Send a value or full or partial JSON. Extra fields are ignored. Values use the device’s units and step size."
           ]
         },
         {
@@ -4183,7 +4184,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+            "Send a value or full or partial JSON. Extra fields are ignored. Values use the device’s units and step size."
           ]
         },
         {
@@ -4207,7 +4208,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+            "Send a value or full or partial JSON. Extra fields are ignored. Values use the device’s units and step size."
           ]
         },
         {
@@ -4231,7 +4232,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+            "Send a value or full or partial JSON. Extra fields are ignored. Values use the device’s units and step size."
           ]
         },
         {
@@ -4255,7 +4256,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+            "Send a value or full or partial JSON. Extra fields are ignored. Values use the device’s units and step size."
           ]
         },
         {
@@ -4279,7 +4280,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+            "Send a value or full or partial JSON. Extra fields are ignored. Values use the device’s units and step size."
           ]
         },
         {
@@ -4303,7 +4304,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+            "Send a value or full or partial JSON. Extra fields are ignored. Values use the device’s units and step size."
           ]
         },
         {
@@ -4345,7 +4346,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Install Create: Electro Energetics. A mailbox in automatic-output mode or an attached hidden terminal can write this configuration. Accepts a bare value or full/partial JSON; unrelated fields are ignored. Values use physical units, rounded to native steps."
+            "Send a value or full or partial JSON. Extra fields are ignored. Values use the device’s units and step size."
           ]
         },
         {
@@ -4370,7 +4371,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Enable automatic output on an attached mailbox or Hidden Channel Terminal. JSON may contain just the fields you want to change."
+            "JSON can include only the fields to change."
           ]
         },
         {
@@ -4395,7 +4396,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Enable automatic output on an attached mailbox or Hidden Channel Terminal. JSON may contain just the fields you want to change."
+            "JSON can include only the fields to change."
           ]
         },
         {
@@ -4420,7 +4421,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Enable automatic output on an attached mailbox or Hidden Channel Terminal. JSON may contain just the fields you want to change."
+            "JSON can include only the fields to change."
           ]
         },
         {
@@ -4446,7 +4447,7 @@ window.AFN_DEVICE_CATALOG = {
         {
           "heading": "Usage",
           "paragraphs": [
-            "Enable automatic output on an attached mailbox or Hidden Channel Terminal. JSON may contain just the fields you want to change."
+            "JSON can include only the fields to change."
           ]
         },
         {

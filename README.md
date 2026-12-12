@@ -1,27 +1,23 @@
-[中文](./README.zh-CN.md) · [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [Lua reference](./FUNCTIONS.md)
+[中文](./README.zh-CN.md) · [AFN Wiki](https://zhengkanqin.github.io/AFN-WIKI/index.en.html) · [Lua reference](./FUNCTIONS.en.md)
 
-# AFN WIKI
-
-**Connect everything. Let data flow your way.**
-
-Create: Advanced Frequency Network
+# AFN · Advanced Frequency Network
 
 **AFN 2.0.3 · Minecraft 1.21.1 · NeoForge · Create 6.0.0+**
 
-Wireless redstone with addresses, permissions and data. Read instruments through Mailboxes, configure machines over a channel, build a control screen, and connect portable maps, pagers and computers to the same network.
+[First circuit](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#quickstart) · [Device lookup](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#data-io) · [Stock and logistics](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#stock-mailbox) · [Bridge displays](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#bridge) · [Tickets](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#ticketing) · [Rail trading](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#trade) · [Server commands](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#afn-commands)
 
 Install AFN on client and server. Create is required. CC:Tweaked, Synaxis, Xaero World Map, FTB Chunks, Aeronautics, Create: Connected and other integrations contribute features when their corresponding mods are installed.
 
-## Organize wireless redstone with frequencies
+## Wireless redstone
 
-### Start with a frequency
+### Pair two Redstone Links
 
 1. Right-click a Frequency Board and enter `factory.line_1.motor`.
 2. Put it in a Create Redstone Link frequency slot. The other slot must also match at both ends; ordinary items can still be the second frequency.
 3. Power the sender. A selector such as `factory.*.motor` can address several receivers.
 4. Use a Mailbox or Bridge to carry data, and an Authentication Board to restrict access.
 
-Hover a board in an inventory and press **Space** to edit it. Boards are configuration credentials, not consumables.
+Hover over a board in a container and press **Space** to edit it. Setting a frequency leaves the board in your inventory.
 
 ### Addressing, authentication and long signals
 
@@ -41,17 +37,15 @@ Authentication Boards add an Owner, shared read / write access, a hidden authent
 
 Long signals are off by default. Enable them at both ends with valid Authentication Boards for unlimited distance **within one dimension** and on-demand wake-up of unloaded endpoints. Quota counts devices per Owner: the default is 15 devices, and several channels for the same Owner on one device share one unit. Server settings may change the limits. Bridges use actual boards in channel slots rather than a separate board on the Bridge body.
 
-## Send messages with Mailboxes
+## Mailboxes and channels
 
-### What is a channel?
+### Frequency, value and strength
 
-A channel holds a primary frequency, an optional secondary frequency, optional content and activation state. Frequencies address the message; content can be text, a Boolean or an array of finite real numbers, with activation strength from 0 to 15. Changing content and activating transmission are separate actions. Devices with multiple channels, such as Bridges, also use channel names to identify and reference each channel.
+Frequencies pair senders with receivers. A channel holds text, a boolean, a number or an array of numbers, plus a strength from 0 to 15. Writing the value alone does not send a signal. Devices such as bridges can reference other channels by name.
 
 ### Mailboxes
 
 Mailboxes transmit both strength and content using the same frequency rules. Choose Receive, Transmit or Transceive mode; Transceive does not directly retransmit incoming signals. Sneak-right-click to configure the mode and content. Directional Mailboxes receive according to incidence angle; Modulating Mailboxes change received strength with sender distance.
-
-Logistics Mailboxes accept item lists and place orders on a bound Create logistics network. Stock Mailboxes search for item types by name or registry ID. Networks are sampled only for selected types. Attached containers also support all items with exclusions. Count and stack modes report each type separately. Total reports a single item count. Output expressions and activation conditions read the stock channel value through `$`.
 
 ### Send your first message
 
@@ -60,7 +54,7 @@ Logistics Mailboxes accept item lists and place orders on a bound Create logisti
 3. Power the sender with redstone. The receiver receives both strength and content; open its configuration to see `Warehouse online`.
 4. Edit the content and activate again to send another message. Enable Activate on Edit if submitting an edit should send it immediately.
 
-Output syntax can process received content. To write the result to a display or machine, use Automatic Output in the next section.
+Turning the sender off leaves the last message in the receiver.
 
 ### Channel output syntax
 
@@ -120,9 +114,7 @@ Bridges can also reference channel names, for example `${Temperature} >= 30 & ${
 
 Conditions support comparisons, `&` / `&&`, `||` and parentheses; blank disables them. Output power accepts numbers or output syntax and clamps to 0–15. Blank follows the triggering source; local automatic activation without external power uses 15. A regular Mailbox power rule can convert original input power with `${strength($)}`. Hidden terminals can read it in content output syntax, but their current power field rejects that self-reference. Bridge activation / power rules prevent self-power feedback and should read an independent input channel.
 
-## Connect everything
-
-Mailboxes bring device readings into channels and deliver content to displays and machine settings. Automatic Read, output syntax and Automatic Output form one information flow.
+## Reading and controlling devices
 
 ### Device guide
 
@@ -219,13 +211,20 @@ Times use seconds and progress uses percent from 0 to 100. Elapsed time, remaini
 
 Megaphones still expose their stream address, name, range and broadcast state. Automatic Output configures `state`, `source`, `name` and `range`.
 
-## More channel devices
+## Stock and logistics
+
+| Device | Use |
+| --- | --- |
+| Stock Mailbox | Find items by name or ID. A network reports selected types only. Attached containers also allow all items with exclusions. |
+| Logistics Receiving Mailbox | Tune to a Create network and configure the AFN frequencies. Activate with an item list to place an order. |
+
+For 65 iron and 3 copper ingots, array output is `65,3` in Items mode and `2,1` in Stacks mode. Total sends `68`, or `65` with copper excluded. Reference this reading with `$` in conditions and output syntax.
+
+## Device guides
 
 ### Bridge
 
-The current Bridge is the expandable brass-cased screen. Older CRT and Big Bridge registrations remain for saved-world migration rather than new builds.
-
-Equally oriented blocks form a complete rectangular screen; a shape with gaps is not one complete display. Sneak-right-click opens the editor, ordinary right-click operates controls. Allocate a non-overlapping rectangle per channel; the old 4×4 region limit no longer applies.
+Place bridges facing the same way in a solid rectangle. Sneak-right-click to configure and right-click to interact. Each channel can occupy a separate rectangular region larger than 4 × 4. Old CRT and large bridges remain for save migration.
 
 | Mode | Presentation |
 | --- | --- |
@@ -266,7 +265,7 @@ Lines need two or more vertices; areas need three or more, connected in the give
 
 Clicking still replaces channel data with **one coordinate**, rather than appending to the original geometry. Nearby clicks snap to displayed points, including line and area vertices. The in-game Bridge help tab covers every interaction mode, common settings and copyable examples.
 
-### DP面板
+### Dashpanels modules
 
 Find the modules under **AFN Modules** at the bottom of the Dashpanels tab. Place them on a panel and open properties with a Panel Wrench. Each module uses its two frequency slots in Panel Link. Hover its item and hold **V** to open the native Wiki page for its functions and settings.
 
@@ -321,7 +320,7 @@ Bounds must resolve to finite numbers, with the lower bound no greater than the 
 
 ### Portable Map Channel Terminal
 
-Map Terminals send / receive coordinates, save favorites and broadcast entity / hostile targets. They work in hand, on lecterns, navigation tables and Create Placards. Entity display excludes the terminal's own entity to avoid duplicating its position arrow.
+Left-click to broadcast a position or entity, middle-click to stop and right-click to open the last tab. Use `Alt` with the wheel or a number key to select the main channel. Save favorites and show nearby or hostile entities. The terminal excludes itself. It also works on lecterns, navigation tables and Create placards.
 
 ### Hidden Channel Terminal
 
@@ -347,7 +346,7 @@ Pagers and Bridge Dialogue share the format below and also accept plain text:
 
 `messages` can mix text and several stock objects. Item / count fragments render as message stickers. Player avatars use `player:UUID`; other payloads become anonymous text. Empty Bridge sending avatar / name fields mean anonymous identity.
 
-### Blueprints and access devices
+### Schematic frequency editor
 
 Insert a blank Photomancy manuscript, select a local blueprint from `Sable-Schematics/` in the middle column, and choose **Load manuscript**. Saving binds the manuscript to a new copy. Canceling or removing it discards the draft. Filled blueprints open directly in the editor.
 
@@ -355,9 +354,22 @@ The Blueprint Frequency Editor reads serialized frequencies in Create / Sable bl
 
 Saving creates a derived blueprint with a short `_afn_` suffix; Create copies live under the schematic directory's `afn` subdirectory. Verified blueprints bind to the actual printer when identified by the server and preserve ACL; unverified copies clear old identities. Other players may build them. Inventories and tickets are not cloned; long-signal quotas are checked again.
 
-Craft a blank Ticket Die from two Brass Sheets, a Zinc Block, a Transmitter, Redstone Dust and four Iron Nuggets. Set the shared pair of frequency boards at the Mold Workbench, save your ticket design, then insert the blank die to cast it. You can recast an existing die with the current design. Engrave the two sides independently, or copy a face from one side to the other. Right-click an idle Mechanical Press with the die to install it, then feed blank tickets onto a Depot or Belt two blocks below the press. Supply rotational power and activate the die’s issue frequency to print the tickets. Sneak-right-click the idle press with an empty hand to remove the die. Ticket Validators, Auth Card Readers and Identity Pillars verify tickets or identity and output redstone. Boards are not consumed; ticket retention follows the selected device mode.
+## Tickets and trade
+
+### Casting and printing
+
+1. Craft a blank die with two brass sheets, one zinc block, a transmitter, redstone dust and four iron nuggets.
+2. Set the issuing frequencies at the mold workbench, choose a type and edit both faces. You can copy one side to the other. Cast a blank die or recast an existing one.
+3. Right-click an idle mechanical press with the die. Feed blank tickets onto a depot or belt two blocks below. Provide power and activate the issuing frequency to print. Sneak-right-click the idle press with an empty hand to remove the die.
+4. Validators, auth card readers and identity pillars control access. Frequency boards are reusable. The device mode determines whether tickets are kept.
+
+### Wallets and card holders
 
 Installing the first frequency board claims the workbench. Remove both boards to release it. Tickets come in verification, currency, futures and free-form types. A Card Holder can turn a verification ticket into a reusable credential. The Ticket Wallet combines currency cards with the same issuer and frequency pair and returns the spare holder. It has 20 pockets. Shift-click to store items, or withdraw one, a stack or a specified quantity.
+
+### Rail trade
+
+Table cloths sell items. Trade counters buy them. A trade schedule sets items, price limits and stock targets. The train schedule controls destinations and departures. [Station example](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#trade) · [Schedule actions and conditions](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#train-schedules)
 
 ## Computers and Synaxis
 
@@ -372,8 +384,8 @@ assert(afn.set_value("Notice", "Train approaching").success)
 assert(afn.pulse("Notice", 15, 20).success)
 ```
 
-Read, activation and configuration capabilities are separate. Lua can read / write values, activate channels, subscribe to events and configure screen layout / presentation. It cannot manufacture board Owners, ACL or hidden identities. Legacy `auth` secondary and temporary authentication parameters do not replace current real-board GUI slots.
+Connected computers can read and write channel values, activate channels, subscribe to events and configure displays. Lua cannot change, replace or remove auth boards. The old `auth` secondary frequency and temporary auth arguments remain for compatibility.
 
 Synaxis supplies activation input, value input and value output with the applicable Real, Boolean, Vec3 and Quaternion formats; cable ends must agree. Redstone bindings use screen-relative front / back / left / right / up / down, with exact or all strengths.
 
-Continue with the [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/), [Lua signatures, permissions, events and errors](./FUNCTIONS.md), or [project homepage](https://space.bilibili.com/396190439).
+[Bilibili](https://space.bilibili.com/396190439) · [Technical reference](./AGENT.en.md)

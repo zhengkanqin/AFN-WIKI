@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120" fill="none">
   <title>Portable map terminal</title>
   <desc>A thin brass handheld map terminal with its long antenna rising from the upper right shoulder.</desc>
-  <g stroke="#30393b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+  <g transform="translate(37 3)" stroke="#30393b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
     <g id="antenna">
       <path d="M65.25 34V4h7v30Z" fill="#b48a48"/>
       <path d="M65.25 4h7v7h-7Z" fill="#d6be7f"/>
