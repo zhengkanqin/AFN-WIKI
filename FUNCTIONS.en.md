@@ -2,6 +2,8 @@
 
 **Applies to AFN 2.1.0.** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [Chinese manual](./FUNCTIONS.md) · [English overview](./README.md)
 
+> Examples may have been tested on a demo build or an older version of AFN. Features and commands may differ in your version.
+
 Reference for functions, permissions, events, error codes, and compatibility fields in the `require("afn")` package and the raw `afn_bridge` peripheral.
 
 ## Five-minute quick start

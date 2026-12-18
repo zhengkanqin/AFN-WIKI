@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3e8cb">
 <meta name="description" content="AFN 2.1.0 使用手册。查询频率匹配、信箱读写、桥接器地图、存量与物流、票务交易、Lua 函数、服务器法币和接口。">
 <title>AFN Wiki · 高级频段网络使用手册</title>
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/wiki.css?v=2.1.0-guide1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/wiki.css?v=2.1.0-guide2">
 <script src="assets/device-catalog.js?v=2.1.0-guide1" defer></script><script src="assets/syntax-catalog.js?v=2.1.0-guide1" defer></script><script src="assets/wiki.js?v=2.1.0-guide1" defer></script>
 <script data-goatcounter="https://2335987512.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script defer src="assets/device-models.js?v=2.1.0-guide1"></script>
@@ -72,7 +72,8 @@
 </aside>
 <main id="main">
 <section class="hero chapter" id="welcome" aria-labelledby="hero-title">
-<div class="hero-copy"><span class="eyebrow">CREATE · ADVANCED FREQUENCY NETWORK</span><h1 id="hero-title">高级频段网络</h1><p>设置同一频率，远程控制红石灯。用信箱发送库存、坐标和订单。</p><div class="hero-actions"><a class="button primary" href="#quickstart">接通第一盏灯 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="button" href="#data-io">查设备读写</a><a class="button runtime-get" href="https://www.curseforge.com/minecraft/mc-mods/create-advanced-frequency-network" target="_blank" rel="noopener noreferrer">CurseForge</a></div><div class="compat-strip"><span>MINECRAFT <b>1.21.1</b></span><i></i><span>NEOFORGE <b>21.1.218+</b></span><i></i><span>CREATE <b>6.0.0+</b></span></div></div>
+<div class="hero-copy"><span class="eyebrow">CREATE · ADVANCED FREQUENCY NETWORK</span><h1 id="hero-title">高级频段网络</h1><p>设置同一频率，远程控制红石灯。用信箱发送库存、坐标和订单。</p><div class="hero-actions"><a class="button primary" href="#quickstart">接通第一盏灯 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="button" href="#data-io">查设备读写</a></div><div class="compat-strip"><span>MINECRAFT <b>1.21.1</b></span><i></i><span>NEOFORGE <b>21.1.218+</b></span><i></i><span>CREATE <b>6.0.0+</b></span></div>
+<p class="version-note"><strong>版本说明</strong>文档测试所用的 AFN 可能是 Demo 版或历史版本。功能和命令以你安装的版本为准。正式版请查看 <a href="https://www.curseforge.com/minecraft/mc-mods/create-advanced-frequency-network" target="_blank" rel="noopener noreferrer">CurseForge</a>。</p></div>
 <div class="hero-art"><div class="art-frame"><img src="assets/workshop-hero.webp" alt="卡通机械工坊：黄铜无线控制台、寻呼机、齿轮与运送包裹的动力臂" width="1536" height="1024" fetchpriority="high"></div><span class="art-sticker">2026-12-18</span><svg class="floating-gear gear-one"><use href="#i-gear"/></svg><svg class="floating-gear gear-two"><use href="#i-gear"/></svg></div>
 </section>
 
@@ -2171,7 +2172,8 @@ assert(p, &quot;no AFN bridge&quot;)
 <article class="step-card"><span class="step-number" aria-hidden="true">3</span><h3 id="server-station">播报列车进站</h3><p>服务器可直接向鉴权频率广播，或把站台号写入指定信道并激活。还可以给已加载的方块供电，通过自动输出调整机器。</p></article>
 </div>
 <p class="server-guides"><a class="button primary" href="https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/README.md#start">服务器接入手册 ↗</a><a href="https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/create_afn-issuance.json">发行配置示例</a><a href="https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/examples/ShopHooks.java">商店与信号示例</a><a href="https://github.com/zhengkanqin/AFN-WIKI/tree/main/API">API 和 Javadoc</a></p>
-<p class="server-setup"><b>服主</b>用 4 级权限执行 <code>/afn server list</code> 查看当前发行配置。管理命令需要 AFN 2.1.0 或更高版本。</p>
+<p class="server-setup"><b>版本</b>本节命令需要 AFN 2.1.0 或更高版本。文档测试可能使用 Demo 版或历史版本。</p>
+<p class="server-setup"><b>服主</b>用 4 级权限执行 <code>/afn server list</code> 查看当前发行配置。</p>
 <p class="server-setup"><b>开发者</b>用 <code>compileOnly</code> 引入 <a href="https://github.com/zhengkanqin/AFN-WIKI/raw/main/API/create_afn-server-api.jar">Server API</a> 和 <a href="https://github.com/zhengkanqin/AFN-WIKI/raw/main/API/create_afn-channel-api.jar">Channel API</a>。两个开发包都不要放进 <code>mods</code>。</p>
 </section>
 

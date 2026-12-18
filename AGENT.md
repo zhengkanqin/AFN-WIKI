@@ -2,6 +2,8 @@
 
 **AFN 2.1.0 · Create: Advanced Frequency Network**
 
+> 文档测试所用的 AFN 可能是 Demo 版或历史版本。功能和命令以你安装的版本为准。
+
 [图文手册](./index.html) · [Lua 函数](./FUNCTIONS.md) · [Server API](https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/README.md) · [Channel API](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API)
 
 命令、函数名及固定 JSON 键按原文填写。下文列出默认值，服务器配置优先。

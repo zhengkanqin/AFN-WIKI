@@ -6,7 +6,7 @@
 
 [点灯入门](https://zhengkanqin.github.io/AFN-WIKI/#quickstart) · [设备读写](https://zhengkanqin.github.io/AFN-WIKI/#data-io) · [存量与物流](https://zhengkanqin.github.io/AFN-WIKI/#stock-mailbox) · [桥接器](https://zhengkanqin.github.io/AFN-WIKI/#bridge) · [票务](https://zhengkanqin.github.io/AFN-WIKI/#ticketing) · [列车交易](https://zhengkanqin.github.io/AFN-WIKI/#trade) · [服务器接入](https://zhengkanqin.github.io/AFN-WIKI/#server-api) · [服务器命令](https://zhengkanqin.github.io/AFN-WIKI/#afn-commands)
 
-**[前往 CurseForge 查看正式版本](https://www.curseforge.com/minecraft/mc-mods/create-advanced-frequency-network)**
+> 文档测试所用的 AFN 可能是 Demo 版或历史版本。功能和命令以你安装的版本为准。 [正式版本 · CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-advanced-frequency-network)
 
 客户端与服务端都需要安装 AFN。基础功能需要 Create；CC:Tweaked、Synaxis、Xaero World Map、FTB Chunks、航空学、创意传动等集成在装有对应模组时提供。
 

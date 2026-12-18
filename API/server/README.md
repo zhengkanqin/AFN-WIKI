@@ -2,6 +2,8 @@
 
 [English](README.en.md) · [Wiki 概览](https://zhengkanqin.github.io/AFN-WIKI/#server-api) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-advanced-frequency-network) · [API 与 Javadoc](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API)
 
+> 文档测试所用的 AFN 可能是 Demo 版或历史版本。功能和命令以你安装的版本为准。
+
 服务器接口第 `1` 版，适用于 Minecraft 1.21.1、Java 21、NeoForge 21.1.218 起和 Create 6。客户端与服务端请安装同一版本的 AFN。已有世界升级时保留原有发行配置。
 
 | 我想做什么 | 最短入口 |

@@ -2,6 +2,8 @@
 
 [中文手册](README.md) · [Server overview](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#server-api) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-advanced-frequency-network) · [Example definitions](create_afn-issuance.json) · [Java examples](examples/ShopHooks.java) · [Development files](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API)
 
+> Examples may have been tested on a demo build or an older version of AFN. Features and commands may differ in your version.
+
 Use the same AFN runtime on the server and clients. The examples target Minecraft 1.21.1, Java 21, NeoForge 21.1.218 or newer in the 21.1 line and a matching Create 6 release. Commands require permission level 4. Wireless signals, channel controls and block outputs work without any currency definitions.
 
 <a id="start"></a>

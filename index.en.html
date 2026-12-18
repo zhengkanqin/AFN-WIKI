@@ -5,7 +5,7 @@
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#f3e8cb" name="theme-color"/>
 <meta name="description" content="AFN 2.1.0 guide to frequencies, mailboxes, bridge displays, logistics, trading, Lua functions, server currencies and integration APIs.">
 <title>AFN Wiki · Advanced Frequency Network</title>
-<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="assets/wiki.css?v=2.1.0-guide1" rel="stylesheet"/>
+<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="assets/wiki.css?v=2.1.0-guide2" rel="stylesheet"/>
 <script defer="" src="assets/device-catalog.en.js?v=2.1.0-guide1"></script><script defer="" src="assets/syntax-catalog.en.js?v=2.1.0-guide1"></script><script defer="" src="assets/wiki.js?v=2.1.0-guide1"></script>
 <script data-goatcounter="https://2335987512.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script defer src="assets/device-models.js?v=2.1.0-guide1"></script>
@@ -73,7 +73,8 @@
 </aside>
 <main id="main">
 <section class="hero chapter" id="welcome" aria-labelledby="hero-title">
-<div class="hero-copy"><span class="eyebrow">CREATE · AFN USER GUIDE</span><h1 id="hero-title">Advanced<br>Frequency Network</h1><p>Link a lever to a distant lamp on the same frequency. Use mailboxes to send stock counts, coordinates or orders.</p><div class="hero-actions"><a class="button primary" href="#quickstart">Connect a lamp <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="button" href="#data-io">Device lookup</a><a class="button runtime-get" href="https://www.curseforge.com/minecraft/mc-mods/create-advanced-frequency-network" target="_blank" rel="noopener noreferrer">CurseForge</a></div><div class="compat-strip"><span>MINECRAFT <b>1.21.1</b></span><i></i><span>NEOFORGE <b>21.1.218+</b></span><i></i><span>CREATE <b>6.0.0+</b></span></div></div>
+<div class="hero-copy"><span class="eyebrow">CREATE · AFN USER GUIDE</span><h1 id="hero-title">Advanced<br>Frequency Network</h1><p>Link a lever to a distant lamp on the same frequency. Use mailboxes to send stock counts, coordinates or orders.</p><div class="hero-actions"><a class="button primary" href="#quickstart">Connect a lamp <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="button" href="#data-io">Device lookup</a></div><div class="compat-strip"><span>MINECRAFT <b>1.21.1</b></span><i></i><span>NEOFORGE <b>21.1.218+</b></span><i></i><span>CREATE <b>6.0.0+</b></span></div>
+<p class="version-note"><strong>Version note</strong>Examples may have been tested on a demo build or an older version of AFN. Features and commands may differ in your version. See <a href="https://www.curseforge.com/minecraft/mc-mods/create-advanced-frequency-network" target="_blank" rel="noopener noreferrer">CurseForge</a> for official releases.</p></div>
 <div class="hero-art"><div class="art-frame"><img alt="Cartoon workshop: a brass wireless console, pager, gears and a mechanical arm delivering parcels" fetchpriority="high" height="1024" src="assets/workshop-hero.webp" width="1536"/></div><span class="art-sticker">2026-12-18</span><svg class="floating-gear gear-one"><use href="#i-gear"></use></svg><svg class="floating-gear gear-two"><use href="#i-gear"></use></svg></div>
 </section>
 
@@ -2172,7 +2173,8 @@ assert(p, &quot;no AFN bridge&quot;)
 <article class="step-card"><span class="step-number" aria-hidden="true">3</span><h3 id="server-station">Announce an arrival</h3><p>Broadcast on a protected frequency or write a platform number to a specific channel and activate it. The server can also power loaded blocks and configure machines through automatic output.</p></article>
 </div>
 <p class="server-guides"><a class="button primary" href="https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/README.en.md#start">Server guide ↗</a><a href="https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/create_afn-issuance.json">Sample configuration</a><a href="https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/examples/ShopHooks.java">Shop and signal examples</a><a href="https://github.com/zhengkanqin/AFN-WIKI/tree/main/API">API and Javadoc</a></p>
-<p class="server-setup"><b>Operators</b>Run <code>/afn server list</code> with permission level 4 to list currencies and tickets. Server commands require AFN 2.1.0 or later.</p>
+<p class="server-setup"><b>Version</b>These commands require AFN 2.1.0 or later. Examples may use a demo build or an older version.</p>
+<p class="server-setup"><b>Operators</b>Run <code>/afn server list</code> with permission level 4 to list currencies and tickets.</p>
 <p class="server-setup"><b>Developers</b>Add both <a href="https://github.com/zhengkanqin/AFN-WIKI/raw/main/API/create_afn-server-api.jar">Server API</a> and <a href="https://github.com/zhengkanqin/AFN-WIKI/raw/main/API/create_afn-channel-api.jar">Channel API</a> as <code>compileOnly</code> dependencies. Keep both development JARs out of <code>mods</code>.</p>
 </section>
 

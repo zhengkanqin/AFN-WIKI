@@ -2,6 +2,10 @@
 
 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-advanced-frequency-network) · [开发包校验值 / SDK checksums](SHA256SUMS.txt)
 
+> 文档测试所用的 AFN 可能是 Demo 版或历史版本。功能和命令以你安装的版本为准。
+>
+> Examples may have been tested on a demo build or an older version of AFN. Features and commands may differ in your version.
+
 Minecraft 1.21.1 · Java 21 · NeoForge 21.1.218+ · Create 6。客户端和服务端需安装同一版本的 AFN。Create 6.0.10 自身需要 NeoForge 21.1.219 或更新版本。
 
 [服务器接入手册](server/README.md) · [Server guide](server/README.en.md) · [信道开发手册](CHANNEL.md) · [Wiki](https://zhengkanqin.github.io/AFN-WIKI/#server-api)

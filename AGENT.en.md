@@ -2,6 +2,8 @@
 
 **AFN 2.1.0 · Create: Advanced Frequency Network**
 
+> Examples may have been tested on a demo build or an older version of AFN. Features and commands may differ in your version.
+
 [User guide](./index.en.html) · [Lua functions](./FUNCTIONS.en.md) · [Server API](https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/README.en.md) · [Channel API](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API) · [中文](./AGENT.md)
 
 Keep commands, function names and fixed JSON keys verbatim. Server settings override the defaults below.
