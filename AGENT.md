@@ -1,8 +1,8 @@
 # AFN 技术速查
 
-**AFN 2.0.3 · Create: Advanced Frequency Network**
+**AFN 2.1.0 · Create: Advanced Frequency Network**
 
-[图文手册](./index.html) · [Lua 函数](./FUNCTIONS.md) · [Channel API](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API)
+[图文手册](./index.html) · [Lua 函数](./FUNCTIONS.md) · [Server API](https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/README.md) · [Channel API](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API)
 
 命令、函数名及固定 JSON 键按原文填写。下文列出默认值，服务器配置优先。
 
@@ -322,7 +322,11 @@ assert(afn.pulse("通知", 15, 20).success)
 
 **Synaxis**：激活输入、值输入、值输出，按端口支持 Real/Boolean/Vec3/Quaternion，两端类型一致；桥接器可绑定屏幕相对前后左右上下红石。**公共 API**：`com.createafn.api.channel`，API 1.1 / AFN 1.1.6+；`compileOnly` 引入，运行装完整 AFN，附属不打包 API 类；稳定 device/channel UUID、服务端主线程 `attach`、变化时 `setTransmission`、按 `changeVersion` 读接收、更新频率/模式/位置、临时 `detach`、永久 `close`，长信号交给 AFN 准入/额度管理。
 
-## 17. 信号排查
+## 17. 服务器接口
+
+`/afn server` 需要 4 级权限。`AFNMoney` 结算在线玩家随身资金，`AFNSignals` 按频率广播，`AFNChannels` 通过设备与信道 UUID 定向写入，`AFNWorld` 给已加载方块充能或执行自动输出。服务端主线程调用。`purchase` 成功后商品已经入包，避免重复发货。[命令、配置和示例](https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/README.md)
+
+## 18. 信号排查
 
 1. 检查收发模式与两个频率槽。鉴权信道还要检查板、所有者和共享权限。
 2. 分别查看原始值、语法结果和激活强度。检查类型、路径、单位与坐标系。

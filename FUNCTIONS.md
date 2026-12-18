@@ -1,6 +1,6 @@
 # AFN 桥接器 Lua 函数手册
 
-**适用版本：AFN 2.0.3。** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [中文总览](./README.zh-CN.md) · [English overview](./README.md)
+**适用版本：AFN 2.1.0。** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [中文总览](./README.zh-CN.md) · [English overview](./README.md)
 
 `require("afn")` 包与 raw `afn_bridge` 外设的函数、权限、事件、错误码及兼容字段参考。
 
@@ -51,7 +51,7 @@ local result = afn.pulse("door") -- 默认强度 15、持续 20 tick
 assert(result.success, result.error)
 ```
 
-`pulse` 激活的是桥接器内已经存在的信道。该信道有有效主频，因此会发送 Create/AFN 无线信号；若主频为空，它仍会在桥接器内激活，但不会注册无线发送端。
+`pulse` 激活桥接器内已有的信道。单张有效频段板放在主槽或副槽都能发信。两槽均空时只在桥接器内激活。
 
 ### 4. 直接读写值
 
@@ -647,7 +647,7 @@ print(bad.error) -- unknown_channel
 afn.clear_all(channel[, bridge_name]) -> action_result
 ```
 
-清除目标信道的全部运行来源。
+清除该信道当前的本地激活来源。持续激活设置和收到的无线信号仍可使信道保持激活。
 
 ```lua
 -- 成功
@@ -755,7 +755,7 @@ print(bad.error) -- unknown_channel
 afn.set_primary_frequency(channel, frequency[, bridge_name]) -> configuration_result
 ```
 
-设置主频；空字符串合法，表示清除主频并退出无线网络，不清值和本地配置。
+设置普通主频。传入空字符串可清除主频，保留信道值和本地配置。副频槽仍有有效频段板时，信道继续参与无线收发。
 
 ```lua
 -- 成功

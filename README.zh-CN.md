@@ -2,9 +2,11 @@
 
 # AFN · 高级频段网络
 
-**AFN 2.0.3 · Minecraft 1.21.1 · NeoForge · Create 6.0.0+**
+**AFN 2.1.0 · Minecraft 1.21.1 · NeoForge · Create 6.0.0+**
 
-[点灯入门](https://zhengkanqin.github.io/AFN-WIKI/#quickstart) · [设备读写](https://zhengkanqin.github.io/AFN-WIKI/#data-io) · [存量与物流](https://zhengkanqin.github.io/AFN-WIKI/#stock-mailbox) · [桥接器](https://zhengkanqin.github.io/AFN-WIKI/#bridge) · [票务](https://zhengkanqin.github.io/AFN-WIKI/#ticketing) · [列车交易](https://zhengkanqin.github.io/AFN-WIKI/#trade) · [服务器命令](https://zhengkanqin.github.io/AFN-WIKI/#afn-commands)
+[点灯入门](https://zhengkanqin.github.io/AFN-WIKI/#quickstart) · [设备读写](https://zhengkanqin.github.io/AFN-WIKI/#data-io) · [存量与物流](https://zhengkanqin.github.io/AFN-WIKI/#stock-mailbox) · [桥接器](https://zhengkanqin.github.io/AFN-WIKI/#bridge) · [票务](https://zhengkanqin.github.io/AFN-WIKI/#ticketing) · [列车交易](https://zhengkanqin.github.io/AFN-WIKI/#trade) · [服务器接入](https://zhengkanqin.github.io/AFN-WIKI/#server-api) · [服务器命令](https://zhengkanqin.github.io/AFN-WIKI/#afn-commands)
+
+**[下载 AFN 2.1.0 游戏本体](https://zhengkanqin.github.io/AFN-WIKI/API/create_afn.jar?v=2.1.0)** · [SHA-256](https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/SHA256SUMS.txt)
 
 客户端与服务端都需要安装 AFN。基础功能需要 Create；CC:Tweaked、Synaxis、Xaero World Map、FTB Chunks、航空学、创意传动等集成在装有对应模组时提供。
 
@@ -387,5 +389,11 @@ assert(afn.pulse("通知", 15, 20).success)
 电脑连接桥接器后可直接读写信道值、激活、订阅事件和设置屏幕。Lua 无法修改、替换或移除鉴权板。旧 `auth` 副频和临时鉴权参数仅供兼容。
 
 Synaxis 为信道提供激活输入、值输入和值输出，支持相应的 Real、Boolean、Vec3、Quaternion 格式，接线两端须一致。红石绑定按屏幕前后左右上下选择，可指定强度或全强度。
+
+## 服务器接入 AFN
+
+整合包开发者，服务器管理者可以使用afn维护服务器法定货币，服务器级别的无线信号与信道激活，帮助您构建更有趣的世界。
+
+[服务器接入手册](https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/README.md) · [发行配置示例](https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/create_afn-issuance.json) · [商店与信号示例](https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/examples/ShopHooks.java) · [API 和 Javadoc](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API)
 
 [B 站演示](https://space.bilibili.com/396190439) · [技术速查](./AGENT.md)

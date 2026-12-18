@@ -1,0 +1,85 @@
+AFN Channel API Binary Use License 1.1
+
+Copyright (c) 2026 JIYUAN. All rights reserved except for the permissions
+expressly granted below.
+
+1. Definitions
+
+"API Binary" means the unmodified create_afn-channel-api.jar distributed by
+the AFN author. "Documentation" means the API reference and generated
+Javadoc distributed with it. "Integration" means an independently authored
+Minecraft mod or development tool which uses the documented API to
+interoperate with an installed copy of Create: Advanced Frequency Network.
+
+2. Permission
+
+You may, without charge:
+
+a. use and make internal copies of the API Binary and Documentation to
+   develop, compile, test and maintain Integrations;
+b. cache the API Binary in a private build system or continuous-integration
+   service for that purpose; and
+c. redistribute unmodified copies of the API Binary, Documentation, generated
+   Javadoc, examples and this license, individually or as an SDK archive,
+   through public repositories, release pages, package repositories,
+   documentation sites and development-tool caches; and
+d. distribute and license your own Integration, including commercially. An
+   Integration may require AFN or use AFN as an optional enhancement; when
+   that enhancement is present, it must interoperate with the official AFN
+   runtime and must not contain or replace the API Binary or AFN implementation.
+
+You may copy, modify and redistribute files under the examples/ directory for
+use in an Integration. Attribution for those example snippets is appreciated
+but not required.
+
+3. Restrictions
+
+This license does not permit you to:
+
+a. put the API Binary in a Minecraft mods directory or represent it as a
+   standalone runtime mod;
+b. embed, shade, jar-in-jar, relocate or otherwise bundle the API Binary or
+   any AFN implementation class into an Integration;
+c. modify the API Binary or redistribute a modified API Binary, or use it to provide a
+   replacement implementation of AFN;
+d. use undocumented com.createafn implementation packages as though they
+   were covered by this API compatibility promise; or
+e. use the AFN name or marks to imply that an Integration is official or
+   endorsed.
+
+This license does not restrict reverse engineering to the extent that such a
+restriction is prohibited by applicable law. This license covers only the API
+materials listed above and does not grant rights to undocumented implementation
+packages.
+
+4. Notices
+
+Every public or private redistribution of the API Binary, Documentation or
+generated Javadoc must retain this license and all copyright notices, must
+identify the materials as an AFN development SDK rather than a runtime mod,
+and must not imply official endorsement of the distributor or an Integration.
+End users of an Integration should obtain the AFN runtime through an official
+AFN distribution channel.
+
+Public redistribution under section 2(c) is already authorized by this
+license and does not require separate written permission. It does not grant
+permission to redistribute the full AFN runtime except under the license which
+accompanies that runtime.
+
+5. Compatibility and support
+
+The compatibility promise applies only to the documented
+com.createafn.api.channel package and only as described in COMPATIBILITY.md.
+No support, update cadence or compatibility is promised for internal classes,
+development snapshots, Minecraft, NeoForge, Create, or other dependencies.
+
+6. Disclaimer
+
+THE API BINARY, DOCUMENTATION AND EXAMPLES ARE PROVIDED "AS IS", WITHOUT
+WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH
+THE API BINARY, DOCUMENTATION, EXAMPLES OR THEIR USE.
+
+All rights not expressly granted by this license are reserved.

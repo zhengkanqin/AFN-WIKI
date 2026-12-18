@@ -2,13 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3e8cb">
-<meta name="description" content="AFN 2.0.3 使用手册。查询频率匹配、信箱读写、桥接器地图、存量与物流、票务交易、Lua 函数和服务器命令。">
+<meta name="description" content="AFN 2.1.0 使用手册。查询频率匹配、信箱读写、桥接器地图、存量与物流、票务交易、Lua 函数、服务器法币和接口。">
 <title>AFN Wiki · 高级频段网络使用手册</title>
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/wiki.css?v=2.0.3-guide1">
-<script src="assets/device-catalog.js?v=2.0.3-guide1" defer></script><script src="assets/syntax-catalog.js?v=2.0.3-guide1" defer></script><script src="assets/wiki.js?v=2.0.3-guide1" defer></script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/wiki.css?v=2.1.0-guide1">
+<script src="assets/device-catalog.js?v=2.1.0-guide1" defer></script><script src="assets/syntax-catalog.js?v=2.1.0-guide1" defer></script><script src="assets/wiki.js?v=2.1.0-guide1" defer></script>
 <script data-goatcounter="https://2335987512.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<script defer src="assets/device-models.js?v=2.0.3-guide1"></script>
-<script defer src="assets/model-viewer.js?v=2.0.3-guide1"></script>
+<script defer src="assets/device-models.js?v=2.1.0-guide1"></script>
+<script defer src="assets/model-viewer.js?v=2.1.0-guide1"></script>
 </head>
 <body>
 <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -31,7 +31,7 @@
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="topbar">
 <a class="brand" href="#welcome" aria-label="AFN Wiki 首页"><span class="brand-gear"><svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><use href="#i-gear"/></svg></span><span class="brand-copy"><b>AFN<span class="brand-dot">.</span></b><small>高级频段网络</small></span></a>
-<span class="top-title">AFN Wiki <span class="version">v2.0.3</span></span>
+<span class="top-title">AFN Wiki <span class="version">v2.1.0</span></span>
 <button class="search-trigger" id="open-search" aria-label="搜索手册"><svg class="icon"><use href="#i-search"/></svg><span>搜索设备、语法与用法…</span><kbd>/</kbd></button>
 <a class="top-link" href="index.en.html" hreflang="en" lang="en">EN</a><button type="button" class="icon-button" id="motion-toggle" title="演示动画" aria-label="演示动画" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-motion"/></svg></button><button type="button" class="icon-button content-toggle" id="content-toggle" aria-expanded="false" aria-controls="main" aria-label="展开全部内容"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></button><button class="icon-button menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="sidebar" aria-label="打开目录"><svg class="icon"><use href="#i-book"/></svg></button>
 <div class="reading-track"><span id="reading-progress"></span></div>
@@ -65,14 +65,15 @@
 <a href="#train-schedules"><svg class="icon" aria-hidden="true"><use href="#i-signal"/></svg>列车时刻表</a>
 <div class="nav-group">接口与管理</div>
 <a href="#computer"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>CC:Tweaked 与 Lua</a>
+<a href="#server-api"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>服务器接入 AFN</a>
 <a href="#afn-commands"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg>服务器命令与额度</a>
 <a href="#faq"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>常见问题与兼容性</a>
 </nav><div class="sidebar-links"><a href="README.zh-CN.md">中文概览 ↗</a><a href="AGENT.md">技术速查 ↗</a><a href="FUNCTIONS.md">Lua 手册 ↗</a><a href="https://space.bilibili.com/396190439" target="_blank" rel="noopener noreferrer">B 站演示 ↗</a></div>
 </aside>
 <main id="main">
 <section class="hero chapter" id="welcome" aria-labelledby="hero-title">
-<div class="hero-copy"><span class="eyebrow">CREATE · ADVANCED FREQUENCY NETWORK</span><h1 id="hero-title">高级频段网络</h1><p>设置同一频率，远程控制红石灯。用信箱发送库存、坐标和订单。</p><div class="hero-actions"><a class="button primary" href="#quickstart">接通第一盏灯 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="button" href="#data-io">查设备读写</a></div><div class="compat-strip"><span>MINECRAFT <b>1.21.1</b></span><i></i><span>NEOFORGE <b>21.1.218+</b></span><i></i><span>CREATE <b>6.0.0+</b></span></div></div>
-<div class="hero-art"><div class="art-frame"><img src="assets/workshop-hero.webp" alt="卡通机械工坊：黄铜无线控制台、寻呼机、齿轮与运送包裹的动力臂" width="1536" height="1024" fetchpriority="high"></div><span class="art-sticker">2026-12-10</span><svg class="floating-gear gear-one"><use href="#i-gear"/></svg><svg class="floating-gear gear-two"><use href="#i-gear"/></svg></div>
+<div class="hero-copy"><span class="eyebrow">CREATE · ADVANCED FREQUENCY NETWORK</span><h1 id="hero-title">高级频段网络</h1><p>设置同一频率，远程控制红石灯。用信箱发送库存、坐标和订单。</p><div class="hero-actions"><a class="button primary" href="#quickstart">接通第一盏灯 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="button" href="#data-io">查设备读写</a><a class="button runtime-get" download="create_afn-2.1.0.jar" href="https://zhengkanqin.github.io/AFN-WIKI/API/create_afn.jar?v=2.1.0">下载 AFN 2.1.0</a></div><div class="compat-strip"><span>MINECRAFT <b>1.21.1</b></span><i></i><span>NEOFORGE <b>21.1.218+</b></span><i></i><span>CREATE <b>6.0.0+</b></span></div></div>
+<div class="hero-art"><div class="art-frame"><img src="assets/workshop-hero.webp" alt="卡通机械工坊：黄铜无线控制台、寻呼机、齿轮与运送包裹的动力臂" width="1536" height="1024" fetchpriority="high"></div><span class="art-sticker">2026-12-18</span><svg class="floating-gear gear-one"><use href="#i-gear"/></svg><svg class="floating-gear gear-two"><use href="#i-gear"/></svg></div>
 </section>
 
 <section class="chapter" id="quickstart" data-title="无线红石 入门 Create 终端 频段板 频率" aria-labelledby="quickstart-title">
@@ -83,7 +84,7 @@
 <article class="step-card"><span aria-hidden="true" class="step-number">3</span><h3>接上拉杆和灯</h3><p>拉杆接发送端，红石灯放在接收端旁。拨动拉杆，灯会跟着亮灭。</p></article>
 </div>
 <div class="signal-demo panel" aria-label="同频无线红石收发演示">
-<div class="demo-station demo-sender"><span class="demo-role">发送端</span><div class="demo-hardware"><div class="demo-board"><img class="device-art " src="assets/device-frequency-board.svg?v=2.0.3-guide1" alt="普通频段板" width="160" height="120" loading="lazy"><code aria-label="workshop.lamp"><span>workshop</span><span>.lamp</span></code></div><span class="demo-install-guide"><svg viewBox="0 0 26 24" fill="none" aria-hidden="true"><path d="M2 12h21m-7-6 7 6-7 6" /></svg><small>放入<br>频率槽</small></span><span class="device-art demo-radio"><img class="demo-radio-art" src="assets/device-redstone-link.svg?v=2.0.3-guide1" alt="Create 无线红石信号终端" width="160" height="120" loading="lazy"><svg class="demo-antenna-glow" viewBox="0 0 160 120" fill="none" aria-hidden="true"><path d="M57 17h4v5h-4Z" fill="#ff6960" stroke="#a83c39" stroke-width="1.2"/><path d="M59 17v-4" stroke="#ff8c78" stroke-width="2.5" stroke-linecap="round"/></svg></span></div><div class="demo-control-space"><button type="button" class="demo-switch demo-lever-control" id="demo-lamp" aria-pressed="false" aria-label="开启发送端"><svg class="demo-lever" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="112" height="90" viewBox="0 0 112 90" fill="none">
+<div class="demo-station demo-sender"><span class="demo-role">发送端</span><div class="demo-hardware"><div class="demo-board"><img class="device-art " src="assets/device-frequency-board.svg?v=2.1.0-guide1" alt="普通频段板" width="160" height="120" loading="lazy"><code aria-label="workshop.lamp"><span>workshop</span><span>.lamp</span></code></div><span class="demo-install-guide"><svg viewBox="0 0 26 24" fill="none" aria-hidden="true"><path d="M2 12h21m-7-6 7 6-7 6" /></svg><small>放入<br>频率槽</small></span><span class="device-art demo-radio"><img class="demo-radio-art" src="assets/device-redstone-link.svg?v=2.1.0-guide1" alt="Create 无线红石信号终端" width="160" height="120" loading="lazy"><svg class="demo-antenna-glow" viewBox="0 0 160 120" fill="none" aria-hidden="true"><path d="M57 17h4v5h-4Z" fill="#ff6960" stroke="#a83c39" stroke-width="1.2"/><path d="M59 17v-4" stroke="#ff8c78" stroke-width="2.5" stroke-linecap="round"/></svg></span></div><div class="demo-control-space"><button type="button" class="demo-switch demo-lever-control" id="demo-lamp" aria-pressed="false" aria-label="开启发送端"><svg class="demo-lever" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="112" height="90" viewBox="0 0 112 90" fill="none">
   <g class="lever-base" stroke="#30393b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
     <path d="m19 56 37-17 37 17v12L56 85 19 68Z" fill="#747a78"/>
     <path d="m19 56 37 17v12L19 68Z" fill="#90968f"/>
@@ -124,7 +125,7 @@
   </g>
 </svg><b>开启发送端</b></button></div></div>
 <div class="signal-wire"><span></span><span></span><span></span><small>同频</small></div>
-<div class="demo-station demo-receiver"><span class="demo-role">接收端</span><div class="demo-hardware"><span class="device-art demo-radio"><img class="demo-radio-art" src="assets/device-redstone-link.svg?v=2.0.3-guide1" alt="Create 无线红石信号终端" width="160" height="120" loading="lazy"><svg class="demo-antenna-glow" viewBox="0 0 160 120" fill="none" aria-hidden="true"><path d="M57 17h4v5h-4Z" fill="#ff6960" stroke="#a83c39" stroke-width="1.2"/><path d="M59 17v-4" stroke="#ff8c78" stroke-width="2.5" stroke-linecap="round"/></svg></span><span class="demo-install-guide"><svg viewBox="0 0 26 24" fill="none" aria-hidden="true"><path d="M2 12h21m-7-6 7 6-7 6" /></svg><small>放入<br>频率槽</small></span><div class="demo-board"><img class="device-art " src="assets/device-frequency-board.svg?v=2.0.3-guide1" alt="普通频段板" width="160" height="120" loading="lazy"><code aria-label="workshop.lamp"><span>workshop</span><span>.lamp</span></code></div></div><div class="demo-lamp-output demo-control-space"><img class="demo-receiver-lamp" src="assets/device-redstone-lamp.svg?v=2.0.3-guide1" alt="接收端的红石灯" width="160" height="120" loading="lazy"><b>接收端红石灯</b></div></div>
+<div class="demo-station demo-receiver"><span class="demo-role">接收端</span><div class="demo-hardware"><span class="device-art demo-radio"><img class="demo-radio-art" src="assets/device-redstone-link.svg?v=2.1.0-guide1" alt="Create 无线红石信号终端" width="160" height="120" loading="lazy"><svg class="demo-antenna-glow" viewBox="0 0 160 120" fill="none" aria-hidden="true"><path d="M57 17h4v5h-4Z" fill="#ff6960" stroke="#a83c39" stroke-width="1.2"/><path d="M59 17v-4" stroke="#ff8c78" stroke-width="2.5" stroke-linecap="round"/></svg></span><span class="demo-install-guide"><svg viewBox="0 0 26 24" fill="none" aria-hidden="true"><path d="M2 12h21m-7-6 7 6-7 6" /></svg><small>放入<br>频率槽</small></span><div class="demo-board"><img class="device-art " src="assets/device-frequency-board.svg?v=2.1.0-guide1" alt="普通频段板" width="160" height="120" loading="lazy"><code aria-label="workshop.lamp"><span>workshop</span><span>.lamp</span></code></div></div><div class="demo-lamp-output demo-control-space"><img class="demo-receiver-lamp" src="assets/device-redstone-lamp.svg?v=2.1.0-guide1" alt="接收端的红石灯" width="160" height="120" loading="lazy"><b>接收端红石灯</b></div></div>
 <p id="demo-status" class="demo-status" role="status">拉杆关闭，红石灯熄灭。</p></div><aside class="note">设置频率不会消耗频段板。在容器里把鼠标移到板上，按 <kbd>空格</kbd> 可直接编辑。</aside>
 </section>
 
@@ -146,7 +147,7 @@
 <article class="step-card"><span aria-hidden="true" class="step-number">3</span><h3>给 A 通电，再断电</h3><p>通电时 B 收到消息。断电后强度归零，B 保留最后一次收到的内容。</p></article>
 </div>
 <div class="mailbox-demo panel" aria-label="同频信箱收发演示">
-<div class="mailbox-demo-station"><span class="demo-role">A · 发信箱</span><span class="device-art demo-radio"><img class="demo-radio-art" src="assets/device-mailbox.svg?v=2.0.3-guide1" alt="发送消息的信箱" width="160" height="120" loading="lazy"><svg class="demo-antenna-glow" viewBox="0 0 160 120" fill="none" aria-hidden="true"><g stroke="#a84640" stroke-width="1.7" stroke-linejoin="round"><path d="m41 20 4-3 7 3-4 3Z" fill="#ffb2a2"/><path d="M41 20v7l7 3v-7Z" fill="#f25e58"/><path d="m48 23 4-3v7l-4 3Z" fill="#ff8470"/></g></svg></span><code class="mailbox-frequency">factory.notice</code><div class="mailbox-message"><small>信道值</small><b>苹果已到货</b></div><div class="demo-control-space"><button type="button" class="demo-switch demo-lever-control" id="demo-message-send" aria-pressed="false" aria-label="开启发信箱"><svg class="demo-lever" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="112" height="90" viewBox="0 0 112 90" fill="none">
+<div class="mailbox-demo-station"><span class="demo-role">A · 发信箱</span><span class="device-art demo-radio"><img class="demo-radio-art" src="assets/device-mailbox.svg?v=2.1.0-guide1" alt="发送消息的信箱" width="160" height="120" loading="lazy"><svg class="demo-antenna-glow" viewBox="0 0 160 120" fill="none" aria-hidden="true"><g stroke="#a84640" stroke-width="1.7" stroke-linejoin="round"><path d="m41 20 4-3 7 3-4 3Z" fill="#ffb2a2"/><path d="M41 20v7l7 3v-7Z" fill="#f25e58"/><path d="m48 23 4-3v7l-4 3Z" fill="#ff8470"/></g></svg></span><code class="mailbox-frequency">factory.notice</code><div class="mailbox-message"><small>信道值</small><b>苹果已到货</b></div><div class="demo-control-space"><button type="button" class="demo-switch demo-lever-control" id="demo-message-send" aria-pressed="false" aria-label="开启发信箱"><svg class="demo-lever" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="112" height="90" viewBox="0 0 112 90" fill="none">
   <g class="lever-base" stroke="#30393b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
     <path d="m19 56 37-17 37 17v12L56 85 19 68Z" fill="#747a78"/>
     <path d="m19 56 37 17v12L19 68Z" fill="#90968f"/>
@@ -187,7 +188,7 @@
   </g>
 </svg><b>开启发信箱</b></button></div></div>
 <div class="signal-wire"><span></span><span></span><span></span><small>同频</small></div>
-<div class="mailbox-demo-station"><span class="demo-role">B · 收信箱</span><span class="device-art demo-radio"><img class="demo-radio-art" src="assets/device-mailbox.svg?v=2.0.3-guide1" alt="接收消息的信箱" width="160" height="120" loading="lazy"><svg class="demo-antenna-glow" viewBox="0 0 160 120" fill="none" aria-hidden="true"><g stroke="#a84640" stroke-width="1.7" stroke-linejoin="round"><path d="m41 20 4-3 7 3-4 3Z" fill="#ffb2a2"/><path d="M41 20v7l7 3v-7Z" fill="#f25e58"/><path d="m48 23 4-3v7l-4 3Z" fill="#ff8470"/></g></svg></span><code class="mailbox-frequency">factory.notice</code><div class="mailbox-message mailbox-inbox" aria-live="polite"><small>收到的信道值</small><b id="demo-message-value">尚未收到消息</b></div><div class="demo-control-space"><button type="button" class="mailbox-reset" id="demo-message-reset" disabled>重置演示</button></div></div>
+<div class="mailbox-demo-station"><span class="demo-role">B · 收信箱</span><span class="device-art demo-radio"><img class="demo-radio-art" src="assets/device-mailbox.svg?v=2.1.0-guide1" alt="接收消息的信箱" width="160" height="120" loading="lazy"><svg class="demo-antenna-glow" viewBox="0 0 160 120" fill="none" aria-hidden="true"><g stroke="#a84640" stroke-width="1.7" stroke-linejoin="round"><path d="m41 20 4-3 7 3-4 3Z" fill="#ffb2a2"/><path d="M41 20v7l7 3v-7Z" fill="#f25e58"/><path d="m48 23 4-3v7l-4 3Z" fill="#ff8470"/></g></svg></span><code class="mailbox-frequency">factory.notice</code><div class="mailbox-message mailbox-inbox" aria-live="polite"><small>收到的信道值</small><b id="demo-message-value">尚未收到消息</b></div><div class="demo-control-space"><button type="button" class="mailbox-reset" id="demo-message-reset" disabled>重置演示</button></div></div>
 <p class="demo-status" id="demo-message-status" role="status">拨动拉杆，向 B 发送消息。</p></div><p>信道值可以是文本、布尔值、数字或数值数组。用<a href="#output-syntax">输出语法</a>提取字段，用<a href="#automation">激活条件</a>决定何时发信。文本默认限 1024 个字符，拥塞时大消息会排队，详见<a href="#information-commands">服务器配置</a>。</p><p>定向收信箱按信号来向筛选，调制收信箱按发送距离调节强度。查库存用<a href="#stock-mailbox">存量信箱</a>，下单用<a href="#logistics-mailbox">物流收信箱</a>。</p>
 </section>
 
@@ -267,12 +268,12 @@
 <section class="chapter" id="devices" data-title="设备图鉴 拆卸 扳手" aria-labelledby="devices-title">
 <div class="section-heading"><span class="chapter-number" aria-hidden="true">10</span><div><span class="eyebrow">设备指南</span><h2 id="devices-title">设备一览</h2></div></div>
 <p class="model-guide">点击设备名称查看用法。</p><div class="toolbox-grid">
-<article class="tool-card"><div class="model-stage"><img class="device-art" src="assets/device-bridge.svg?v=2.0.3-guide1" alt="" width="160" height="120" loading="lazy"></div><a class="model-link" href="#bridge"><h3>桥接器</h3><p>拼接屏幕，显示和操作多个信道。</p><span class="tool-arrow" aria-hidden="true">↗</span></a></article>
-<article class="tool-card"><div class="model-stage"><img class="device-art" src="assets/device-dp.svg?v=2.0.3-guide1" alt="" width="160" height="120" loading="lazy"></div><a class="model-link" href="#dashpanels"><h3>DP 面板</h3><p>用滑杆、摇杆和仪表控制设备。</p><span class="tool-arrow" aria-hidden="true">↗</span></a></article>
-<article class="tool-card"><div class="model-stage"><img class="device-art" src="assets/device-map-terminal.svg?v=2.0.3-guide1" alt="" width="160" height="120" loading="lazy"></div><a class="model-link" href="#map-terminal"><h3>便携式地图信道终端</h3><p>标记路线，广播坐标或跟踪实体。</p><span class="tool-arrow" aria-hidden="true">↗</span></a></article>
-<article class="tool-card"><div class="model-stage"><img class="device-art" src="assets/device-hidden-terminal.svg?v=2.0.3-guide1" alt="" width="160" height="120" loading="lazy"></div><a class="model-link" href="#hidden"><h3>隐藏式信道终端</h3><p>让方块的一面直接接收信号。</p><span class="tool-arrow" aria-hidden="true">↗</span></a></article>
-<article class="tool-card"><div class="model-stage"><img class="device-art" src="assets/device-pager.svg?v=2.0.3-guide1" alt="" width="160" height="120" loading="lazy"></div><a class="model-link" href="#pager"><h3>信道寻呼机</h3><p>收发消息、物品清单和地图。</p><span class="tool-arrow" aria-hidden="true">↗</span></a></article>
-<article class="tool-card"><div class="model-stage"><img class="device-art" src="assets/device-logistics-mailbox.svg?v=2.0.3-guide1" alt="" width="160" height="120" loading="lazy"></div><a class="model-link" href="#logistics-mailbox"><h3>物流收信箱</h3><p>向仓库下单，指定送货地址。</p><span class="tool-arrow" aria-hidden="true">↗</span></a></article></div><p>手持 Create 扳手，潜行右击可拆下 AFN 方块。</p>
+<article class="tool-card"><div class="model-stage"><img class="device-art" src="assets/device-bridge.svg?v=2.1.0-guide1" alt="" width="160" height="120" loading="lazy"></div><a class="model-link" href="#bridge"><h3>桥接器</h3><p>拼接屏幕，显示和操作多个信道。</p><span class="tool-arrow" aria-hidden="true">↗</span></a></article>
+<article class="tool-card"><div class="model-stage"><img class="device-art" src="assets/device-dp.svg?v=2.1.0-guide1" alt="" width="160" height="120" loading="lazy"></div><a class="model-link" href="#dashpanels"><h3>DP 面板</h3><p>用滑杆、摇杆和仪表控制设备。</p><span class="tool-arrow" aria-hidden="true">↗</span></a></article>
+<article class="tool-card"><div class="model-stage"><img class="device-art" src="assets/device-map-terminal.svg?v=2.1.0-guide1" alt="" width="160" height="120" loading="lazy"></div><a class="model-link" href="#map-terminal"><h3>便携式地图信道终端</h3><p>标记路线，广播坐标或跟踪实体。</p><span class="tool-arrow" aria-hidden="true">↗</span></a></article>
+<article class="tool-card"><div class="model-stage"><img class="device-art" src="assets/device-hidden-terminal.svg?v=2.1.0-guide1" alt="" width="160" height="120" loading="lazy"></div><a class="model-link" href="#hidden"><h3>隐藏式信道终端</h3><p>让方块的一面直接接收信号。</p><span class="tool-arrow" aria-hidden="true">↗</span></a></article>
+<article class="tool-card"><div class="model-stage"><img class="device-art" src="assets/device-pager.svg?v=2.1.0-guide1" alt="" width="160" height="120" loading="lazy"></div><a class="model-link" href="#pager"><h3>信道寻呼机</h3><p>收发消息、物品清单和地图。</p><span class="tool-arrow" aria-hidden="true">↗</span></a></article>
+<article class="tool-card"><div class="model-stage"><img class="device-art" src="assets/device-logistics-mailbox.svg?v=2.1.0-guide1" alt="" width="160" height="120" loading="lazy"></div><a class="model-link" href="#logistics-mailbox"><h3>物流收信箱</h3><p>向仓库下单，指定送货地址。</p><span class="tool-arrow" aria-hidden="true">↗</span></a></article></div><p>手持 Create 扳手，潜行右击可拆下 AFN 方块。</p>
 </section>
 
 <section class="chapter" id="bridge" data-title="桥接器 屏幕 交互 模式 拼接 地图 对话 仪表盘 柱状图 控制学 CC 导入 导出" aria-labelledby="bridge-title">
@@ -468,7 +469,8 @@ ${strength($.开关名)}</code></pre>
 <tr><th scope="row">货币</th><td>面值由发行人设定。币种按发行人和一对发行频率识别，红蓝槽互换仍属同一币种。</td><td>同币种的不同面额可共同结算。改名、换票面或添加备注不会创造新币种，同名但发行条件不同的货币不能混付。</td></tr>
 <tr><th scope="row">期货</th><td>每张票约定一份货物清单，可指定收货地址。</td><td>持券向发行方兑付。可以一次兑付一叠中的部分张数，每张都须足额交割；成功交割的票才销毁。</td></tr>
 <tr><th scope="row">自由</th><td>自定文本作为备注随票携带。</td><td>适合寄语、纪念券或附说明的入场纪念品。</td></tr>
-</tbody></table></div><h3 id="printing">制票步骤</h3><ol>
+</tbody></table></div><p>由服务器统一发行法币或通行证，参见<a href="#server-api">服务器接入 AFN</a>。</p>
+<h3 id="printing">制票步骤</h3><ol>
 <li>动力锯切割一张 Create 砂纸（<code>create:sand_paper</code>）得到两张空白票券。合成空白模板时，四角放铁粒，中列从上到下放黄铜板、锌块、黄铜板，中排左侧放发信线圈，右侧放红石粉。</li>
 <li>在铸模台装入发行频段板。首块板认领台体，取下全部板后可重新认领。配置有效的鉴权板、发行频率、名称和票种，再填写面额、货物或备注。</li>
 <li>在 64 × 32 的画布上选择预设或从空白开始。画笔与橡皮可调大小，也可填色、画线、矩形或椭圆。滚轮放大、中键拖动画布；切换「雕刻正面 / 反面」分别编辑两面。要做相同的背面，可复制正面再粘贴到反面。</li>
@@ -636,7 +638,7 @@ end
 local result = afn.pulse(&quot;door&quot;) -- 默认强度 15、持续 20 tick
 assert(result.success, result.error)
 </code></pre>
-<p><code>pulse</code> 激活的是桥接器内已经存在的信道。该信道有有效主频，因此会发送 Create/AFN 无线信号；若主频为空，它仍会在桥接器内激活，但不会注册无线发送端。</p>
+<p><code>pulse</code> 激活桥接器内已有的信道。单张有效频段板放在主槽或副槽都能发信。两槽均空时只在桥接器内激活。</p>
 <h4 id="4">4. 直接读写值</h4>
 <pre><code class="language-lua">local afn = require(&quot;afn&quot;)
 
@@ -1154,7 +1156,7 @@ print(bad.error) -- unknown_channel
 <details class="lua-call" id="fn-clear-all"><summary><h4 id="afnclear_all"><code>afn.clear_all</code></h4></summary>
 <pre><code class="language-text">afn.clear_all(channel[, bridge_name]) -&gt; action_result
 </code></pre>
-<p>清除目标信道的全部运行来源。</p>
+<p>清除该信道当前的本地激活来源。持续激活设置和收到的无线信号仍可使信道保持激活。</p>
 <pre><code class="language-lua">-- 成功
 assert(afn.clear_all(&quot;emergency&quot;).success)
 
@@ -1224,7 +1226,7 @@ print(bad.error) -- unknown_channel
 <details class="lua-call" id="fn-set-primary-frequency"><summary><h4 id="afnset_primary_frequency"><code>afn.set_primary_frequency</code></h4></summary>
 <pre><code class="language-text">afn.set_primary_frequency(channel, frequency[, bridge_name]) -&gt; configuration_result
 </code></pre>
-<p>设置主频；空字符串合法，表示清除主频并退出无线网络，不清值和本地配置。</p>
+<p>设置普通主频。传入空字符串可清除主频，保留信道值和本地配置。副频槽仍有有效频段板时，信道继续参与无线收发。</p>
 <pre><code class="language-lua">-- 成功
 assert(afn.set_primary_frequency(&quot;door&quot;, &quot;factory.door.*&quot;).success)
 
@@ -2160,8 +2162,22 @@ assert(p, &quot;no AFN bridge&quot;)
 </div></details>
 </section>
 
+<section class="chapter" id="server-api" data-title="服务器接入 服务器管理者 服主 整合包开发者 法定货币 信道激活 插件 管理命令 任务奖励 商店 法币 发钱 扣款 收付款 车票 鉴权频率 广播 充能 自动输出 Server API SDK API_MAJOR AFNMoney AFNSignals AFNChannels AFNWorld ShopHooks KubeJS" aria-labelledby="server-api-title">
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">21</span><div><span class="eyebrow">接口与管理</span><h2 id="server-api-title">服务器接入 AFN</h2></div></div>
+<p>整合包开发者，服务器管理者可以使用afn维护服务器法定货币，服务器级别的无线信号与信道激活，帮助您构建更有趣的世界。</p>
+<div class="steps">
+<article class="step-card"><span class="step-number" aria-hidden="true">1</span><h3 id="server-issue">发行铁路券和通行证</h3><p>由存档中的服务器身份签发。服主设定面额、票面和最小交易单位，玩家可以从钱包或卡套按这些面额提现。</p></article>
+<article class="step-card"><span class="step-number" aria-hidden="true">2</span><h3 id="server-shop">发运费、买补给</h3><p>玩家赚了 100 铁路券，用 23 券买两块面包，还剩 77 券。商店能合计在线玩家的钱包、卡套和散票，一次完成扣款和发货。</p></article>
+<article class="step-card"><span class="step-number" aria-hidden="true">3</span><h3 id="server-station">播报列车进站</h3><p>服务器可直接向鉴权频率广播，或把站台号写入指定信道并激活。还可以给已加载的方块供电，通过自动输出调整机器。</p></article>
+</div>
+<p class="server-guides"><a class="button primary" href="https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/README.md#start">服务器接入手册 ↗</a><a href="https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/create_afn-issuance.json">发行配置示例</a><a href="https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/examples/ShopHooks.java">商店与信号示例</a><a href="https://github.com/zhengkanqin/AFN-WIKI/tree/main/API">API 和 Javadoc</a></p>
+<p class="server-setup"><b>服主</b>用 4 级权限执行 <code>/afn server list</code> 查看当前发行配置。管理命令随 <a href="https://zhengkanqin.github.io/AFN-WIKI/API/create_afn.jar?v=2.1.0" download="create_afn-2.1.0.jar">AFN 本体</a>提供。</p>
+<p class="server-setup"><b>开发者</b>用 <code>compileOnly</code> 引入 <a href="https://github.com/zhengkanqin/AFN-WIKI/raw/main/API/create_afn-server-api.jar">Server API</a> 和 <a href="https://github.com/zhengkanqin/AFN-WIKI/raw/main/API/create_afn-channel-api.jar">Channel API</a>。两个开发包都不要放进 <code>mods</code>。</p>
+</section>
+
 <section class="chapter" id="afn-commands" data-title="AFN 命令 OP 配置 longsignal information max 字符额度 消息预算 set allset del alldel find confirm" aria-labelledby="afn-commands-title">
-<div class="section-heading"><span class="chapter-number" aria-hidden="true">21</span><div><span class="eyebrow">接口与管理</span><h2 id="afn-commands-title">服务器命令与额度</h2></div></div>
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">22</span><div><span class="eyebrow">接口与管理</span><h2 id="afn-commands-title">服务器命令与额度</h2></div></div>
+<p>法币发行、商店收付和 <code>/afn server</code> 系列命令见<a href="#server-api">服务器接入 AFN</a>。</p>
 <h3 id="longsignal-commands">长信号登记与清理</h3>
 <p>输入 <code>/afn longsignal find</code> 查看自己登记的设备。长信号按钮提示里的 <code>3/15</code> 表示已登记 3 台，额度为 15 台。</p>
 <div class="table-wrap longsignal-table"><table><thead><tr><th>命令</th><th>权限</th><th>作用</th></tr></thead><tbody>
@@ -2210,13 +2226,13 @@ wire_bytes_per_connection_tick = 1048576</code></pre>
 </section>
 
 <section class="chapter" id="faq" data-title="兼容 常见问题 前置 模组 版本 CC Tweaked Dashpanels Synaxis CreateImprove 飞控 航空学 Sable Photomancy NetMusic SFN API SDK 交流 柴油动力 柴油引擎 模块柴油引擎 大型柴油引擎 化学炮塔 化学喷雾器 可控燃烧室 抽油机" aria-labelledby="faq-title">
-<div class="section-heading"><span class="chapter-number" aria-hidden="true">22</span><div><span class="eyebrow">接口与管理</span><h2 id="faq-title">常见问题与兼容性</h2></div></div>
+<div class="section-heading"><span class="chapter-number" aria-hidden="true">23</span><div><span class="eyebrow">接口与管理</span><h2 id="faq-title">常见问题与兼容性</h2></div></div>
 <details class="fold" id="faq-link"><summary><span>拉杆已开，接收端为什么没有信号？</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
 <p>先确认两端分别是发送和接收。对照<a href="#frequency">两个频率槽</a>，空槽也要匹配。远端区块未加载时，再检查两端的<a href="#security">长信号和额度</a>。</p>
 </div></details><details class="fold" id="faq-values"><summary><span>信道还有旧内容，为什么强度是 0？</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
 <p>停发只会撤掉激活。接收端能保留上次内容。检查<a href="#automation">激活条件和强度</a>，再看发送端是否真的触发。</p>
 </div></details><details id="compatibility-mods" class="fold"><summary><span>运行环境与兼容模组</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
-<p>AFN 2.0.3 的基础环境为 <b>Minecraft 1.21.1、NeoForge 21.1.218+、Java 21</b>。下表的“可选”表示按需安装，缺少它们仍可使用 AFN 基础功能。</p>
+<p>AFN 2.1.0 的基础环境为 <b>Minecraft 1.21.1、NeoForge 21.1.218+、Java 21</b>。下表的“可选”表示按需安装，缺少它们仍可使用 AFN 基础功能。</p>
 <div class="table-wrap compatibility-table"><table><thead><tr><th>模组</th><th>必需性</th><th>联动与版本条件</th></tr></thead><tbody>
 <tr><td><a href="https://modrinth.com/mod/create" target="_blank" rel="noopener noreferrer">Create</a></td><td>必需</td><td><code>6.0.0+</code>；提供红石网络、物流、显示与设备基础。</td></tr>
 <tr><td><a href="https://modrinth.com/mod/cc-tweaked" target="_blank" rel="noopener noreferrer">CC:Tweaked</a></td><td>可选</td><td><code>1.118 ≤ 版本 &lt; 2</code>；桥接器外设与 <code>afn</code> Lua API。</td></tr>
@@ -2240,9 +2256,9 @@ wire_bytes_per_connection_tick = 1048576</code></pre>
 <tr><td><a href="https://www.mcmod.cn/class/31749.html" target="_blank" rel="noopener noreferrer">车万女仆：管家（SFN）</a></td><td>可选附属</td><td>通过 AFN API 接入女仆管家、信道与物流调度；当前依赖声明为 <b>AFN 1.2.1+</b>、<a href="https://github.com/TartaricAcid/TouhouLittleMaid" target="_blank" rel="noopener noreferrer">车万女仆</a> <b>1.5.2+</b>。</td></tr>
 </tbody></table></div>
 <p>未标版本门槛的适配按实际接口识别，不表示所有版本均已验证。各模组自身的前置与版本搭配，请以其下载页为准。</p>
-</div></details><details id="channel-sdk" class="fold"><summary><span>附属模组接入 Channel API</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content"><p>前往 <a href="https://github.com/zhengkanqin/AFN-WIKI/tree/main/API" target="_blank" rel="noopener noreferrer">GitHub 的 API 目录</a>，打开 <a href="https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/create_afn-channel-api.jar" target="_blank" rel="noopener noreferrer"><code>create_afn-channel-api.jar</code></a> 并点击 <b>Download raw file</b> 下载。目录也提供 Javadoc 与接入示例。</p><p>按 <a href="https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/QUICKSTART.md" target="_blank" rel="noopener noreferrer">SDK 快速开始</a>以 <code>compileOnly</code> 引入，只使用 <code>com.createafn.api.channel</code> 公共接口。当前 SDK 要求 AFN <b>1.1.6+</b>，Channel API 为 <b>1.1</b>。运行环境安装完整 AFN；API JAR 只用于开发，附属成品不打包 API 类。</p></div></details>
+</div></details><details id="channel-sdk" class="fold"><summary><span>附属模组接入 Channel API</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content"><p>前往 <a href="https://github.com/zhengkanqin/AFN-WIKI/tree/main/API" target="_blank" rel="noopener noreferrer">GitHub 的 API 目录</a>，打开 <a href="https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/create_afn-channel-api.jar" target="_blank" rel="noopener noreferrer"><code>create_afn-channel-api.jar</code></a> 并点击 <b>Download raw file</b> 下载。目录也提供 Javadoc 与接入示例。</p><p>按 <a href="https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/QUICKSTART.md" target="_blank" rel="noopener noreferrer">SDK 快速开始</a>以 <code>compileOnly</code> 引入，只使用 <code>com.createafn.api.channel</code> 公共接口。当前 SDK 要求 AFN <b>1.1.6+</b>，Channel API 为 <b>1.1</b>。运行环境安装<a href="https://zhengkanqin.github.io/AFN-WIKI/API/create_afn.jar?v=2.1.0" download="create_afn-2.1.0.jar">完整 AFN</a>。API JAR 只用于开发，附属成品不打包 API 类。</p></div></details>
 </section>
-<footer><a class="footer-brand" href="#welcome">AFN<span>.</span></a><p>Create: Advanced Frequency Network · v2.0.3<br>Minecraft 1.21.1 · NeoForge</p><div><a href="README.zh-CN.md">中文概览</a><a href="index.en.html" hreflang="en" lang="en">English</a><a href="https://space.bilibili.com/396190439" target="_blank" rel="noopener noreferrer">B站</a></div></footer>
+<footer><a class="footer-brand" href="#welcome">AFN<span>.</span></a><p>Create: Advanced Frequency Network · v2.1.0<br>Minecraft 1.21.1 · NeoForge</p><div><a href="README.zh-CN.md">中文概览</a><a href="index.en.html" hreflang="en" lang="en">English</a><a href="https://space.bilibili.com/396190439" target="_blank" rel="noopener noreferrer">B站</a></div></footer>
 </main></div>
 <dialog id="search-dialog" aria-labelledby="search-title"><div class="search-dialog-header"><h2 id="search-title">搜索 AFN Wiki</h2><button class="icon-button" id="close-search" aria-label="关闭搜索"><svg class="icon"><use href="#i-close"/></svg></button></div><label class="dialog-search"><svg class="icon"><use href="#i-search"/></svg><input id="global-search" type="search" placeholder="信箱、动力臂、number、地图…" autocomplete="off" aria-label="搜索全部手册"></label><p class="search-hint">输入设备、字段或函数名。多个关键词用空格分开。</p><div id="search-results" role="region" aria-label="搜索结果"></div><div class="dialog-footer"><span>↑ ↓ 选择　↵ 跳转</span><kbd>ESC 关闭</kbd></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div><noscript><div class="noscript-note">正文可直接阅读；设备 / 函数目录和搜索需启用 JavaScript。完整参考也可阅读同目录的 Markdown。</div></noscript>

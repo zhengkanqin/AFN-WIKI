@@ -58,7 +58,7 @@ observedVersion = next.changeVersion();
 
 AFN 统一处理额度、远程索引、加载租约和延迟释放。附属不要扫描世界、添加区块票据或调用 `com.createafn.remote`。申请被拒绝时保持普通短信号运行。
 
-同一设备有多条长信号时，共用 `deviceId`，各信道使用不同 `channelId`；AFN 只结算一次该设备的真实鉴权组合。只有真实位置变化时才调用 `moveTo(...)`。
+同一设备有多条长信号时，共用 `deviceId`，各信道使用不同 `channelId`；每个设备对每位真实鉴权 Owner 只占 1 份额度，同 Owner 的多个槽位和信道不叠加。只有真实位置变化时才调用 `moveTo(...)`。
 
 ## 可选依赖
 

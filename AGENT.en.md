@@ -1,8 +1,8 @@
 # AFN technical reference
 
-**AFN 2.0.3 · Create: Advanced Frequency Network**
+**AFN 2.1.0 · Create: Advanced Frequency Network**
 
-[User guide](./index.en.html) · [Lua functions](./FUNCTIONS.en.md) · [Channel API](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API) · [中文](./AGENT.md)
+[User guide](./index.en.html) · [Lua functions](./FUNCTIONS.en.md) · [Server API](https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/README.en.md) · [Channel API](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API) · [中文](./AGENT.md)
 
 Keep commands, function names and fixed JSON keys verbatim. Server settings override the defaults below.
 
@@ -322,7 +322,11 @@ assert(afn.pulse("notice", 15, 20).success)
 
 **Synaxis**: activation input, value input and value output; ports support Real/Boolean/Vec3/Quaternion as applicable, with matching types at both ends. Bridges can bind redstone relative to the screen's front/back/left/right/up/down. **Public API**: `com.createafn.api.channel`, API 1.1 / AFN 1.1.6+; depend with `compileOnly`, install complete AFN at runtime, and do not bundle API classes in addons. Stable device/channel UUIDs; server-main-thread `attach`; `setTransmission` on changes; read received data by `changeVersion`; update frequency/mode/position; temporary `detach`, permanent `close`. Leave long-signal admission/quota management to AFN.
 
-## 17. Troubleshooting
+## 17. Server API
+
+Use permission level 4 for `/afn server`. `AFNMoney` settles funds carried by online players. `AFNSignals` broadcasts by frequency. `AFNChannels` works with device and channel UUIDs. `AFNWorld` powers loaded blocks and applies automatic output. Call the APIs on the server thread. A successful `purchase` already delivers the goods. [Commands and examples](https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/README.en.md)
+
+## 18. Troubleshooting
 
 1. Check sender and receiver modes and both slots. For protected channels check the boards, owners and sharing rules.
 2. Compare the raw value, expression result and strength. Check types, paths, units and coordinate systems.

@@ -91,7 +91,7 @@ API JAR 不是运行模组，不得放入 `mods/`，也不得通过 `implementat
 
 - 首次申请使用 `requestLongSignal(ServerPlayer)`；
 - AFN 从真实频率槽计算 Owner，并按 `deviceId` 聚合设备额度；
-- 同一设备的多条长信号只结算一次真实鉴权组合，不按信道重复计算；
+- 每个设备对每位真实鉴权 Owner 只占 1 份额度，同 Owner 的多个槽位和信道不叠加；
 - 长信号至少需要一块已绑定且有效的鉴权频段板；
 - 仅在 `registered()` 为 `true` 后保存启用状态；
 - 临时卸载用 `detach()`，重载用 `restoreLongSignal()`；

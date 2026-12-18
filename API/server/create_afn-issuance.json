@@ -1,0 +1,91 @@
+{
+  "issuer_name": "中央车站",
+  "currencies": [
+    {
+      "id": "example:rail",
+      "name": "铁路券",
+      "frequency": "bank.spur",
+      "unit": "1",
+      "notes": [
+        {
+          "value": "1",
+          "style": "default",
+          "face": "currency_1"
+        },
+        {
+          "value": "5",
+          "style": "default",
+          "face": "currency_2"
+        },
+        {
+          "value": "10",
+          "style": "default",
+          "face": "currency_3"
+        },
+        {
+          "value": "20",
+          "style": "机车",
+          "face": "currency_4"
+        },
+        {
+          "value": "20",
+          "style": "飞艇",
+          "face": "currency_5"
+        },
+        {
+          "value": "50",
+          "style": "default",
+          "face": "currency_6"
+        },
+        {
+          "value": "100",
+          "style": "default",
+          "face": "currency_7"
+        }
+      ]
+    },
+    {
+      "id": "example:port",
+      "name": "港务券",
+      "frequency": "bank.port",
+      "unit": "0.1",
+      "notes": [
+        {
+          "value": "0.1"
+        },
+        {
+          "value": "1"
+        },
+        {
+          "value": "10"
+        }
+      ]
+    }
+  ],
+  "tickets": [
+    {
+      "id": "example:pass",
+      "name": "职员证",
+      "frequency": "station.access",
+      "type": "verify",
+      "face": "verify_1",
+      "note": "车站职员通行"
+    },
+    {
+      "id": "example:receipt",
+      "name": "提货凭据",
+      "frequency": "station.receipt",
+      "type": "free",
+      "value": "请到三号月台服务处出示本券",
+      "face": "verify_4"
+    },
+    {
+      "id": "example:iron",
+      "name": "铁锭提货券",
+      "frequency": "station.iron",
+      "type": "future",
+      "value": "{\"address\":\"中央仓库\",\"items\":[{\"item\":\"minecraft:iron_ingot\",\"count\":8}]}",
+      "face": "future_2"
+    }
+  ]
+}

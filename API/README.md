@@ -1,73 +1,33 @@
-# AFN 信道 SDK
+# AFN 2.1.0 游戏本体和开发包
 
-供 NeoForge 模组接入 AFN 的频段匹配、鉴权、红石强度、类型化信息和长信号。
+**[下载 AFN 2.1.0 游戏本体 / Download the mod](https://zhengkanqin.github.io/AFN-WIKI/API/create_afn.jar?v=2.1.0)** · [SHA-256](SHA256SUMS.txt)
 
-- 最低 AFN 版本：`1.1.6+`
-- Channel API：`1.1`
-- 适用环境：Minecraft 1.21.1、NeoForge、Java 21、Create 6.x
+Minecraft 1.21.1 · Java 21 · NeoForge 21.1.218+ · Create 6。客户端和服务端各安装一份 `create_afn.jar`，升级时移除旧版。Create 6.0.10 自身需要 NeoForge 21.1.219 或更新版本。
 
-## 文件
+[服务器接入手册](server/README.md) · [Server guide](server/README.en.md) · [信道开发手册](CHANNEL.md) · [Wiki](https://zhengkanqin.github.io/AFN-WIKI/#server-api)
 
-| 文件 | 内容 |
-|---|---|
-| `create_afn-channel-api.jar` | 编译期 API |
-| `create_afn-channel-api-javadoc.jar` | API Javadoc |
-| `QUICKSTART.md` | 接入流程 |
-| `API_REFERENCE.md` | 类型与方法 |
-| `COMPATIBILITY.md` | 兼容与打包要求 |
-| `PERFORMANCE_AND_ARCHITECTURE.md` | 性能建议 |
-| `examples/required` | 必需依赖示例 |
-| `examples/optional` | 可选依赖示例 |
-| `LICENSE-API.txt` | API 使用许可 |
+| 我要做什么 | 从这里开始 |
+| --- | --- |
+| 服主试用法币、通行证和服务器广播 | [命令示例](server/README.md#start) · [发行配置 JSON](server/create_afn-issuance.json) |
+| 从任务、商店或剧情系统调用 AFN | [Java 示例](server/examples/ShopHooks.java) · [接口和返回值](server/README.md#money) · [脚本接入](server/README.md#integration) |
+| 让附属模组里的设备接入无线网络 | [Channel API 快速开始](QUICKSTART.md) · [接口参考](API_REFERENCE.md) · [兼容说明](COMPATIBILITY.md) · [设备示例](examples/required/ExampleChannelDevice.java) |
+| 把 AFN 设为可选依赖 | [可选集成示例](examples/optional/README.md) |
 
-## 引入 API
+## 仅供开发使用 / Development files
 
-将 API JAR 放入开发工程的 `libs/`：
+| 接口 | 编译用 JAR | IDE 文档 |
+| --- | --- | --- |
+| Server API 1 | [create_afn-server-api.jar](https://github.com/zhengkanqin/AFN-WIKI/raw/main/API/create_afn-server-api.jar) | [Server Javadoc](https://github.com/zhengkanqin/AFN-WIKI/raw/main/API/create_afn-server-api-javadoc.jar) |
+| Channel API 1.1 | [create_afn-channel-api.jar](https://github.com/zhengkanqin/AFN-WIKI/raw/main/API/create_afn-channel-api.jar) | [Channel Javadoc](https://github.com/zhengkanqin/AFN-WIKI/raw/main/API/create_afn-channel-api-javadoc.jar) |
+
+Server API 使用 Channel API 的频率对和信道值，接入服务器时请同时下载两份编译包。仅开发普通信道设备时，可以单独引入 Channel API。Javadoc 供 IDE 查阅。
 
 ```groovy
 dependencies {
-    compileOnly files("libs/create_afn-channel-api.jar")
+    compileOnly files('libs/create_afn-server-api.jar', 'libs/create_afn-channel-api.jar')
 }
 ```
 
-运行环境安装完整 AFN，不安装 API JAR。附属成品不得嵌入、Shade、Relocate 或 Jar-in-Jar API 类。
+**运行游戏时安装完整 AFN。** 上表四个文件都不要放进 `mods`，也不要打入附属模组。使用命令的服主无需下载任何开发包。Channel API 的使用许可见 [LICENSE-API.txt](LICENSE-API.txt)。
 
-AFN 为必需依赖时声明 `type="required"`；仅提供可选功能时声明 `type="optional"`，并按 [可选依赖示例](examples/optional/README.md) 隔离 AFN 类型。两种情况的最低版本均为 `[1.1.6,)`。
-
-## 接入概要
-
-1. 从设备的服务端频率槽创建 `ChannelFrequencyPair`。
-2. 为设备和每条信道持久化稳定 UUID。
-3. 在服务端主线程创建 `ChannelEndpoint` 并调用 `attach()`。
-4. 输出变化时调用 `setTransmission(...)`。
-5. 读取 `reception()`，仅在 `changeVersion()` 变化时更新设备。
-6. 频率、模式或位置变化时调用对应的 `setFrequencies`、`setMode`、`moveTo`。
-7. 临时卸载调用 `detach()`；永久删除调用 `close()`。
-
-## 鉴权
-
-设备 GUI 可通过下列接口检查频率槽中所有鉴权板的权限交集：
-
-```java
-ChannelAccess access = AFNChannelApi.accessFor(frequencies, player.getUUID());
-```
-
-`accessFor` 不包含 `mayBuild`、领地、距离和菜单有效性检查。普通信号参与无线网络不依赖当前操作者。
-
-## 长信号
-
-先检查 `ChannelCapability.LONG_SIGNAL`，并确保频率槽中至少有一块已绑定且有效的鉴权频段板，再由服务端玩家操作调用 `requestLongSignal(player)`。AFN 负责鉴权板 Owner、设备额度、持久登记、区块或物理结构加载以及释放。同一逻辑设备的信道必须共享 `deviceId`；该设备启用多条长信号时只结算一次真实鉴权组合，不随 `channelId` 数量叠加。
-
-仅当返回值的 `registered()` 为 `true` 时保存启用状态。重载调用 `restoreLongSignal()`，主动关闭调用 `disableLongSignal()`；删除未完成时保留状态并重试。申请失败或额度超限时仅停用长信号，普通短信号继续工作。
-
-## 公共包
-
-仅使用：
-
-```text
-com.createafn.api.channel
-```
-
-不要调用 `com.createafn.internal`、`com.createafn.network`、`com.createafn.remote` 或具体方块实体实现。
-
-继续阅读：[快速开始](QUICKSTART.md) · [API 参考](API_REFERENCE.md) · [兼容说明](COMPATIBILITY.md) · [性能建议](PERFORMANCE_AND_ARCHITECTURE.md)
+Server integrations need both API JARs on the compile classpath. Device integrations that only use channels need the Channel API. Install the full AFN mod at runtime. Keep the development files out of `mods` and out of your own mod JAR.

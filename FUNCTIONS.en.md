@@ -1,6 +1,6 @@
 # AFN Bridge Lua Function Manual
 
-**Applies to AFN 2.0.3.** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [Chinese manual](./FUNCTIONS.md) · [English overview](./README.md)
+**Applies to AFN 2.1.0.** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [Chinese manual](./FUNCTIONS.md) · [English overview](./README.md)
 
 Reference for functions, permissions, events, error codes, and compatibility fields in the `require("afn")` package and the raw `afn_bridge` peripheral.
 
@@ -51,7 +51,7 @@ local result = afn.pulse("door") -- Defaults to strength 15 for 20 ticks
 assert(result.success, result.error)
 ```
 
-`pulse` activates a channel that already exists in the bridge. Because this channel has a valid primary frequency, it sends a Create/AFN wireless signal. If the primary frequency is empty, it still activates inside the bridge, but no wireless transmitter is registered.
+`pulse` activates an existing bridge channel. A single valid board in either slot can transmit. If both slots are empty, activation stays local to the bridge.
 
 ### 4. Read and write values directly
 
@@ -647,7 +647,7 @@ print(bad.error) -- unknown_channel
 afn.clear_all(channel[, bridge_name]) -> action_result
 ```
 
-Clears all runtime sources on the target channel.
+Clears the channel’s current local activation sources. Continuous activation or incoming wireless signals can keep it active.
 
 ```lua
 -- Success
@@ -755,7 +755,7 @@ print(bad.error) -- unknown_channel
 afn.set_primary_frequency(channel, frequency[, bridge_name]) -> configuration_result
 ```
 
-Sets the primary frequency. An empty string is valid: it clears the primary frequency and leaves the wireless network without clearing the value or local configuration.
+Sets the ordinary primary frequency. An empty string clears it but keeps the value and local settings. A valid board in the secondary slot still allows wireless communication.
 
 ```lua
 -- Success

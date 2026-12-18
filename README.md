@@ -2,9 +2,11 @@
 
 # AFN · Advanced Frequency Network
 
-**AFN 2.0.3 · Minecraft 1.21.1 · NeoForge · Create 6.0.0+**
+**AFN 2.1.0 · Minecraft 1.21.1 · NeoForge · Create 6.0.0+**
 
-[First circuit](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#quickstart) · [Device lookup](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#data-io) · [Stock and logistics](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#stock-mailbox) · [Bridge displays](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#bridge) · [Tickets](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#ticketing) · [Rail trading](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#trade) · [Server commands](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#afn-commands)
+[First circuit](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#quickstart) · [Device lookup](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#data-io) · [Stock and logistics](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#stock-mailbox) · [Bridge displays](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#bridge) · [Tickets](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#ticketing) · [Rail trading](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#trade) · [Server integration](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#server-api) · [Server commands](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#afn-commands)
+
+**[Download AFN 2.1.0 for Minecraft 1.21.1](https://zhengkanqin.github.io/AFN-WIKI/API/create_afn.jar?v=2.1.0)** · [SHA-256](https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/SHA256SUMS.txt)
 
 Install AFN on client and server. Create is required. CC:Tweaked, Synaxis, Xaero World Map, FTB Chunks, Aeronautics, Create: Connected and other integrations contribute features when their corresponding mods are installed.
 
@@ -387,5 +389,11 @@ assert(afn.pulse("Notice", 15, 20).success)
 Connected computers can read and write channel values, activate channels, subscribe to events and configure displays. Lua cannot change, replace or remove auth boards. The old `auth` secondary frequency and temporary auth arguments remain for compatibility.
 
 Synaxis supplies activation input, value input and value output with the applicable Real, Boolean, Vec3 and Quaternion formats; cable ends must agree. Redstone bindings use screen-relative front / back / left / right / up / down, with exact or all strengths.
+
+## AFN for servers
+
+Modpack developers and server administrators can use AFN to manage official currencies, broadcast wireless signals and activate channels from the server to build a more engaging world.
+
+[Server guide](https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/README.en.md) · [Sample definitions](https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/create_afn-issuance.json) · [Shop and signal examples](https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/server/examples/ShopHooks.java) · [APIs and Javadoc](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API)
 
 [Bilibili](https://space.bilibili.com/396190439) · [Technical reference](./AGENT.en.md)

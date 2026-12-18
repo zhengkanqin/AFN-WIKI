@@ -44,7 +44,7 @@ ChannelIdentity.named(deviceId, "main");
 - `deviceId`：设备 UUID；
 - `channelId`：信道 UUID。
 
-同一设备的多条信道共享 `deviceId`，各自使用不同且持久化的 `channelId`。不同逻辑设备应使用不同的 `deviceId`；AFN 会拒绝同时出现在不同位置或 Owner 下的重复身份。
+同一设备的多条信道共享 `deviceId`，各自使用不同且持久化的 `channelId`。不同逻辑设备应使用不同的 `deviceId`；AFN 会拒绝同时出现在不同位置或物理结构下的重复身份。
 
 ## `ChannelMode`
 
@@ -119,7 +119,7 @@ ChannelValue.text("hello");
 ChannelValue.bool(false);
 ```
 
-- `REAL`：1～7 个有限实数；
+- `REAL`：1～128 个有限实数（技术安全上限）；
 - `TEXT`：最多 1024 个 code point、4096 UTF-8 字节；
 - `BOOLEAN`：布尔值；
 - 三元 `REAL` 可作为坐标；
@@ -148,7 +148,7 @@ ChannelAccess access = AFNChannelApi.accessFor(pair, player.getUUID());
 | `disableLongSignal()` | 删除登记并释放租约 |
 | `longSignalStatus()` | 查询状态 |
 
-长信号至少需要一块已绑定且有效的鉴权频段板。AFN 从真实频率槽读取鉴权 Owner，并按 `deviceId` 聚合设备额度。同一设备的多条长信号只结算一次真实鉴权组合，不按信道重复计算。调用方不能指定 Owner、额度、区块票据或物理结构租约。
+长信号至少需要一块已绑定且有效的鉴权频段板。AFN 从真实频率槽读取鉴权 Owner，每个 `deviceId` 对每位 Owner 只占 1 份额度，同 Owner 的多个槽位和信道不叠加。涉及多个 Owner 时原子检查各自额度。调用方不能指定 Owner、额度、区块票据或物理结构租约。
 
 仅在 `registered()` 为 `true` 时保存启用状态。长信号失败不会关闭普通短信号。
 
@@ -188,7 +188,7 @@ ChannelAccess access = AFNChannelApi.accessFor(pair, player.getUUID());
 5. 主动关闭调用 `disableLongSignal()`；
 6. 永久删除调用 `close()`；若删除未完成，`closed()` 仍为 `false`，应保留句柄并重试。
 
-同一设备的多条长信号必须共享 `deviceId`，保持相同锚点、物理结构身份和主 Owner，并各自使用不同的 `channelId`。这些约束由 AFN 服务端校验。
+同一设备的多条长信号必须共享 `deviceId`，保持相同锚点和物理结构身份，并各自使用不同的 `channelId`。各信道可使用不同 Owner 的鉴权板，额度按设备与真实 Owner 去重计数。这些约束由 AFN 服务端校验。
 
 ## 常见异常
 
