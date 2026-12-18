@@ -6,7 +6,7 @@
 
 [First circuit](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#quickstart) · [Device lookup](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#data-io) · [Stock and logistics](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#stock-mailbox) · [Bridge displays](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#bridge) · [Tickets](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#ticketing) · [Rail trading](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#trade) · [Server integration](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#server-api) · [Server commands](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#afn-commands)
 
-**[Download AFN 2.1.0 for Minecraft 1.21.1](https://zhengkanqin.github.io/AFN-WIKI/API/create_afn.jar?v=2.1.0)** · [SHA-256](https://github.com/zhengkanqin/AFN-WIKI/blob/main/API/SHA256SUMS.txt)
+**[Official releases on CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-advanced-frequency-network)**
 
 Install AFN on client and server. Create is required. CC:Tweaked, Synaxis, Xaero World Map, FTB Chunks, Aeronautics, Create: Connected and other integrations contribute features when their corresponding mods are installed.
 

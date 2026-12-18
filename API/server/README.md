@@ -1,6 +1,6 @@
 # AFN 2.1.0 服务器接入手册
 
-[English](README.en.md) · [Wiki 概览](https://zhengkanqin.github.io/AFN-WIKI/#server-api) · [下载游戏本体](https://zhengkanqin.github.io/AFN-WIKI/API/create_afn.jar?v=2.1.0) · [API 与 Javadoc](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API)
+[English](README.en.md) · [Wiki 概览](https://zhengkanqin.github.io/AFN-WIKI/#server-api) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-advanced-frequency-network) · [API 与 Javadoc](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API)
 
 服务器接口第 `1` 版，适用于 Minecraft 1.21.1、Java 21、NeoForge 21.1.218 起和 Create 6。客户端与服务端请安装同一版本的 AFN。已有世界升级时保留原有发行配置。
 
@@ -17,7 +17,7 @@
 <a id="start"></a>
 ## 1. 快速试用
 
-1. 在客户端和服务端的 `mods` 中各放一份 `create_afn.jar`，替换旧包后重启。仅通过命令使用时，无需下载开发包。两个 `-api.jar` 只供编译，不能装进 `mods`。
+1. 在客户端和服务端安装同一版本的 AFN，替换旧包后重启。仅通过命令使用时，无需下载开发包。两个 `-api.jar` 只供编译，不能装进 `mods`。
 2. 默认配置没有法币。启动一次，在 **当前世界目录** 的 `serverconfig/create_afn-issuance.json` 中填写发行定义。测试服可使用同目录的[示例文件](create_afn-issuance.json)。已有发行配置请合并，保留原有 ID、频率和最小单位。
 3. 在控制台执行 `afn server reload`。用拥有 4 级权限的玩家试用以下命令。控制台去掉开头的 `/`，把 `@s` 换成在线玩家名。
 

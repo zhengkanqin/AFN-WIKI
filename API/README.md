@@ -1,8 +1,8 @@
-# AFN 2.1.0 游戏本体和开发包
+# AFN 2.1.0 开发包 / Development kits
 
-**[下载 AFN 2.1.0 游戏本体 / Download the mod](https://zhengkanqin.github.io/AFN-WIKI/API/create_afn.jar?v=2.1.0)** · [SHA-256](SHA256SUMS.txt)
+[CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-advanced-frequency-network) · [开发包校验值 / SDK checksums](SHA256SUMS.txt)
 
-Minecraft 1.21.1 · Java 21 · NeoForge 21.1.218+ · Create 6。客户端和服务端各安装一份 `create_afn.jar`，升级时移除旧版。Create 6.0.10 自身需要 NeoForge 21.1.219 或更新版本。
+Minecraft 1.21.1 · Java 21 · NeoForge 21.1.218+ · Create 6。客户端和服务端需安装同一版本的 AFN。Create 6.0.10 自身需要 NeoForge 21.1.219 或更新版本。
 
 [服务器接入手册](server/README.md) · [Server guide](server/README.en.md) · [信道开发手册](CHANNEL.md) · [Wiki](https://zhengkanqin.github.io/AFN-WIKI/#server-api)
 
