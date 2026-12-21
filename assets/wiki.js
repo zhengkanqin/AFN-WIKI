@@ -74,11 +74,16 @@
     pre.dataset.raw = raw;
     pre.replaceChildren();
     const code = element('code');
-    const pattern = /(\$\{[^}]*\})|("(?:[^"\\]|\\.)*")|(\b\d+(?:\.\d+)?\b)/g;
+    const stock = pre.closest('#stock-mailbox') && !raw.startsWith('[stock_mailbox]');
+    const pattern = stock
+      ? /(&&|\|\||[!,;|?=])|("(?:[^"\\]|\\.)*")|(\b\d+\b)|([#@][\w:./-]+|attr:[\w:.-]+|(?<=\|)[a-z]+|\b(?:true|false)\b)/g
+      : /(\$\{[^}]*\})|("(?:[^"\\]|\\.)*")|(\b\d+(?:\.\d+)?\b)/g;
     let end = 0;
     for (const match of raw.matchAll(pattern)) {
       code.append(document.createTextNode(raw.slice(end, match.index)));
-      code.append(element('span', match[1] ? 'token-ref' : match[2] ? 'token-string' : 'token-number', match[0]));
+      const key = stock && match[2] && raw[match.index + match[0].length] === ':';
+      const token = key || match[4] ? 'token-function' : match[1] ? 'token-ref' : match[2] ? 'token-string' : 'token-number';
+      code.append(element('span', token, match[0]));
       end = match.index + match[0].length;
     }
     code.append(document.createTextNode(raw.slice(end)));
@@ -217,20 +222,23 @@
   });
 
   const stockButtons = $$('#stock-options button');
-  const excludeCopper = $('#exclude-copper');
   function renderStock() {
     const mode = stockButtons.find(button => button.getAttribute('aria-pressed') === 'true').dataset.stock;
-    const counts = excludeCopper.checked ? [65] : [65, 3];
-    $('#copper-sample').classList.toggle('excluded', excludeCopper.checked);
+    const counts = [65, 32];
     $('#stock-result').value = mode === 'total'
       ? String(counts.reduce((sum, count) => sum + count, 0))
       : counts.map(count => mode === 'stacks' ? Math.ceil(count / 64) : count).join(',');
+    const quantity = mode === 'stacks' ? 'groups' : mode;
+    const items = local('铁锭,铜锭', 'iron_ingot,copper_ingot');
+    const selection = { items: ['minecraft:iron_ingot', 'minecraft:copper_ingot'] };
+    if (quantity !== 'count') selection.quantity = quantity;
+    setCode($('#stock-short'), quantity === 'count' ? items : items + '|' + quantity);
+    setCode($('#stock-json'), JSON.stringify(selection, null, 2));
   }
   stockButtons.forEach(button => button.addEventListener('click', () => {
     stockButtons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
     renderStock();
   }));
-  excludeCopper.addEventListener('change', renderStock);
   renderStock();
 
   // The display is a local example. Only authored strings reach these SVG templates.

@@ -4480,6 +4480,106 @@ window.AFN_DEVICE_CATALOG = {
           "code": "incremental\n{\"mode\":\"direct\"}"
         }
       ]
+    },
+    {
+      "name": "存量信箱",
+      "group": "AFN",
+      "anchor": "stock-query-device",
+      "description": "属性查询和物品、属性混合查询只适用于直连容器。物流网络只支持物品清单。已绑定网络时，「自动」会优先查网络，要用属性请把检测来源改为「直连容器」。",
+      "example": "铁锭,铜锭",
+      "sections": [
+        {
+          "heading": "检测来源与查询条件",
+          "paragraphs": [
+            "检测页优先列出直连容器里的物品。切到背包可用身上的物品，目录里还能搜到暂时缺货的物品。",
+            "物品清单和属性行分开设置。物品在清单里，或满足任一属性行，就计入库存。重复命中只计一次。",
+            "点选下方物品加入清单，再点一次移除。可以搜索名称或 ID。",
+            "右击下方物品或左击清单中的物品查看属性。同一行的属性须全部满足。左击属性反选，右击移除。每行至少保留一个正向属性。可以查物品是否改过名，不能在属性行指定物品或名称。",
+            "左击左下角的剪贴板导入简写或 JSON，右击查看当前查询。在窗口里可以试算、复制或应用。",
+            "将物品拖入「发信」页的「查询频率」槽，设为 仓库.查询。机身两槽设为 仓库.结果。用信箱或桥接器向前者发送查询，在后者接收库存读数。两组频率要错开，包括通配匹配。长信号只扩展接收距离。"
+          ],
+          "code": "铁锭,铜锭"
+        },
+        {
+          "heading": "简写",
+          "paragraphs": [
+            "默认按顺序返回个数。若有 65 个铁锭和 32 个铜锭，结果为 65,32。在末尾加 |total 得到 97。",
+            "物品名、路径或完整 ID 用逗号隔开。用分号另起属性行，同行属性用 && 连接。! 只反选一个属性。? 沿用已保存的查询。单个 | 后写选项。"
+          ],
+          "code": "{\"items\":[\"minecraft:iron_ingot\",\"minecraft:copper_ingot\"]}"
+        },
+        {
+          "heading": "组合物品和属性",
+          "paragraphs": [
+            "上例统计直连容器里非 Create 添加的树苗。# 后写物品标签，@ 后写模组 ID，attr: 后写 Create 属性。逗号和 || 也能分隔独立条件。"
+          ],
+          "code": "#saplings&&!@create|container|total"
+        },
+        {
+          "heading": "完整语法",
+          "paragraphs": [
+            "items 是一份物品清单，命中任意一项即可。conditions 里的每个 all 是一行属性。两部分取并集。提供任一字段时会替换整个查询范围。",
+            "属性行可使用标签、模组或 Create 属性。带参数的属性可以粘贴动态过滤器导出的单项对象，inverted 为 true 表示反选。物品名和 ID 只写在 items 中。"
+          ],
+          "code": "{\"conditions\":[{\"all\":[\"#minecraft:saplings\",\"!@create\"]}],\"source\":\"container\",\"quantity\":\"total\"}"
+        },
+        {
+          "heading": "物品和属性合计",
+          "paragraphs": [
+            "容器里有 5 棵橡树树苗、3 棵云杉树苗和 7 个橡木原木。把橡木原木放进清单，再用属性行选取树苗，共 15 件。"
+          ],
+          "code": "橡木原木;#saplings&&!@create|container|total"
+        },
+        {
+          "heading": "清单与三条属性行",
+          "paragraphs": [
+            "清单指定铁锭，三条属性行分别查树苗、Create 添加的可食用品和橡木原木。四类物品合计，重叠部分只算一次。"
+          ],
+          "code": "铁锭;#saplings;@create&&attr:consumable;#oak_logs|container|total"
+        },
+        {
+          "heading": "等价的 JSON",
+          "paragraphs": [
+            "auto 优先读取已绑定的物流网络。network 只接受物品清单。需要用属性或组合查询时，选择 container 读取直连容器。"
+          ],
+          "code": "{\"items\":[\"minecraft:iron_ingot\"],\"conditions\":[{\"all\":[\"#minecraft:saplings\"]},{\"all\":[\"@create\",\"attr:consumable\"]},{\"all\":[\"#minecraft:oak_logs\"]}],\"source\":\"container\",\"quantity\":\"total\"}"
+        },
+        {
+          "heading": "物流网络",
+          "paragraphs": [
+            "只查物流网络中铁锭和铜锭的合计数量。"
+          ],
+          "code": "{\"items\":[\"minecraft:iron_ingot\",\"minecraft:copper_ingot\"],\"source\":\"network\",\"quantity\":\"total\"}"
+        },
+        {
+          "heading": "格式与数量",
+          "paragraphs": [
+            "format 选 array 数组、json 明细或 map 键值表。names 为 true 时，后两种格式使用物品名，false 使用 ID。",
+            "quantity 选 count 个数、groups 组或 total 总合。组按每种物品的堆叠上限向上取整。总合只发一个总件数。",
+            "数组先按填写顺序列出指定物品，缺货补 0。其余命中物品按注册 ID 排序。同一种物品先合计，再计算组数。"
+          ],
+          "code": "铁锭,黄铜锭|network|groups|map|names"
+        },
+        {
+          "heading": "保存到信箱",
+          "paragraphs": [
+            "默认只查一次。加 save 或 \"save\":true 会保存并立即查询。interval 只随保存生效，填 20–72000 整数刻开启定时，0 关闭。",
+            "发送 ?|save|interval=0 会关闭定时并重查一次。"
+          ],
+          "code": "{\"conditions\":[{\"all\":[\"#minecraft:saplings\",\"!@create\"]}],\"source\":\"container\",\"quantity\":\"total\",\"save\":true,\"interval\":40}"
+        },
+        {
+          "heading": "何时回信",
+          "paragraphs": [
+            "设备装有鉴权板时，保存要求同一个发送身份对所有鉴权板都有写权限。频率、绑定、长信号、输出语法和激活规则只能在本地修改。",
+            "收到带文本的非零信号时查一次。持续通电时更换文本也会重查。相同内容可断电后重发。无文本沿用原激活方式。结果经过本机输出语法和强度规则，默认按触发强度发 2 刻。队列最多等待 16 条，满时拒绝新请求。",
+            "指定物品缺货时数量为 0。纯属性查询没有匹配项时，map 返回 {}，json 返回空清单，array 和 total 返回 0。物流网络库存可能延迟约 20 刻。",
+            "属性行合计最多 32 项，紧凑存储最多 8192 字节。不能指定物品名、匹配具体自定义名称或查询创造栏分类。查配方时可先写标签或模组条件。",
+            "最多指定 256 种物品。数组最多 128 项，明细或映射超出信道上限时返回「超限」。单条信道文本默认最多 1024 字符。"
+          ],
+          "code": ""
+        }
+      ]
     }
   ]
 };

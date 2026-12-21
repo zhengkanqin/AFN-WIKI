@@ -4,13 +4,13 @@
 
 > 文档测试所用的 AFN 可能是 Demo 版或历史版本。功能和命令以你安装的版本为准。
 
-`require("afn")` 包与 raw `afn_bridge` 外设的函数、权限、事件、错误码及兼容字段参考。
+`require("afn")` 模块与 `afn_bridge` 外设的函数、权限、事件和错误码。
 
 ## 五分钟入门
 
 ### 1. 信道结构
 
-每条信道都可以同时拥有主频、可选副频、可选值和激活状态；`frequency` 与 `information` 不是互斥的存储类型：
+每条信道可同时保存频率、信道值和激活状态。
 
 ```text
 信道名 + 主频 + 可选副频 + 可选值 + 激活状态
@@ -84,7 +84,7 @@ assert(afn.set_secondary("door", "manual", "factory.zone_a").success)
 assert(afn.set_secondary("door", "none").success)
 ```
 
-副频模式有 `none`、`manual`、`auth`。`none` 清除副频，`manual` 写普通频率文本。当前拼接桥接器的鉴权板应由玩家在 GUI 的真实信道频率槽中配置；Lua 不能提交或重建 Owner、ACL、隐藏鉴权身份。`auth` 保留旧桥接器关联凭证语义；它不代表“在当前信道中新建鉴权板”，缺少旧凭证时不会获得有效鉴权无线链路。
+`none` 清空第二槽，`manual` 写入普通频率。鉴权频段板由有权限的玩家在游戏内配置。Lua 不能创建鉴权身份或修改所有者和权限。
 
 ## 常用操作速查
 
@@ -182,7 +182,7 @@ revision 是每台桥接器上的单调版本号。清除值也会推进 tombsto
 | 有限 number | `real` | number |
 | 1～128 个有限 number 的连续数组 | `real` | 多项数组；单项仍返回 number |
 
-文本默认最多 1024 个 Unicode 码点；管理员可调整服务器信道文本额度，字节预算随之增长。实数组拒绝空表、稀疏表、非数字项、NaN、正负无穷与超过 128 项的输入；合法分量在模型边界向零规范到最多三位小数，整次写入原子拒绝，不会部分保存。图表和开关的屏幕配置最多显示 8 个分量，不限制信道保存和传输的数组长度。
+文本默认最多 1024 个 Unicode 字符，服务器可调整上限。数值数组须连续，最多 128 项。空表、缺项、非数字、NaN 或无穷大都会导致整次写入失败。每项向零截断至多三位小数。柱状图、仪表盘和近况曲线最多显示 9 项，开关最多 8 项。
 
 ```lua
 local ok1 = afn.set_value("notice", "列车即将进站")
@@ -194,7 +194,34 @@ local bad = afn.set_value("pose", {1, 2, 0/0})
 print(bad.success, bad.error) -- false invalid_information_value
 ```
 
-空文本 `""` 是一个存在的文本值。只有 `clear_value` 才得到 `present=false`。旧存档中的 `coordinate/player` 可读取，但始终只读。
+空字符串 `""` 也有值。调用 `afn.clear_value` 清空后，`present` 为 `false`。
+
+<a id="cc-json"></a>
+
+### JSON 序列化与数组
+
+先在桥接器上建一条名为 `route` 的信道。键值表（Map）、嵌套表和混合数组可以用 CC:Tweaked 的 `textutils.serializeJSON` 转成 JSON 文本。含中文时传入 `{unicode_strings=true}`。下例写入地图点，再用 `textutils.unserializeJSON` 还原，打印点名。
+
+```lua
+local afn = require("afn")
+local point = {name="仓库", x=160, y=-61, z=75}
+local json = textutils.serializeJSON(
+  {points={point}}, {unicode_strings=true})
+local r = afn.set_value("route", json)
+assert(r.success, r.error)
+local v = assert(afn.value("route"))
+assert(v.present and v.kind == "text")
+local data = assert(textutils.unserializeJSON(v.value))
+print(data.points[1].name)
+```
+
+- 对象用字符串键，数组下标从 1 开始且连续。同一张表里不要混用两种键。`{points={point}}` 中的 `points` 是数组，`point` 是对象。
+- 纯数字数组可直接写，如 `afn.set_value("route", {12, 64, -8})`。直接写入支持 1～128 个有限数字，类型为 `real`，单项读回数字。要保留 JSON 的 `[12]` 或 `[]`，请写 JSON 文本，读回类型为 `text`。
+- 空表编码成 `{}`。用 `textutils.empty_json_array` 表示 `[]`，用 `textutils.json_null` 表示 `null`。需要保留空值时，调用 `textutils.unserializeJSON(v.value, {parse_null=true})`。
+- 已有 JSON 字符串直接传给 `afn.set_value`，再次序列化会多出一层引号。`textutils.serialize` 生成 Lua 文本，设备无法把它当作 JSON 解析。
+- 要发给其他设备，按目标设备的格式填写字段，并在写入成功后调用 `afn.pulse("route", 15, 20)`。直接使用桥接器外设时，对应的读写方法是 `bridge.getChannelValue` 和 `bridge.setChannelValue`。
+
+[CC:Tweaked 的 JSON 方法](https://tweaked.cc/module/textutils.html#ty:serializeJSON)
 
 ### 无线携值边界
 
@@ -205,17 +232,17 @@ print(bad.success, bad.error) -- false invalid_information_value
 - 多来源强度取最大值；携值来源按强度和稳定来源 ID 选择唯一胜者。
 - 同 tick 写入优先级为玩家 > CC:T > Synaxis > 无线。
 
-### 八种屏幕模式
+### 屏幕模式
 
-`default`、`switch`、`bar`、`gauge`、`map`、`logistics`、`stock`、`dialogue` 分别对应文本、开关、柱状图、仪表盘、地图、物流、存量和对话。模式解释统一信道值，不限制存储类型；物流独立展示预先配置的物资组。对话使用寻呼机 JSON，支持文字与物品数量表情包、最新一条 / 历史列表及简单回复。非法值只视觉回退，不会因为切换视图覆写原始值。
+`default`、`switch`、`bar`、`gauge`、`trend`、`map`、`logistics`、`stock`、`dialogue` 分别对应文本、开关、柱状图、仪表盘、近况曲线、地图、物流、存量和对话。切换显示模式不会改写信道值。物流显示配置好的物资组。对话接受寻呼机 JSON，可显示文字和物品数量并发送回复。
 
-整数调节只影响屏幕触控，不影响 CC:T、Synaxis、无线或普通 GUI 写值。拼接桥接器使用矩形选区，不再轮播整屏信道；旧展示清单与选中项函数保留，新程序使用 `screen/set_screen`。
+整数调节只影响屏幕触控。CC:T、Synaxis、无线信号和配置界面可直接写入小数。
 
 ## 电脑接入与频率保护
 
 连接到桥接器外设的电脑可以读取、激活和配置信道。
 
-Lua 可以激活已配置的鉴权信道。改写、替换或移除鉴权板的请求返回 `frequency_board_permission_denied`。需要修改鉴权频率时，由有权限的玩家在游戏内编辑。旧 `auth` 副频保留给现有配置。
+Lua 可以激活已配置的鉴权信道。改写、替换或移除鉴权板的请求返回 `frequency_board_permission_denied`。需要修改鉴权频率时，由有权限的玩家在游戏内编辑。
 
 服务器为已连接的电脑提供不可变读取快照。断开时清理该电脑的持续租约和临时发送。
 
@@ -265,7 +292,7 @@ end
 | `redstone_bindings` | `{side,strength}` 数组，`strength` 可为 `"all"` |
 | `last_error` | 最近无线错误，正常为空串 |
 
-兼容字段 `type/subtype/value/attach_auth/revision` 仍保留：主频非空或值不存在时投影为 `type="frequency"`；否则投影为 `type="information"`。该投影无法表达“同时有主频和值”，新代码应使用 v2 字段。
+读取频率用 `primary_frequency` 和 `secondary_frequency`。判断有没有值用 `value_present`，实际值与类型见 `channel_value` 和 `value_kind`。
 
 信道没有启用/禁用状态，创建后始终可被红石、CC:T 与 Synaxis 激活并发送。`receive_enabled=false` 仅表示“仅发送”，不会接收 Create 无线入站；`true` 表示“允许发送和接收”。展示同样是显式配置：新信道默认展示，是否激活不会自动改变展示清单。
 
@@ -273,7 +300,7 @@ end
 
 - 拼接屏幕：[screen](#fn-screen) · [set_screen](#fn-screen-config) · [display](#fn-channel-display) · [set_display](#fn-channel-display-config)
 - 发现与读取：[find](#fn-find) · [channels](#fn-channels) · [active](#fn-active) · [display_channels](#fn-display-channels) · [get](#fn-get) · [state](#fn-state) · [value](#fn-value) · [channel_value](#fn-channel-value) · [information](#fn-information) · [frequency](#fn-frequency) · [last_error](#fn-last-error)
-- 旧选中项：[get_display_channel](#fn-get-display-channel) · [set_display_channel](#fn-set-display-channel) · [next_display_channel](#fn-next-display-channel) · [previous_display_channel](#fn-previous-display-channel)
+- 选中信道：[get_display_channel](#fn-get-display-channel) · [set_display_channel](#fn-set-display-channel) · [next_display_channel](#fn-next-display-channel) · [previous_display_channel](#fn-previous-display-channel)
 - 激活：[set](#fn-set) · [pulse](#fn-pulse) · [toggle](#fn-toggle) · [clear](#fn-clear) · [clear_all](#fn-clear-all)
 - 值：[set_value](#fn-set-value) · [set_channel_value](#fn-set-channel-value) · [set_information](#fn-set-information) · [clear_value](#fn-clear-value) · [clear_channel_value](#fn-clear-channel-value)
 - 频段与展示：[set_primary_frequency](#fn-set-primary-frequency) · [set_secondary](#fn-set-secondary) · [set_channel_displayed](#fn-set-channel-displayed) · [set_display_channels](#fn-set-display-channels)
@@ -346,7 +373,7 @@ if not ok then printError(err) end
 afn.display_channels([bridge_name]) -> string[]
 ```
 
-返回当前有效展示清单。旧屏幕使用其顺序，新拼接屏幕的位置由 `screen().placements` 决定。
+返回有效的展示信道列表。选区的位置见 `afn.screen().placements`。
 
 ```lua
 -- 成功
@@ -384,7 +411,7 @@ assert(afn.get("missing") == nil)
 afn.state(channel[, bridge_name]) -> table|nil
 ```
 
-返回 `{receive_enabled,active,strength,displayed,type,subtype,value_present,value_kind,revision}`。`receive_enabled=false` 表示仅发送；`type/subtype` 是旧投影；未知信道返回 `nil`。
+返回 `{receive_enabled,active,strength,displayed,type,subtype,value_present,value_kind,revision}`。`receive_enabled=false` 表示仅发送。信道不存在时返回 `nil`。
 
 ```lua
 -- 成功
@@ -433,13 +460,13 @@ if not ok then printError(err) end
 
 <a id="fn-information"></a>
 
-### `afn.information`（兼容）
+### `afn.information`
 
 ```text
 afn.information(channel[, bridge_name]) -> {value,subtype,revision}|nil
 ```
 
-`afn.information` 是统一值的兼容读取接口：值存在时返回，不检查旧 `type`；无值或未知信道返回 `nil`。新代码使用 `afn.value` 区分未知信道与已知无值。
+有值时返回信息表。无值或信道不存在时返回 `nil`。用 `afn.value` 可以区分这两种情况。
 
 ```lua
 -- 成功：有主频和值的信道也可读取
@@ -458,7 +485,7 @@ if afn.information("value_less") == nil then print("没有值") end
 afn.frequency(channel[, bridge_name]) -> {primary,secondary_mode,secondary_frequency,attach_auth}|nil
 ```
 
-`attach_auth` 是 `secondary_mode=="auth"` 的兼容布尔投影。
+`secondary_mode=="auth"` 时，`attach_auth` 为 true。
 
 ```lua
 -- 成功
@@ -496,7 +523,7 @@ if not ok then printError(err2) end
 afn.get_display_channel([bridge_name]) -> string|nil
 ```
 
-返回旧选中项模型的当前信道；列表为空时 `nil`。
+返回当前选中的信道。列表为空时返回 `nil`。
 
 ```lua
 -- 成功
@@ -669,6 +696,8 @@ afn.set_value(channel, value[, expected_revision[, bridge_name]]) -> value_actio
 
 按 Lua 类型写入/替换统一值，可从无值直接创建；不激活。`expected_revision` 可省略。
 
+[写入键值表、JSON 或数组](#cc-json)
+
 ```lua
 -- 成功：简单覆盖
 local r = afn.set_value("door", {12.5, 64, -8})
@@ -697,13 +726,13 @@ print(bad.success, bad.error) -- false revision_conflict
 
 <a id="fn-set-information"></a>
 
-### `afn.set_information`（兼容）
+### `afn.set_information`
 
 ```text
 afn.set_information(channel, value[, expected_revision[, bridge_name]]) -> action_result
 ```
 
-`afn.set_information` 是统一值的兼容写入接口，可从无值创建；语义与 `set_value` 相同，但兼容 raw 方法只返回基础动作字段。新代码使用 `set_value` 获取值与 revision 字段。
+写入信道值，返回基础操作结果。需要同时取得值和版本号时，使用 `afn.set_value`。
 
 ```lua
 -- 成功
@@ -776,7 +805,7 @@ print(bad.success, bad.error) -- false invalid_frequency
 afn.set_secondary(channel, mode[, frequency[, bridge_name]]) -> configuration_result
 ```
 
-`mode` 为 `none/manual/auth`。`manual` 必须提供有效频段；其他模式忽略频段。`auth` 仅关联旧设备凭证，不能创建鉴权板或改用任意信道的身份；当前真实鉴权板在 GUI 配置。指定命名桥接器而省略频段时用 `nil` 占位。
+`manual` 需要有效的频率，`none` 清空第二槽。指定桥接器名称并省略频率时，用 `nil` 占位。`auth` 不能创建鉴权板或指定其他信道的身份。
 
 ```lua
 -- 成功
@@ -832,7 +861,7 @@ assert(not afn.set_display_channels({"door", "door"}))
 afn.create_channel(definition[, bridge_name]) -> configuration_result
 ```
 
-推荐使用 v2 字段，不填写旧 `type`：
+创建信道时可用以下字段。
 
 | 字段 | 必填 | 说明 |
 | --- | --- | --- |
@@ -868,7 +897,7 @@ local bad = afn.create_channel({
 print(bad.success, bad.error)
 ```
 
-旧字段 `type/frequency/subtype/value/attach_auth` 仍可读入，供旧程序迁移；不要与含义不同的 v2 字段同时提交，冲突会抛出 Lua 参数错误。
+同一个字段提供相互冲突的值会触发 Lua 参数错误。
 
 <a id="fn-update-channel"></a>
 
@@ -919,22 +948,22 @@ print(bad.error) -- unknown_channel
 
 <a id="fn-set-channel-type"></a>
 
-### `afn.set_channel_type`（弃用兼容）
+### `afn.set_channel_type`
 
 ```text
-afn.set_channel_type(channel, legacy_type[, replacement[, bridge_name]])
+afn.set_channel_type(channel, type[, replacement[, bridge_name]])
   -> configuration_result
 ```
 
-`frequency/information` 仅作为兼容投影，不代表当前存储模型：
+`type` 可以填 `frequency` 或 `information`。
 
 - `frequency` 只确保存在主频；replacement 若给出必须是有效主频，原值保留。
 - `information` 只确保存在值并清除主频/副频；replacement 若给出按当前值标签解析。
 
-新程序应使用 `set_primary_frequency`、`set_secondary`、`set_value` 和 `clear_value` 明确修改独立字段。
+要分别修改频率和值，用 `set_primary_frequency`、`set_secondary`、`set_value` 或 `clear_value`。
 
 ```lua
--- 兼容成功：不会删除已有值
+-- 保留已有值
 local r = afn.set_channel_type("door", "frequency", "factory.door")
 assert(r.success, r.error)
 
@@ -945,22 +974,17 @@ print(bad.success, bad.error)
 
 <a id="fn-set-information-subtype"></a>
 
-### `afn.set_information_subtype`（弃用兼容）
+### `afn.set_information_subtype`
 
 ```text
 afn.set_information_subtype(channel, subtype[, replacement[, bridge_name]])
   -> configuration_result
 ```
 
-旧值标签转换接口。新建可选标签只有 `real/text/boolean`；类型变化通常必须同时给兼容 replacement。新程序直接调用 `set_value`，其 Lua 类型会决定标签。
+类型可以是 `real`、`text` 或 `boolean`。切换类型时需要提供符合目标类型的 `replacement`。直接用 `set_value` 写入时，Lua 值决定类型。
 
 ```lua
--- 兼容成功
 assert(afn.set_information_subtype("door", "boolean", true).success)
-
--- 失败：coordinate/player 只读
-local bad = afn.set_information_subtype("door", "coordinate", {0, 64, 0})
-print(bad.success, bad.error) -- information_subtype_read_only
 ```
 
 <a id="fn-set-synaxis-activation"></a>
@@ -972,7 +996,7 @@ afn.set_synaxis_activation(channel, enabled[, format[, x, y[, bridge_name]]])
   -> configuration_result
 ```
 
-配置 Synaxis → 桥接器的独立激活输入。format 只允许 `real/boolean`；省略或空字符串保留当前格式。x、y 必须同时提供，范围均为 0～112。显式调用本函数（即使关闭）会退出旧“值端口兼任激活”迁移语义。
+配置 Synaxis 到桥接器的激活输入。`format` 可填 `real` 或 `boolean`，省略或留空会保留当前格式。`x` 和 `y` 需要同时填写，范围均为 0～112。
 
 ```lua
 -- 成功
@@ -1148,7 +1172,7 @@ if not ok then printError(err) end
 
 ## 拼接屏幕与交互配置
 
-当前使用可横纵拼接的桥接器屏幕，不需要旧大型 CRT 设备。先在 GUI 建立信道或用 `create_channel` 创建，然后配置选区和显示。布局 API 使用方块单位；单个选区没有旧的 4×4 上限，但须位于实际屏幕矩形内，且不能与其他选区重叠。
+先在游戏内或用 `create_channel` 创建信道。选区以方块为单位，须在屏幕范围内且互不重叠。
 
 <a id="fn-screen"></a>
 
@@ -1189,22 +1213,22 @@ assert(result.success, result.error)
 
 | 字段 | 写法与作用 |
 | --- | --- |
-| `mode` | `default/switch/bar/gauge/map/logistics/stock/dialogue`。横向柱状图是 `bar_horizontal=true`，不是单独模式 |
+| `mode` | `default/switch/bar/gauge/trend/map/logistics/stock/dialogue`，横向柱状图设 `bar_horizontal=true` |
 | `activation_condition` | 条件字符串，最多 1024 码点 / 4096 UTF-8 字节；空串关闭。支持输出语法引用和函数、比较及逻辑运算；条件为真时持续激活，不改写信道值 |
 | `output_signal_strength` | 数字字符串或输出语法，最多 1024 码点 / 4096 UTF-8 字节，如 `"8"`、`"${库存[0]}"`、`"${strength($.传感器)}"`。数字或单项数字数组结果限制为 0～15，小数向下取整；缺值或出错输出 0。填写后覆盖本地激活输出，不修改无线入站强度；禁止直接或间接读取自身强度。空串跟随触发源强度；没有外部强度来源的自动激活默认 15 |
 | `show_name` / `show_idle` | boolean；分别控制信道标题与待机状态 |
 | `dialogue_show_avatar` / `dialogue_show_name` | boolean；对话消息的头像与发送者名称，默认显示 |
-| `dialogue_latest_only` | boolean；true 只显示最近一条消息，false 显示可直接滚轮浏览的历史列表；正文始终显示。旧键 `dialogue_show_message` 是同义兼容别名，两键同时传入时必须一致 |
+| `dialogue_latest_only` | true 只显示最近一条消息，false 显示可滚动的消息记录 |
 | `dialogue_replies` | 对话简单回复字符串数组，与 `presets` 共用存储，不能在同次修改中同时传入 |
 | `dialogue_send_avatar` / `dialogue_send_name` | string；从桥接器发送回复时的头像 / 名称。头像可写 `item:minecraft:apple` 或 `player:UUID`；留空采用匿名，不推断玩家身份 |
 | `dialogue_allow_clear` | boolean；在对话屏幕启用清空按钮，同时清空历史与信道值，仍受交互权限控制 |
 | `display_output_syntax` | boolean；展示信道输出语法的计算结果。开启时禁用屏幕交互，不能把计算结果当作可改写原始值 |
-| `interaction_enabled` / `change_confirmation` | boolean；控制玩家是否可交互、修改值是否需要确认；不限制 CC 写值能力 |
-| `integer_adjustment` / `sensitivity` | boolean / 正有限数；屏幕数值调节偏好 |
+| `interaction_enabled` / `change_confirmation` | 屏幕交互默认开启。更改确认默认关闭。两项均不影响 CC 写值。 |
+| `integer_adjustment` / `sensitivity` | 整数调节默认开启。灵敏度为正的有限数。 |
 | `charset` | 非空字符串，最长 32 字符；屏幕文本调节字符集 |
-| `minimum` / `maximum` | 有限数上下限。柱状图、仪表盘要求最小值小于最大值；旧无界范围进入图表时自动设为 0～15 |
+| `minimum` / `maximum` | 上下限须为有限数。柱状图和仪表盘的最小值须小于最大值。 |
 | `bar_horizontal` | boolean；横向柱状图 |
-| `chart_components` | 连续数组，最多 8 项 `{name,minimum,maximum}`；适用于柱状图、仪表盘及数组开关。名称最长 16 字符；未给上下限时使用有效信道范围，开关旧无界范围用 0～1 |
+| `chart_components` | `{name,minimum,maximum}` 组成的连续数组。柱状图、仪表盘和近况曲线最多 9 项，开关最多 8 项。名称最多 16 个字符。省略上下限时沿用信道范围。 |
 | `presets` | 最多 32 项的字符串数组；用于默认模式选项、物流物资组或对话简单回复。每项最多 1024 码点，总计最多 8192 码点 |
 | `control_color` / `background_color` / `other_color` | 整数 RGB，如 `0x88CC66`；`-1` 恢复默认。分别控制控件、屏幕背景，以及文字、数字和仪表指针等前景颜色 |
 | `control_palette` / `background_palette` | 内置配色编号 0～3；有 RGB 颜色时 RGB 优先 |
@@ -1221,7 +1245,7 @@ assert(result.success, result.error)
 
 激活条件引用本桥接器的信道，例如 `${温度} ≥ 30 & ${开关} = true` 或 `${number($.温度)} > 25 || ${模式} = "手动"`。引用自身读取原始值，引用其他信道读取有效输出；单项数组可直接比较，多项数组需选取或聚合。支持 `=` / `==`、`!=`、`<`、`>`、`>=` / `≥`、`<=` / `≤`、`!`、`&` / `&&`、`||` 和括号，优先级为括号、非、比较、并且、或者。条件为真时持续激活，空输出强度配置默认使用 15；设置强度表达式后按其结果输出。条件为假、缺值或错误时释放条件来源，其他来源不受影响；留空关闭。仅在引用的数据更新时按预算检测。GUI、`.bridge` 文件和 `set_display` 使用同一配置，语法错误会拒绝整次保存。
 
-输出语法中的 `add(a,b,...)` 支持两个或更多参数，默认最多 8 项；`sub`、`mul`、`div` 仍为二元。单值信道和单项 JSON 数组在标量函数中无需 `[0]`：例如 `${add($.燃料1,$.燃料2,$.燃料3)}`、`${number($.仓库1)}` 和 `${text($)}`，旧下标仍有效。标量上下文只展开一层单项数组，适用于数值、文本、布尔转换、文本操作、算术、比较、逻辑、`if` 条件和 `switch` 匹配；不隐式挑选多项、空或嵌套数组及对象。直接路径输出、`default/exists/type/json` 和 `size/sum/avg/min/max/join` 保留集合结构。多分量 REAL 和多项 JSON 数组需下标或聚合。数字文本仍须用 `number()` 提取首个数值片段，周围文字会忽略，数值片段内的逗号也会忽略，例如 `1,234,211 su` 得到 `1234211`；文本中有多个数值时只取第一个。
+输出语法中的 `add(a,b,...)` 支持两个或更多参数，默认最多 8 项；`sub`、`mul`、`div` 仍为二元。单值信道和单项 JSON 数组在标量函数中无需 `[0]`：例如 `${add($.燃料1,$.燃料2,$.燃料3)}`、`${number($.仓库1)}` 和 `${text($)}`。标量上下文只展开一层单项数组，适用于数值、文本、布尔转换、文本操作、算术、比较、逻辑、`if` 条件和 `switch` 匹配；不隐式挑选多项、空或嵌套数组及对象。直接路径输出、`default/exists/type/json` 和 `size/sum/avg/min/max/join` 保留集合结构。多分量 REAL 和多项 JSON 数组需下标或聚合。数字文本仍须用 `number()` 提取首个数值片段，周围文字会忽略，数值片段内的逗号也会忽略，例如 `1,234,211 su` 得到 `1234211`；文本中有多个数值时只取第一个。
 
 输出语法的 `${...}` 内及 `if` 参数中也支持比较和逻辑：`=`/`==`、`!=`、`<`、`>`、`<=`/`≤`、`>=`/`≥`、`!`、`&`/`&&`、`||` 和括号。优先级为括号 → `!` → 比较 → 并且 → 或者；`&&`/`||` 短路求值。例如 `${if(number($.仓库1)>90 && $.开关,100,number($.仓库1))}`。`number()` 把 `93%` 提取成 `93`，比较本身不会自动转换文本。输出语法仅计算值，不替代激活条件或触发来源。
 
@@ -1242,7 +1266,7 @@ assert(afn.set_display("库存", {
 
 local group = textutils.serializeJSON({name="苹果配送", items={
   {item="minecraft:apple", count=8, address="餐厅"}
-}})
+}}, {unicode_strings=true})
 assert(afn.set_display("配送", {mode="logistics", presets={group}}).success)
 
 assert(afn.set_display("导航", {mode="map", map_source="xaero",
@@ -1251,7 +1275,7 @@ assert(afn.set_display("导航", {mode="map", map_source="xaero",
 
 物流屏幕由玩家选择物资组后发送。CC 主动调配仍使用现有 `set_value` 写入合法语句，再用 `pulse` 激活；配置物资组本身不会发单。存量视图解析存量信箱输出，仅显示物品图标与数量。地图滚轮以焦点缩放，中键仅平移；右键选点或外部普通/长信号更新为不同的合法坐标后，仅在任一点越界时自动适配，两点可见则保持视野。显示地图时，设备水平移动也会触发低频检查：两点可见便保持视野，任一点越界才适配；未移动不适配，中键拖动和待确认草稿优先。相同数据和 CC 写入不自动跟随。开启二次确认时，草稿保持原视野，成功确认后才判断是否适配；编辑期间的无线适配等草稿结束后再判断。
 
-`get_display_channel/set_display_channel/next_display_channel/previous_display_channel` 继续保留旧选中项语义，不移动拼接屏幕的选区。`set_display_channels/set_channel_displayed` 控制展示资格，不自动分配矩形；新程序请明确配置 `placements`。
+`get_display_channel`、`set_display_channel`、`next_display_channel` 和 `previous_display_channel` 用于读取和切换选中项。`set_display_channels` 和 `set_channel_displayed` 控制哪些信道可显示。选区位置由 `placements` 决定。
 
 
 ### 对话屏幕示例
@@ -1272,7 +1296,7 @@ assert(afn.set_display("消息", {
 local message = textutils.serializeJSON({
   avatar="item:minecraft:apple", name="仓库",
   messages={"到货：", {["minecraft:apple"]=8}, "请查收"}
-})
+}, {unicode_strings=true})
 assert(afn.set_value("消息", message).success)
 assert(afn.pulse("消息").success)
 ```
@@ -1291,7 +1315,7 @@ assert(afn.pulse("消息").success)
 | `afn_channel_stopped` | `{channel,type,active=false,strength=0}` |
 | `afn_channel_changed` | 激活期间强度变化 |
 | `afn_channel_value_changed` | 增加 `revision,value_present,value_kind,channel_value` |
-| `afn_information_changed` | 上一事件的旧兼容别名 |
+| `afn_information_changed` | `afn_channel_value_changed` 的别名 |
 | `afn_display_changed` | `{channel}`；空串表示无选中项 |
 | `afn_channel_timeout` | 信道或临时发送到期；临时 payload 含 `operation,handle,active=false` |
 | `afn_channel_rejected` | 当前电脑的动作被拒；含 `operation,error` 和可选 `channel` |
@@ -1301,7 +1325,6 @@ Lua 模块常量：
 ```lua
 local afn = require("afn")
 print(afn.CHANNEL_VALUE_CHANGED)       -- afn_channel_value_changed
-print(afn.LEGACY_INFORMATION_CHANGED) -- afn_information_changed
 
 while true do
   local _, event = os.pullEvent(afn.CHANNEL_VALUE_CHANGED)
@@ -1313,7 +1336,7 @@ end
 
 ## raw `afn_bridge` 外设方法
 
-`require("afn")` 只是对 raw 外设的便捷包装。启用/禁用信道 API 已移除，当前 raw 动态方法索引为 0～42；屏幕方法追加在末尾，原 0～38 的名称和参数不变。下面的 `p` 是：
+`require("afn")` 封装了桥接器外设方法。直接调用外设时，先取得桥接器 `p`。
 
 ```lua
 local p = peripheral.find("afn_bridge")
@@ -1329,7 +1352,7 @@ assert(p, "no AFN bridge")
 | 2 | `listDisplayChannels()` | 名称数组 | `p.listDisplayChannels()` |
 | 3 | `getChannel(channel)` | 快照或 nil | `p.getChannel("door")`；未知名→nil |
 | 4 | `getState(channel)` | 精简状态或 nil | `p.getState("door")`；未知名→nil |
-| 5 | `getInformation(channel)` | 旧值表或 nil | 有值→table；无值/未知→nil |
+| 5 | `getInformation(channel)` | 信息表或 nil | 有值→table；无值/未知→nil |
 | 6 | `getLastError(channel)` | string 或 nil | 无无线错误→nil |
 | 7 | `getDisplayChannel()` | 名称或 nil | 有选中项→string；空列表→nil |
 | 8 | `setDisplayChannel(channel)` | boolean | 可展示→true；隐藏/未知→false |
@@ -1346,10 +1369,10 @@ assert(p, "no AFN bridge")
 | 19 | `createChannel(definition)` | 配置结果 | 合法 v2 表→成功；非法定义→失败表 |
 | 20 | `updateChannel(channel,changes)` | 配置结果 | 原子更新→成功；未知→失败表 |
 | 21 | `removeChannel(channel)` | 配置结果 | 删除→`channel=nil`；未知→失败表 |
-| 22 | `setChannelType(channel,type[,replacement])` | 配置结果 | 旧兼容意图；缺必要 replacement→失败 |
-| 23 | `setInformationSubtype(channel,subtype[,replacement])` | 配置结果 | 旧兼容转换；只读标签→失败 |
+| 22 | `setChannelType(channel,type[,replacement])` | 配置结果 | 缺少必要的 replacement 时失败 |
+| 23 | `setInformationSubtype(channel,subtype[,replacement])` | 配置结果 | 无法转换只读类型 |
 | 24 | `setSynaxisReceive(channel,enabled[,format[,x,y]])` | 配置结果 | 合法值输入口→成功；非法坐标→失败 |
-| 25 | `setSynaxisPublish(channel,enabled[,format[,x,y]])` | 配置结果 | 合法值输出口→成功；旧 Pose/Twist→失败 |
+| 25 | `setSynaxisPublish(channel,enabled[,format[,x,y]])` | 配置结果 | 不支持 Pose 或 Twist |
 | 26 | `bindRedstone(channel,side,strength)` | 配置结果 | `"all","all"`→成功；非法方向抛出/失败 |
 | 27 | `unbindRedstone(channel,side)` | 配置结果 | 合法选择器→成功；非法方向→失败 |
 | 28 | `transmit(frequency[,strength[,attach_auth]])` | 临时结果 | 成功含 handle；非法频段→失败表 |
@@ -1370,16 +1393,6 @@ assert(p, "no AFN bridge")
 
 raw 方法没有包装器的最后 `bridge_name` 参数，因为 `p` 已经代表具体外设。
 
-## 兼容迁移
-
-- raw 索引为 0～42；新增屏幕方法只追加在原有 0～38 后，旧脚本的函数名称与参数保持兼容。
-- `createChannel/updateChannel` 使用 `receive_enabled` 切换“仅发送”与“允许发送和接收”；没有独立的启用状态。
-- `afn.information/set_information` 保留，现映射统一可选值；推荐 `value/set_value/clear_value`。
-- `set_channel_type/set_information_subtype` 保留但弃用；它们只表达旧意图，不能恢复互斥存储模型。
-- 快照保留 `type/subtype/value/attach_auth/revision`，但新程序读取 `schema_version=2` 和独立 v2 字段。
-- `afn_information_changed` 与新 `afn_channel_value_changed` 同时发送，旧监听器可以继续工作。
-- 旧 Synaxis 值端口兼任激活的存档语义会保留，直到玩家或 CC 明确调用新的 activation 端口设置；显式启用或禁用 activation 都表示完成迁移。
-
 ## 常见错误码
 
 | 错误码 | 含义 |
@@ -1388,7 +1401,7 @@ raw 方法没有包装器的最后 `bridge_name` 参数，因为 `p` 已经代�
 | `revision_conflict` | 值已变化，重新读取后再计算 |
 | `information_write_conflict` | 同 tick 更高优先级来源已写入 |
 | `invalid_information_value` | 类型、长度、有限数或数组结构非法 |
-| `information_subtype_read_only` | 旧 coordinate/player 值不可修改 |
+| `information_subtype_read_only` | 信道值类型为只读 |
 | `invalid_frequency` | 主频表达式非法 |
 | `invalid_secondary` | 副频模式或 manual 频率非法 |
 | `invalid_synaxis_position` | x/y 不成对或超出 0～112 |
@@ -1402,7 +1415,7 @@ raw 方法没有包装器的最后 `bridge_name` 参数，因为 `p` 已经代�
 | `wireless_unavailable` | Create 无线运行环境当前不可用 |
 | `invalid_screen_configuration` | 屏幕字段、类型、数值范围或数组结构非法 |
 | `invalid_screen_layout` | 矩形重复、重叠、越界或尺寸不合法 |
-| `screen_layout_requires_adaptive_bridge` | 旧桥接器不支持拼接矩形布局 |
+| `screen_layout_requires_adaptive_bridge` | 设备不支持矩形选区 |
 
 ## 频段表达式速查
 

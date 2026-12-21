@@ -4461,6 +4461,106 @@ window.AFN_DEVICE_CATALOG = {
           "code": "incremental\n{\"mode\":\"direct\"}"
         }
       ]
+    },
+    {
+      "name": "Stock Mailbox",
+      "group": "AFN",
+      "anchor": "stock-query-device",
+      "description": "Attribute queries, including those combined with an item list, require a directly attached container. Logistics networks accept item lists only. Auto checks a linked network first. Select Local to use attributes.",
+      "example": "iron_ingot,copper_ingot",
+      "sections": [
+        {
+          "heading": "Sources and filters",
+          "paragraphs": [
+            "Scan opens on the attached inventory when available. The bag shows your inventory. Search the item list for anything missing from both.",
+            "The item list and attribute rows are independent. Count a stack once if its item is listed or it matches any attribute row.",
+            "Click an item below to add or remove it. Search by name or ID.",
+            "Right-click an item below or click a listed item to inspect its attributes. All terms in a row must match. Click a term to invert it or right-click to remove it. Keep at least one positive term per row. You can test whether an item was renamed, but cannot specify a name or item in an attribute row.",
+            "Click the clipboard at the bottom left to import a short query or JSON. Right-click to open the current query. Preview, copy or apply it in the editor.",
+            "Drag items into the Query frequency slots on the Send tab to set stock.ask. Use stock.reply on the block. Send a query to the first frequency and read the reply on the second. Avoid overlapping wildcards. Long signal extends incoming range only."
+          ],
+          "code": "iron_ingot,copper_ingot"
+        },
+        {
+          "heading": "Short form",
+          "paragraphs": [
+            "With the default settings, 65 iron ingots and 32 copper ingots give 65,32. Append |total for 97.",
+            "Separate item names, paths or IDs with commas. Start an attribute row with a semicolon. Join its terms with &&. Use ! to invert an attribute, ? to reuse the saved query and a single | for options."
+          ],
+          "code": "{\"items\":[\"minecraft:iron_ingot\",\"minecraft:copper_ingot\"]}"
+        },
+        {
+          "heading": "Combine items and attributes",
+          "paragraphs": [
+            "This counts saplings from mods other than Create, including vanilla saplings. Use # for tags, @ for mod IDs and attr: for Create attributes. A comma or || can also separate alternatives."
+          ],
+          "code": "#saplings&&!@create|container|total"
+        },
+        {
+          "heading": "JSON requests",
+          "paragraphs": [
+            "items is a single list of alternatives. Each all in conditions defines one attribute row. The result is their union. Supplying either field replaces the entire selection.",
+            "Use tags, mod IDs or Create attributes inside all. Parameterized attributes accept a single exported dynamic filter entry. Set inverted to true to invert it. Item names and IDs belong only in items."
+          ],
+          "code": "{\"conditions\":[{\"all\":[\"#minecraft:saplings\",\"!@create\"]}],\"source\":\"container\",\"quantity\":\"total\"}"
+        },
+        {
+          "heading": "Items and attributes",
+          "paragraphs": [
+            "With 5 oak saplings, 3 spruce saplings and 7 oak logs, list oak logs and add a row for saplings. The total is 15."
+          ],
+          "code": "oak_log;#saplings&&!@create|container|total"
+        },
+        {
+          "heading": "An item list and three rows",
+          "paragraphs": [
+            "List iron ingots and use three attribute rows for saplings, edible items from Create, and oak logs. A stack matching several criteria counts once."
+          ],
+          "code": "iron_ingot;#saplings;@create&&attr:consumable;#oak_logs|container|total"
+        },
+        {
+          "heading": "Equivalent JSON",
+          "paragraphs": [
+            "auto prefers a linked logistics network. network accepts only the item list. Choose container for attribute rows or a combination of items and attributes."
+          ],
+          "code": "{\"items\":[\"minecraft:iron_ingot\"],\"conditions\":[{\"all\":[\"#minecraft:saplings\"]},{\"all\":[\"@create\",\"attr:consumable\"]},{\"all\":[\"#minecraft:oak_logs\"]}],\"source\":\"container\",\"quantity\":\"total\"}"
+        },
+        {
+          "heading": "Logistics network",
+          "paragraphs": [
+            "Return the combined number of iron and copper ingots in the logistics network."
+          ],
+          "code": "{\"items\":[\"minecraft:iron_ingot\",\"minecraft:copper_ingot\"],\"source\":\"network\",\"quantity\":\"total\"}"
+        },
+        {
+          "heading": "Format and quantity",
+          "paragraphs": [
+            "format selects array for ordered numbers, json for item rows or map for key-value pairs. In json and map, names uses display names when true and IDs when false.",
+            "quantity selects count for item counts, groups for stacks rounded up per item or total for one combined item count.",
+            "Arrays list explicit items in query order, including zeroes, then other matches by registry ID. Stacks are rounded up after counting each item type."
+          ],
+          "code": "iron_ingot,brass_ingot|network|groups|map|names"
+        },
+        {
+          "heading": "Save settings",
+          "paragraphs": [
+            "A request normally runs once. Add save or \"save\":true to store the settings and query now. With save, interval accepts 20–72000 whole ticks or 0 to turn off periodic reads.",
+            "Send ?|save|interval=0 to turn off the timer and query once more."
+          ],
+          "code": "{\"conditions\":[{\"all\":[\"#minecraft:saplings\",\"!@create\"]}],\"source\":\"container\",\"quantity\":\"total\",\"save\":true,\"interval\":40}"
+        },
+        {
+          "heading": "When a reply is sent",
+          "paragraphs": [
+            "If a board is protected, a single sender identity must have write access to all protected boards to save. Frequencies, network binding, long signal and output rules stay local.",
+            "Powered text triggers one read. Change the text or switch off and back on to repeat it. Plain power keeps its usual behavior. Local output and strength rules apply. Replies default to two ticks at the triggering strength. Up to 16 requests can wait in line. Further requests are rejected while full.",
+            "Listed items out of stock report zero. For an attribute-only query with no matches, map returns {}, json an empty list, and array or total returns 0. Network stock can lag by about 20 ticks.",
+            "All attribute rows share a limit of 32 terms and 8192 bytes of compact storage. Exact items, custom names and creative tabs cannot be used in attribute rows. Put a tag or mod check before a recipe check.",
+            "Select up to 256 item types. Arrays allow 128 values. A list or map that exceeds the channel limit returns an overflow notice. The default message limit is 1024 characters."
+          ],
+          "code": ""
+        }
+      ]
     }
   ]
 };

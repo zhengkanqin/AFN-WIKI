@@ -21,7 +21,7 @@ Install on both client and server. Base environment: Minecraft **1.21.1**, NeoFo
 | Create: Flight Control | **0.8.3+** enables parameter writing and navigation reading; disabled on older versions |
 | Create: Aeronautics | Readings and configuration for navigation tables, sensors, propeller bearings, Hot Air Burners and Steam Vents; Wheel Mount suspension-strength configuration |
 | Sable | Moving-structure coordinates, terminals following structures and structure keepalive for long signals |
-| Sable Photomancy / Schematic API | Schematic capture, editing and printing when `sable_schematic_api` is provided; supports old and new Sable paths |
+| Sable Photomancy / Schematic API | Schematic capture, editing and printing when `sable_schematic_api` is provided |
 | Create: Connected | Machine parameters/readings for clutches, kinetic batteries and kinetic bridges |
 | Create Crafts & Additions | Electric Motor speed/direction; exact Accumulator FE values, percentage and progress-bar reading |
 | Create Diesel Generators | Engine/Burner/Turret state and fluid readings; engine direction, turret aiming/spraying, valve opening and crank size |
@@ -38,9 +38,9 @@ All integrations except Create are optional; an unspecified requirement does not
 
 ## 2. Frequencies: addresses, selectors and two slots
 
-- **Receivers use concrete addresses; senders use addresses or selectors.** Addresses have `.`-separated layers, such as `factory.line_1.motor`. Ordinary and Authenticated Frequency Boards both store a primary frequency, up to **5** individually enabled aliases, OR/AND and cross-layer response settings. Hover over a real board in a container and press **Space** to edit it.
+- **Receivers use concrete addresses; senders use addresses or selectors.** Addresses have `.`-separated layers, such as `factory.line_1.motor`. Ordinary and Authenticated Frequency Boards both store a primary frequency, up to **5** individually enabled aliases, and an OR/AND match mode. Hover over a real board in a container and press **Space** to edit it.
 - `?` matches one character in the current layer; `*` matches any characters in that layer; `[A-C]` matches a character from the set in that layer; `**` occupying an entire layer matches zero or more layers; `factory.*.!private!test` excludes two names from that layer. These are not unbounded regular expressions.
-- Receiver OR: the primary frequency or any enabled alias matches. AND: the sender's selector covers every enabled path. With cross-layer response enabled on the receiver, a shorter sending address can match a deeper receiving address; the direction cannot be reversed.
+- Receiver OR: the primary frequency or any enabled alias matches. AND: the sender's selector covers every enabled path. The receiver matches a complete path. Use `depot.**` on the sender to reach `depot` and its descendants.
 - Frequencies usually have two slots. If either slot contains an AFN board, use **unordered two-slot pairing**, with both slots still required to match. Using only ordinary Create items preserves native slot order. The secondary slot may contain an ordinary item; two boards are not required.
 - Minimal circuit: matching two-slot frequencies at both ends → power the sender with redstone → receiver responds. Use channel devices such as mailboxes/bridges to carry content. Frequency Boards are not consumed.
 
@@ -49,6 +49,10 @@ All integrations except Create are optional; an unspecified requirement does not
 Ordinary boards have no owner check. Auth boards store an owner, read and write permissions, a hidden primary frequency and an installation lock. The server checks reading, editing and installation separately. Frequency text cannot replace the actual board and its components.
 
 Long signals are disabled by default: **same dimension, enabled independently at both ends, with valid bound Authenticated Boards**; frequency and identity must still match. They work across distances and wake unloaded devices on demand. Quotas count “**device × Owner**”, defaulting to **15** devices per Owner. Multiple channels/slots on one device with the same Owner count as 1; different Owners are counted separately. Bridges qualify through Authenticated Boards in their channels' real slots. Quotas and structure keepalive depend on server settings/budgets; do not promise unconditional loading for Sable structures of unlimited size. If a structure cannot be safely identified, guessed chunks are not used as a substitute.
+
+While a train is stopped at a station, hold a positive long signal on the current schedule step or a registered onboard receiver to keep the carriages and transfer interfaces loaded. Switch it off once transfer finishes. [Loading and unloading a stopped train](./index.en.html#train-long-signal)
+
+In `create_afn-server.toml` under `[infinite_range]`, `max_train_chunks` defaults to 16 chunks per train. Set it to 0 to disable train loading. `max_train_chunks_per_owner` defaults to 32 per train owner, `max_train_chunks_total` to 128 across the server and `max_train_chunks_per_tick` to 2 new chunks per tick. When a train exceeds a limit, only its receivers keep their normal loading.
 
 ```text
 /afn longsignal find
@@ -62,7 +66,7 @@ Long signals are disabled by default: **same dimension, enabled independently at
 /afn information max 65536
 ```
 
-Channel text defaults to 1024 Unicode characters. Operators (permission level 2) query `/afn information max` or set any positive integer with `/afn information max <characters>`. Changes sync immediately and persist in the world serverconfig/create_afn-server.toml as `[information] max_characters = 1024`. The byte budget grows with the allowance; long text uses chunked storage and native NeoForge large-packet transport. Devices and the public API share the authoring allowance; reducing it does not delete existing content. Frequency names, expression sources, array/geometry counts and parsing complexity retain separate limits. Memory is not preallocated from the allowance. Newly drawn terminal coordinates are integers; plain vertices use `[x,y,z]`, with empty groups and redundant colors omitted. Existing decimal coordinates remain supported.
+Channel text defaults to 1024 Unicode characters. Operators (permission level 2) query `/afn information max` or set any positive integer with `/afn information max <characters>`. Changes sync immediately and persist in the world serverconfig/create_afn-server.toml as `[information] max_characters = 1024`. The byte budget grows with the allowance; long text uses chunked storage and native NeoForge large-packet transport. Devices and the public API share the authoring allowance; reducing it does not delete existing content. Frequency names, expression sources, array/geometry counts and parsing complexity retain separate limits. Memory is not preallocated from the allowance. Newly drawn terminal coordinates are integers; plain vertices use `[x,y,z]`, with empty groups and redundant colors omitted.
 
 `find` lists the locations/names of your own counted devices. `set` and `del` require permission level 3; `allset` and `alldel` require level 4 and must be repeated with `confirm` within **600 server ticks** (about 30 seconds at 20 TPS). `del` clears that player's long-signal configuration; `alldel` clears it server-wide. Changing a quota and deleting configuration are separate actions.
 
@@ -123,10 +127,10 @@ Default budgets: input/output each **1024 code points and 4096 UTF-8 bytes**; fu
 
 | Device | Usage and output |
 | --- | --- |
-| Mailbox | Sneak-right-click to configure; receive/send/bidirectional; content, output syntax, preview, timer, activation after changes, conditions and output strength; redstone sends, wireless receives; automatic reading and automatic output are mutually exclusive |
-| Directional / Modulating Mailbox | Receive according to incoming angle / adjust strength by sender distance, respectively; usable on Aeronautics moving structures |
+| Mailbox | Right-click to configure; receive/send/bidirectional; content, output syntax, preview, timer, activation after changes, conditions and output strength; redstone sends, wireless receives; automatic reading and automatic output are mutually exclusive |
+| Directional / Modulating Mailbox | Receive by angle or by distance. Both support manual and automatic output on stationary and moving structures. |
 | Logistics Receiving Mailbox | Bind a Create logistics network and place orders using the received material list and address; does not read stock |
-| Stock Mailbox | Search by name or registry ID. Networks read selected types only. Containers also support all items with exclusions. Count and Stacks support Array, JSON or Map. Total sends one number. Output expressions and activation conditions read the sampled channel value through `$`. Supports long signals, activation frequency, timed or change-triggered sending and signal strength |
+| Stock Mailbox | Attributes require a directly attached container. Logistics networks accept item lists only. Click items to list them or choose Add rule for an attribute row. A stack counts once if it is listed or matches every term in any one row. |
 | Dynamic Filter | Receives only while installed in a target filter slot, not while held. Writing rules replaces the entire configuration; invalid rules preserve the old configuration, empty rules allow nothing. Supports item IDs/unique names, tags, Create attributes, conjunction/disjunction and other modes. A stock Map with quantities becomes a quota filter: allowed quantities are consumed and reset on the next write |
 
 ```text
@@ -136,6 +140,142 @@ tag:minecraft:logs                                  Tag rule
 ```
 
 Automatic reading samples only checked entries: **one selection passes through unchanged; multiple selections produce JSON**. Selecting all is supported. Keys prefer field names, adding the source only on collisions; whitespace/punctuation becomes underscores. Numbers/booleans/standard JSON retain their types; other data becomes strings. Exceeding the content budget returns `{"error":"content_limit"}` rather than truncated JSON.
+
+### Query stock over a channel
+
+#### Set up the Detect tab
+
+Attribute queries, including those combined with an item list, require a directly attached container. Logistics networks accept item lists only. Auto checks a linked network first. Select Local to use attributes.
+
+Scan opens on the attached inventory when available. The bag shows your inventory. Search the item list for anything missing from both.
+
+The item list and attribute rows are independent. Count a stack once if its item is listed or it matches any attribute row.
+
+Click an item below to add or remove it. Search by name or ID.
+
+Right-click an item below or click a listed item to inspect its attributes. All terms in a row must match. Click a term to invert it or right-click to remove it. Keep at least one positive term per row. You can test whether an item was renamed, but cannot specify a name or item in an attribute row.
+
+Click the clipboard at the bottom left to import a short query or JSON. Right-click to open the current query. Preview, copy or apply it in the editor.
+
+Drag items into the Query frequency slots on the Send tab to set `stock.ask`. Use `stock.reply` on the block. Send a query to the first frequency and read the reply on the second. Avoid overlapping wildcards. Long signal extends incoming range only.
+
+```text
+iron_ingot,copper_ingot
+```
+
+```json
+{"items":["minecraft:iron_ingot","minecraft:copper_ingot"]}
+```
+
+With the default settings, 65 iron ingots and 32 copper ingots give 65,32. Append |total for 97.
+
+#### Short form
+
+Separate item names, paths or IDs with commas. Start an attribute row with a semicolon. Join its terms with &&. Use ! to invert an attribute, ? to reuse the saved query and a single | for options.
+
+```text
+#saplings&&!@create|container|total
+```
+
+```json
+{"conditions":[{"all":["#minecraft:saplings","!@create"]}],"source":"container","quantity":"total"}
+```
+
+This counts saplings from mods other than Create, including vanilla saplings. Use # for tags, @ for mod IDs and attr: for Create attributes. A comma or || can also separate alternatives.
+
+Use one option per group. Omitted settings stay unchanged.
+Source  auto / container / network
+Format  array / json / map
+Quantity  count / groups / total
+Keys  names / ids
+Save  save, optionally with interval=40
+
+items is a single list of alternatives. Each all in conditions defines one attribute row. The result is their union. Supplying either field replaces the entire selection.
+
+auto prefers a linked logistics network. network accepts only the item list. Choose container for attribute rows or a combination of items and attributes.
+
+format selects array for ordered numbers, json for item rows or map for key-value pairs. In json and map, names uses display names when true and IDs when false.
+
+quantity selects count for item counts, groups for stacks rounded up per item or total for one combined item count.
+
+Arrays list explicit items in query order, including zeroes, then other matches by registry ID. Stacks are rounded up after counting each item type.
+
+Use tags, mod IDs or Create attributes inside all. Parameterized attributes accept a single exported dynamic filter entry. Set inverted to true to invert it. Item names and IDs belong only in items.
+
+#### Combine items and attributes
+
+With 5 oak saplings, 3 spruce saplings and 7 oak logs, list oak logs and add a row for saplings. The total is 15.
+
+```text
+oak_log;#saplings&&!@create|container|total
+```
+
+```json
+{"items":["minecraft:oak_log"],"conditions":[{"all":["#minecraft:saplings","!@create"]}],"source":"container","quantity":"total"}
+```
+
+List iron ingots and use three attribute rows for saplings, edible items from Create, and oak logs. A stack matching several criteria counts once.
+
+```text
+iron_ingot;#saplings;@create&&attr:consumable;#oak_logs|container|total
+```
+
+```json
+{"items":["minecraft:iron_ingot"],"conditions":[{"all":["#minecraft:saplings"]},{"all":["@create","attr:consumable"]},{"all":["#minecraft:oak_logs"]}],"source":"container","quantity":"total"}
+```
+
+Return the combined number of iron and copper ingots in the logistics network.
+
+```text
+iron_ingot,copper_ingot|network|total
+```
+
+```json
+{"items":["minecraft:iron_ingot","minecraft:copper_ingot"],"source":"network","quantity":"total"}
+```
+
+All attribute rows share a limit of 32 terms and 8192 bytes of compact storage. Exact items, custom names and creative tabs cannot be used in attribute rows. Put a tag or mod check before a recipe check.
+
+Large requests run across multiple ticks. Under load, wait for a reply before sending the next request. Scans do not lock inventory. A container version change sends the scan back to the queue.
+
+Set server-wide per-tick budgets under `[stock_mailbox]` in `create_afn-server.toml`. Defaults allow 16 new tasks, 2048 entry operations and 512 attribute units. Basic tests cost one unit. Recipes, capabilities and custom predicates cost four. The 1000 microsecond time target cannot interrupt a single mod call.
+
+```toml
+[stock_mailbox]
+max_scans_per_tick = 16
+scan_microseconds_per_tick = 1000
+scan_entries_per_tick = 2048
+attribute_units_per_tick = 512
+```
+
+
+#### Save settings
+
+A request normally runs once. Add save or "save":true to store the settings and query now. With save, interval accepts 20–72000 whole ticks or 0 to turn off periodic reads. Send ?|save|interval=0 to turn off the timer and query once more.
+
+```text
+#saplings&&!@create|container|total|save|interval=40
+```
+
+```json
+{"conditions":[{"all":["#minecraft:saplings","!@create"]}],"source":"container","quantity":"total","save":true,"interval":40}
+```
+
+```text
+iron_ingot,brass_ingot|network|groups|map|names
+```
+
+```json
+{"items":["minecraft:iron_ingot","create:brass_ingot"],"source":"network","quantity":"groups","format":"map","names":true}
+```
+
+- Powered text triggers one query. Changing the text while powered triggers another. Turn power off and on to repeat identical text. Power without text retains its usual behavior.
+- Listed items out of stock report zero. For an attribute-only query with no matches, map returns {}, json an empty list, and array or total returns 0. Network stock can lag by about 20 ticks.
+- Local output syntax and strength rules apply. By default the reply lasts two ticks at the triggering strength. Temporary reads leave change detection alone. Scans and rule evaluation share server budgets. Each device queues up to 16 waiting requests in order and rejects new ones while full.
+- For protected devices, one sender identity must have write access to every protected trigger and output board to save. Frequencies, access rules, network binding, long signal and output rules cannot be changed remotely.
+- Select up to 256 item types. Arrays allow 128 values. A list or map that exceeds the channel limit returns an overflow notice. The default message limit is 1024 characters.
+- Stock queries reject wildcard selectors.
+- Single-player names follow the game language. Dedicated servers use the server language, with vanilla and mod names supplied on Simplified Chinese hosts. To force Chinese, set `language = "zh_cn"` under `[readout]` in `create_afn-server.toml`. This explicit setting also affects field names for multi-reading mailbox output.
 
 ## 7. Automatic reading: what can be read
 
@@ -228,7 +368,7 @@ Mailbox reception → output syntax → attached device; hidden terminals share 
 
 ## 9. Bridges: multichannel screens
 
-Tile bridges facing the same direction into a solid rectangle. Sneak-right-click to configure or right-click to interact. Each channel has its own name, slots, value, direction, strength, conditions, timer, range and output syntax. Regions may exceed 4 × 4 but cannot overlap. Legacy CRT and large bridges remain for save migration.
+Tile bridges facing the same direction into a solid rectangle. Sneak-right-click to configure or right-click to interact. Each channel has its own name, slots, value, direction, strength, conditions, timer, range and output syntax. Regions may exceed 4 × 4 but cannot overlap.
 
 | Mode | Capabilities |
 | --- | --- |
@@ -238,7 +378,7 @@ Tile bridges facing the same direction into a solid rectangle. Sneak-right-click
 | Logistics; Stock | Orders with multiple item/quantity/address groups; stock JSON/Map with item icons and quantities |
 | Conversation | Pager JSON/anonymous text; latest-only or scrolling history; avatars/names, simple replies, sender identity and clear button |
 
-Names, standby state, interaction, confirmation, background/control/other foreground colors are independently configurable. Hiding text reclaims layout space; disabling interaction also disables list scrolling. “Display output syntax” only displays effective results and disables screen interaction. `.bridge` imports/exports configuration and data without importing screen-rectangle layouts.
+Names, standby state, interaction, confirmation, background/control/other foreground colors are independently configurable. Disabling interaction also disables list scrolling. “Display output syntax” only displays effective results and disables screen interaction. `.bridge` files include settings, data and screen regions. Import skips invalid or overlapping regions.
 
 On maps, wheel zooms, middle-drag pans and recenter fits the view. Draft views are not taken over before confirmation; after submission/external target/self movement, refitting occurs only when points leave the view. Entity settings control whether corresponding screen buttons appear; clicks near targets snap to them. Lines/areas disable the original self-to-target line; bottom-right information uses the first point and self.
 
@@ -254,7 +394,7 @@ Lines require at least 2 vertices and areas at least 3, connected in order. `are
 
 ## 11. Portable Map Channel Terminal and hidden terminals
 
-**Portable terminal**: multiple channels (up to 16), each with its own name/frequency/value/mode/strength/long signals/output syntax; old data migrates into one channel. Right-click opens the unified configuration/map GUI and remembers the last tab. While held, Alt+wheel/number keys switch the primary channel; taking it out/switching shows the current channel. Left-click captures and broadcasts a target. Middle-click stops the current broadcast. Switching the primary channel does not stop other broadcasting channels. Broadcasts continue in the player's inventory; removing it from the inventory stops them unless it has a valid base. Passive reception requires holding or valid placement; Navigation Tables receive only the primary channel. Supports lecterns and Create Placards; creative placement also removes the original held item to prevent duplicate identities.
+**Portable terminal**: multiple channels (up to 16), each with its own name/frequency/value/mode/strength/long signals/output syntax. Right-click opens the unified configuration/map GUI and remembers the last tab. While held, Alt+wheel/number keys switch the primary channel; taking it out/switching shows the current channel. Left-click captures and broadcasts a target. Middle-click stops the current broadcast. Switching the primary channel does not stop other broadcasting channels. Broadcasts continue in the player's inventory; removing it from the inventory stops them unless it has a valid base. Passive reception requires holding or valid placement; Navigation Tables receive only the primary channel. Supports lecterns and Create Placards; creative placement also removes the original held item to prevent duplicate identities.
 
 Map GUI: create points/lines/areas with the bottom-right symbol buttons. Drawing snaps to existing vertices in visible channels and the current draft; newly drawn nodes use integer coordinates, and double-click ends a line/area. **Creation only changes the value and does not automatically broadcast**; inactive values still draw with gray nodes. Right-click to broadcast content/all content, stop, favorite or clear. Selecting a shape changes these actions to rename/recolor/broadcast individually/remove. “Broadcast individually” clears the current channel's other shapes. The left arrow expands the channel list; top tabs appear only on hover. Bottom-left rotation/entity/hostile buttons; the entity list excludes self. Favorite points are independent of inactive shapes.
 
@@ -262,13 +402,13 @@ Map GUI: create points/lines/areas with the bottom-right symbol buttons. Drawing
 
 Xaero / FTB Chunks reception: the AFN button on either world map opens two frequency references (at least one AFN board), inventory, enabled/minimap/long-signal toggles. Both maps share channel settings and last received content, which persist per player after broadcasts stop and across relogs. World map and minimap visibility are independent and enabled on new channels. Hover over the AFN icon to toggle them. A valid frequency keeps receiving while hidden; changing frequency or deleting a channel clears its old content. No handheld device is needed; receives bridge point/line/area formats and names/colours. Minimap is optional and separately enabled. Long signal uses one stable player-device identity and the normal Owner quota, shared by both maps. Receiver snapshots only change on new values/power changes; no extra terrain rendering or chunk scans.
 
-Up to 16 channels share one device registration. Existing settings and radio identity migrate to the first channel. Use the same AFN version on both sides.
+Up to 16 channels share one device registration. Use the same AFN version on both sides.
 
 **Hidden terminal**: right-click a non-AFN block face with the configurator to create/edit; sneak-right-click removes it. Authorization restrictions still apply. Middle-click copies configuration, sneak-middle-click exits; new faces inherit the frequency. Holding the configurator reveals configured/preview faces. Receivers **weakly activate their host without powering its neighbors**; covered faces still receive wirelessly. Output syntax/strength/automatic output can remotely write to the host with the same capabilities as mailbox output. Configuration survives pistons, Create contraptions and Sable physicalization/dephysicalization; only permanent destruction deletes it. No cable-control mod is required.
 
 ## 12. Pagers and message formats
 
-Pagers provide multichannel chat: each channel has its own frequency/name, long signals, sender avatar/name toggles, ringtone style/disc/pitch/volume/maximum loops, quick phrases/key mappings. Repeated messages can be received again. Unread channels show red dots; incoming messages flash/ring, and the small screen shows the latest avatar, going black after viewing. Your own manually sent messages align right and do not light your unread screen. Right-click the sender avatar to choose your player avatar or search item icons by name/ID/tag. Left-click while holding to light the screen and enter a mapping; Enter or another left-click sends. Mappings are unique within a channel and reusable across channels; all-digit mappings do not occupy movement keys. Lecterns/Placards allow opening and audible ringtones.
+Pagers provide multichannel chat: each channel has its own frequency/name, long signals, sender avatar/name toggles, ringtone style/disc/pitch/volume/maximum loops, quick phrases/key mappings. Repeated messages can be received again. Unread channels show red dots; incoming messages flash/ring, and the small screen shows the latest avatar, going black after viewing. Your own manually sent messages align right and do not light your unread screen. Right-click your own avatar in chat or channel settings to choose your player avatar or search item icons by name/ID/tag. Left-click while holding to light the screen and enter a mapping; Enter or another left-click sends. Mappings are unique within a channel and reusable across channels; all-digit mappings do not occupy movement keys. Lecterns/Placards allow opening and audible ringtones.
 
 ```json
 {"avatar":"item:minecraft:apple","name":"Warehouse","message":"Supplies have arrived"}
@@ -301,9 +441,9 @@ Slider/joystick “Pulse on change” defaults on: stays active and updates duri
 
 ## 14. Schematic frequency editor
 
-Insert a blank Photomancy manuscript, select a local blueprint from `Sable-Schematics/` in the middle column, and choose **Load manuscript**. Saving binds the manuscript to a new copy. Canceling or removing it discards the draft. Filled blueprints open directly in the editor.
+Choose **Select blueprint** at the top left to browse `schematics/` and `Sable-Schematics/`. Search by folder or file name. Double-click a file or press Enter to open it. The editor saves a copy in the same folder by default. Enter a name at the bottom or enable **Replace** to overwrite the original.
 
-**Blueprint Frequency Editor**: supports Create and old/new Sable. Recursively recognizes native/AFN/nested-item/hidden-face frequencies; search frequency bands/items/location types, collapse groups and press Space to edit real boards. Entirely empty groups are hidden; an existing group's empty secondary slot accepts any item. The authorization tab binds to yourself in one click and shares via the player list. The edit tab adds/changes dot-separated prefixes/suffixes and globally replaces text in primary frequencies/aliases. Saved derived schematics receive a short `_afn_` identifier; Create files go in `schematics/afn/`. Unverified copies clear the old Owner. After the server confirms the actual printer, AFN-verified schematics bind to that printer and preserve ACL, without restricting who may build. Runtime device identities/long-signal leases and unknown inventories are not copied.
+**Blueprint Frequency Editor**: supports Create and Sable. Recursively recognizes native/AFN/nested-item/hidden-face frequencies; search frequency bands/items/location types, collapse groups and press Space to edit real boards. Entirely empty groups are hidden; an empty slot in an existing group accepts any item. The authorization tab binds to yourself in one click and shares via the player list. The edit tab adds/changes dot-separated prefixes/suffixes and globally replaces text in primary frequencies/aliases. Unverified copies do not inherit the original owner. After the server confirms the actual printer, AFN-verified schematics bind to that printer and preserve ACL, without restricting who may build. Runtime device identities/long-signal leases and unknown inventories are not copied.
 
 ## 15. Tickets and access
 
@@ -313,7 +453,7 @@ Installing the first frequency board claims the workbench. Remove both boards to
 
 ## 16. CC:Tweaked and add-ons
 
-**CC:Tweaked**: raw `afn_bridge` peripheral or `require("afn")` package; device discovery/sessions, channel listing, raw/effective values and strength, value changes, pulse/sustained activation, send/receive/frequencies, event subscriptions, screen rectangles/interaction, persistent/temporary configuration, capabilities/permissions and error codes. See the [Lua manual](./FUNCTIONS.en.md). Access channels by their actual GUI names; connected computers can read, activate, and configure channels. Authorized players edit authentication boards in game. The legacy `auth` mode is retained for existing configurations.
+**CC:Tweaked**: raw `afn_bridge` peripheral or `require("afn")` package; device discovery/sessions, channel listing, raw/effective values and strength, value changes, pulse/sustained activation, send/receive/frequencies, event subscriptions, screen rectangles/interaction, persistent/temporary configuration, capabilities/permissions and error codes. See the [Lua manual](./FUNCTIONS.en.md). Access channels by their actual GUI names; connected computers can read, activate, and configure channels. Authorized players edit authentication boards in game.
 
 ```lua
 local afn = require("afn")
@@ -321,6 +461,8 @@ for _, ch in ipairs(afn.channels()) do print(ch.name, ch.primary_frequency) end
 assert(afn.set_value("notice", "The train is arriving").success)
 assert(afn.pulse("notice", 15, 20).success)
 ```
+
+Encode maps and mixed arrays with `textutils.serializeJSON(data, {unicode_strings=true})`, then decode the result with `textutils.unserializeJSON(v.value)`. [Map marker example](./FUNCTIONS.en.md#cc-json)
 
 **Synaxis**: activation input, value input and value output; ports support Real/Boolean/Vec3/Quaternion as applicable, with matching types at both ends. Bridges can bind redstone relative to the screen's front/back/left/right/up/down. **Public API**: `com.createafn.api.channel`, API 1.1 / AFN 1.1.6+; depend with `compileOnly`, install complete AFN at runtime, and do not bundle API classes in addons. Stable device/channel UUIDs; server-main-thread `attach`; `setTransmission` on changes; read received data by `changeVersion`; update frequency/mode/position; temporary `detach`, permanent `close`. Leave long-signal admission/quota management to AFN.
 

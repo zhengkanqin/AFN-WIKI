@@ -4,13 +4,13 @@
 
 > Examples may have been tested on a demo build or an older version of AFN. Features and commands may differ in your version.
 
-Reference for functions, permissions, events, error codes, and compatibility fields in the `require("afn")` package and the raw `afn_bridge` peripheral.
+Functions, permissions, events and errors for the `require("afn")` module and the `afn_bridge` peripheral.
 
 ## Five-minute quick start
 
 ### 1. Channel structure
 
-Each channel can have a primary frequency, an optional secondary frequency, an optional value, and an activation state at the same time; `frequency` and `information` are not mutually exclusive storage types:
+A channel can hold its frequencies, value and activation state at the same time.
 
 ```text
 Channel name + primary frequency + optional secondary frequency + optional value + activation state
@@ -84,7 +84,7 @@ assert(afn.set_secondary("door", "manual", "factory.zone_a").success)
 assert(afn.set_secondary("door", "none").success)
 ```
 
-Secondary frequency modes are `none`, `manual`, and `auth`. `none` clears the secondary frequency; `manual` writes ordinary frequency text. Players should configure authentication boards for the current tiled bridge in the GUI's actual channel frequency slots; Lua cannot submit or reconstruct Owner, ACL, or hidden authentication identities. `auth` retains the legacy bridge's linked credential semantics. It does not create an authentication board in the current channel, and without the legacy credential it cannot establish a valid authenticated wireless link.
+Use `none` to clear the second slot and `manual` to set an ordinary frequency. An authorized player configures authentication boards in game. Lua cannot create credentials or change ownership or permissions.
 
 ## Common operations at a glance
 
@@ -182,7 +182,7 @@ The revision is a monotonically increasing version number on each bridge. Cleari
 | Finite number | `real` | number |
 | Contiguous array of 1–128 finite numbers | `real` | Array for multiple elements; a single element still returns a number |
 
-Text defaults to 1024 Unicode code points; administrators can change the server channel-text allowance, with a matching byte budget. Real arrays reject empty tables, sparse tables, nonnumeric elements, NaN, positive or negative infinity, and inputs with more than 128 elements. Valid components are normalized toward zero to at most three decimal places at the model boundary. An invalid write is rejected atomically, with nothing partially saved. Chart and switch screen settings display up to 8 components; this does not limit the length of arrays stored or transmitted by a channel.
+Text defaults to 1,024 Unicode code points. Server settings can change this limit. Numeric arrays must be contiguous and contain 1–128 finite numbers. Empty or sparse arrays, non-numeric entries, NaN and infinities fail the entire write. Each number is truncated toward zero to three decimal places. Bars, gauges and trend graphs show up to 9 values. Switches show up to 8.
 
 ```lua
 local ok1 = afn.set_value("notice", "列车即将进站")
@@ -194,7 +194,34 @@ local bad = afn.set_value("pose", {1, 2, 0/0})
 print(bad.success, bad.error) -- false invalid_information_value
 ```
 
-Empty text `""` is a present text value. Only `clear_value` produces `present=false`. Legacy `coordinate/player` values in saved data can be read, but remain read-only.
+An empty string `""` counts as a value. Call `afn.clear_value` to set `present` to `false`.
+
+<a id="cc-json"></a>
+
+### JSON serialization and arrays
+
+Create a channel named `route` on the bridge. Use CC:Tweaked’s `textutils.serializeJSON` to encode maps, nested tables or mixed arrays as JSON text. Pass `{unicode_strings=true}` for UTF-8 names. This example writes a map marker, reads it back with `textutils.unserializeJSON` and prints its name.
+
+```lua
+local afn = require("afn")
+local point = {name="Warehouse", x=160, y=-61, z=75}
+local json = textutils.serializeJSON(
+  {points={point}}, {unicode_strings=true})
+local r = afn.set_value("route", json)
+assert(r.success, r.error)
+local v = assert(afn.value("route"))
+assert(v.present and v.kind == "text")
+local data = assert(textutils.unserializeJSON(v.value))
+print(data.points[1].name)
+```
+
+- Use string keys for objects and consecutive indices starting at 1 for arrays. Keep the two kinds of keys in separate tables. In `{points={point}}`, `points` is an array containing one object.
+- Pass numeric arrays directly with `afn.set_value("route", {12, 64, -8})`. AFN stores 1–128 finite numbers as `real` and returns a single element as a number. To keep JSON brackets such as `[12]` or `[]`, pass JSON text. It reads back as `text`.
+- An empty table encodes as `{}`. Use `textutils.empty_json_array` for `[]` and `textutils.json_null` for `null`. To preserve nulls on readback, use `textutils.unserializeJSON(v.value, {parse_null=true})`.
+- Pass existing JSON strings directly to `afn.set_value`. Encoding them again adds quotes. `textutils.serialize` produces Lua syntax that a JSON parser cannot read.
+- Use the field names the receiving device expects. To transmit, call `afn.pulse("route", 15, 20)` after a successful write. For direct peripheral access use `bridge.getChannelValue` and `bridge.setChannelValue`.
+
+[CC:Tweaked JSON functions](https://tweaked.cc/module/textutils.html#ty:serializeJSON)
 
 ### Wireless value transmission boundaries
 
@@ -205,17 +232,17 @@ Empty text `""` is a present text value. Only `clear_value` produces `present=fa
 - The highest strength wins across multiple sources; sources carrying values select a single winner by strength and stable source ID.
 - Write priority within the same tick is player > CC:T > Synaxis > wireless.
 
-### Eight screen modes
+### Screen modes
 
-`default`, `switch`, `bar`, `gauge`, `map`, `logistics`, `stock`, and `dialogue` correspond to text, switches, bar charts, gauges, maps, logistics, stock, and dialogue. Modes interpret the unified channel value without restricting its storage type; logistics separately displays preconfigured supply groups. Dialogue uses pager JSON and supports text and item-count emotes, a latest-message view or history list, and simple replies. Invalid values only cause a visual fallback; switching views never overwrites the raw value.
+`default`, `switch`, `bar`, `gauge`, `trend`, `map`, `logistics`, `stock` and `dialogue` select text, switches, bars, gauges, trend graphs, maps, logistics, stock and dialogue. Changing a mode leaves the stored value intact. Logistics shows supply groups. Dialogue accepts pager JSON with text, item counts and replies.
 
-Integer adjustment affects only screen touch controls, not writes from CC:T, Synaxis, wireless signals, or the ordinary GUI. Tiled bridges use rectangular regions instead of cycling through full-screen channels. The legacy display-list and selected-channel functions remain available; new programs should use `screen/set_screen`.
+Integer adjustment applies to screen input only. CC:T, Synaxis, wireless signals and the configuration screen can write decimal values.
 
 ## Computer access and frequency protection
 
 Computers connected to the bridge peripheral can read, activate, and configure channels.
 
-Lua can activate existing authenticated channels. Requests to rewrite, replace, or remove an authentication board return `frequency_board_permission_denied`. Authorized players can edit authentication boards in game. The legacy `auth` mode is retained for existing configurations.
+Lua can activate configured authenticated channels. Rewriting, replacing or removing an authentication board returns `frequency_board_permission_denied`. Authorized players edit these boards in game.
 
 The server publishes immutable snapshots for connected computers. A disconnect clears that computer’s continuous leases and temporary transmissions.
 
@@ -265,7 +292,7 @@ Main fields returned by `channels/get`:
 | `redstone_bindings` | Array of `{side,strength}`; `strength` may be `"all"` |
 | `last_error` | Most recent wireless error; normally an empty string |
 
-Compatibility fields `type/subtype/value/attach_auth/revision` remain available. The projection is `type="frequency"` when the primary frequency is nonempty or no value exists; otherwise, it is `type="information"`. This projection cannot express a channel with both a primary frequency and a value. New code should use the v2 fields.
+Read frequencies from `primary_frequency` and `secondary_frequency`. Check `value_present` before using `channel_value` and `value_kind`.
 
 Channels have no enabled/disabled state. Once created, they can always be activated by redstone, CC:T, and Synaxis to transmit. `receive_enabled=false` means "send only" and blocks incoming Create wireless signals; `true` means "allow sending and receiving". Display is also explicitly configured: new channels are displayed by default, and activation does not automatically change the display list.
 
@@ -273,7 +300,7 @@ Channels have no enabled/disabled state. Once created, they can always be activa
 
 - Tiled screen: [screen](#fn-screen) · [set_screen](#fn-screen-config) · [display](#fn-channel-display) · [set_display](#fn-channel-display-config)
 - Discovery and reading: [find](#fn-find) · [channels](#fn-channels) · [active](#fn-active) · [display_channels](#fn-display-channels) · [get](#fn-get) · [state](#fn-state) · [value](#fn-value) · [channel_value](#fn-channel-value) · [information](#fn-information) · [frequency](#fn-frequency) · [last_error](#fn-last-error)
-- Legacy selected channel: [get_display_channel](#fn-get-display-channel) · [set_display_channel](#fn-set-display-channel) · [next_display_channel](#fn-next-display-channel) · [previous_display_channel](#fn-previous-display-channel)
+- Selected channel: [get_display_channel](#fn-get-display-channel) · [set_display_channel](#fn-set-display-channel) · [next_display_channel](#fn-next-display-channel) · [previous_display_channel](#fn-previous-display-channel)
 - Activation: [set](#fn-set) · [pulse](#fn-pulse) · [toggle](#fn-toggle) · [clear](#fn-clear) · [clear_all](#fn-clear-all)
 - Values: [set_value](#fn-set-value) · [set_channel_value](#fn-set-channel-value) · [set_information](#fn-set-information) · [clear_value](#fn-clear-value) · [clear_channel_value](#fn-clear-channel-value)
 - Frequencies and display: [set_primary_frequency](#fn-set-primary-frequency) · [set_secondary](#fn-set-secondary) · [set_channel_displayed](#fn-set-channel-displayed) · [set_display_channels](#fn-set-display-channels)
@@ -346,7 +373,7 @@ if not ok then printError(err) end
 afn.display_channels([bridge_name]) -> string[]
 ```
 
-Returns the current effective display list. Legacy screens use its order; positions on the new tiled screen are determined by `screen().placements`.
+Returns the display channel list. For region positions, read `afn.screen().placements`.
 
 ```lua
 -- Success
@@ -384,7 +411,7 @@ assert(afn.get("missing") == nil)
 afn.state(channel[, bridge_name]) -> table|nil
 ```
 
-Returns `{receive_enabled,active,strength,displayed,type,subtype,value_present,value_kind,revision}`. `receive_enabled=false` means send only; `type/subtype` are legacy projections; an unknown channel returns `nil`.
+Returns `{receive_enabled,active,strength,displayed,type,subtype,value_present,value_kind,revision}`. A value of `false` for `receive_enabled` means send only. An unknown channel returns `nil`.
 
 ```lua
 -- Success
@@ -433,13 +460,13 @@ if not ok then printError(err) end
 
 <a id="fn-information"></a>
 
-### `afn.information` (compatibility)
+### `afn.information`
 
 ```text
 afn.information(channel[, bridge_name]) -> {value,subtype,revision}|nil
 ```
 
-`afn.information` is the compatibility read interface for unified values: it returns an existing value without checking the legacy `type`; it returns `nil` when the value is absent or the channel is unknown. New code should use `afn.value` to distinguish unknown channels from known channels without values.
+Returns an information table when the channel has a value, or `nil` if the channel or value is missing. Use `afn.value` to tell these cases apart.
 
 ```lua
 -- Success: channels with both a primary frequency and a value are readable too
@@ -458,7 +485,7 @@ if afn.information("value_less") == nil then print("no value") end
 afn.frequency(channel[, bridge_name]) -> {primary,secondary_mode,secondary_frequency,attach_auth}|nil
 ```
 
-`attach_auth` is the compatibility boolean projection of `secondary_mode=="auth"`.
+`attach_auth` is true when `secondary_mode=="auth"`.
 
 ```lua
 -- Success
@@ -496,7 +523,7 @@ if not ok then printError(err2) end
 afn.get_display_channel([bridge_name]) -> string|nil
 ```
 
-Returns the current channel in the legacy selected-channel model, or `nil` when the list is empty.
+Returns the selected channel, or `nil` if the list is empty.
 
 ```lua
 -- Success
@@ -669,6 +696,8 @@ afn.set_value(channel, value[, expected_revision[, bridge_name]]) -> value_actio
 
 Writes or replaces the unified value according to its Lua type, including creating a value where none exists; does not activate the channel. `expected_revision` may be omitted.
 
+[Writing maps, JSON and arrays](#cc-json)
+
 ```lua
 -- Success: simple overwrite
 local r = afn.set_value("door", {12.5, 64, -8})
@@ -697,13 +726,13 @@ print(bad.success, bad.error) -- false revision_conflict
 
 <a id="fn-set-information"></a>
 
-### `afn.set_information` (compatibility)
+### `afn.set_information`
 
 ```text
 afn.set_information(channel, value[, expected_revision[, bridge_name]]) -> action_result
 ```
 
-`afn.set_information` is the compatibility write interface for unified values and can create a previously absent value. Its semantics match `set_value`, but the compatibility raw method returns only the basic action fields. New code should use `set_value` to receive the value and revision fields.
+Writes a channel value and returns the basic action result. Use `afn.set_value` to get the value and revision too.
 
 ```lua
 -- Success
@@ -776,7 +805,7 @@ print(bad.success, bad.error) -- false invalid_frequency
 afn.set_secondary(channel, mode[, frequency[, bridge_name]]) -> configuration_result
 ```
 
-`mode` is `none/manual/auth`. `manual` requires a valid frequency; other modes ignore the frequency. `auth` links only the legacy device credential and cannot create an authentication board or adopt an arbitrary channel's identity. Current real authentication boards are configured in the GUI. Use `nil` as a placeholder when specifying a named bridge while omitting the frequency.
+`manual` requires a valid frequency. `none` clears the second slot. Pass `nil` for the frequency when naming a bridge without specifying a frequency. `auth` cannot create a board or assign another channel’s identity.
 
 ```lua
 -- Success
@@ -832,7 +861,7 @@ assert(not afn.set_display_channels({"door", "door"}))
 afn.create_channel(definition[, bridge_name]) -> configuration_result
 ```
 
-Use v2 fields and omit the legacy `type`:
+Channel creation accepts these fields.
 
 | Field | Required | Description |
 | --- | --- | --- |
@@ -868,7 +897,7 @@ local bad = afn.create_channel({
 print(bad.success, bad.error)
 ```
 
-Legacy fields `type/frequency/subtype/value/attach_auth` are still accepted for migrating old programs. Do not submit them together with v2 fields that have different meanings; conflicts raise a Lua argument error.
+Conflicting values for the same setting raise a Lua argument error.
 
 <a id="fn-update-channel"></a>
 
@@ -919,22 +948,22 @@ print(bad.error) -- unknown_channel
 
 <a id="fn-set-channel-type"></a>
 
-### `afn.set_channel_type` (deprecated compatibility)
+### `afn.set_channel_type`
 
 ```text
-afn.set_channel_type(channel, legacy_type[, replacement[, bridge_name]])
+afn.set_channel_type(channel, type[, replacement[, bridge_name]])
   -> configuration_result
 ```
 
-`frequency/information` are compatibility projections only; they do not represent the current storage model:
+Set `type` to `frequency` or `information`.
 
 - `frequency` only ensures that a primary frequency exists. If supplied, replacement must be a valid primary frequency; the existing value is retained.
 - `information` only ensures that a value exists and clears the primary/secondary frequencies. If supplied, replacement is parsed using the current value tag.
 
-New programs should use `set_primary_frequency`, `set_secondary`, `set_value`, and `clear_value` to modify the independent fields explicitly.
+To edit frequencies and values independently, use `set_primary_frequency`, `set_secondary`, `set_value` or `clear_value`.
 
 ```lua
--- Compatibility success: existing values are retained
+-- Keep the existing value
 local r = afn.set_channel_type("door", "frequency", "factory.door")
 assert(r.success, r.error)
 
@@ -945,22 +974,17 @@ print(bad.success, bad.error)
 
 <a id="fn-set-information-subtype"></a>
 
-### `afn.set_information_subtype` (deprecated compatibility)
+### `afn.set_information_subtype`
 
 ```text
 afn.set_information_subtype(channel, subtype[, replacement[, bridge_name]])
   -> configuration_result
 ```
 
-Legacy value-tag conversion interface. Newly created values can use only `real/text/boolean`; changing the type usually also requires a compatible replacement. New programs should call `set_value` directly; its Lua type determines the tag.
+The type can be `real`, `text` or `boolean`. Supply a matching `replacement` when changing types. With `set_value` the Lua value determines the type.
 
 ```lua
--- Compatibility success
 assert(afn.set_information_subtype("door", "boolean", true).success)
-
--- Failure: coordinate/player are read-only
-local bad = afn.set_information_subtype("door", "coordinate", {0, 64, 0})
-print(bad.success, bad.error) -- information_subtype_read_only
 ```
 
 <a id="fn-set-synaxis-activation"></a>
@@ -972,7 +996,7 @@ afn.set_synaxis_activation(channel, enabled[, format[, x, y[, bridge_name]]])
   -> configuration_result
 ```
 
-Configures the independent Synaxis → bridge activation input. Only `real/boolean` formats are allowed; omitting format or passing an empty string retains the current format. x and y must be supplied together and must both be within 0–112. Explicitly calling this function, even to disable the input, exits the legacy migration semantics in which a value port also activates the channel.
+Configures the Synaxis activation input. Set `format` to `real` or `boolean`, or leave it blank to keep its current format. Supply `x` and `y` together in the range 0–112.
 
 ```lua
 -- Success
@@ -1148,7 +1172,7 @@ if not ok then printError(err) end
 
 ## Tiled screen and interaction configuration
 
-The current bridge screen can be tiled horizontally and vertically, without the legacy large CRT device. Create channels in the GUI or with `create_channel`, then configure regions and display settings. Layout APIs use block units. An individual region no longer has the old 4×4 limit, but it must stay within the actual screen rectangle and must not overlap other regions.
+Create channels in game or with `create_channel`. Regions are measured in blocks and must fit inside the screen without overlapping.
 
 <a id="fn-screen"></a>
 
@@ -1189,22 +1213,22 @@ Changes only the supplied fields; may include `expected_revision=afn.screen().re
 
 | Field | Format and effect |
 | --- | --- |
-| `mode` | `default/switch/bar/gauge/map/logistics/stock/dialogue`. Horizontal bars use `bar_horizontal=true`, rather than a separate mode |
+| `mode` | `default/switch/bar/gauge/trend/map/logistics/stock/dialogue`. For horizontal bars set `bar_horizontal=true`. |
 | `activation_condition` | Condition string, up to 1024 code points / 4096 UTF-8 bytes; an empty string disables it. Supports output syntax references and functions, comparisons, and logical operations. Continuously activates while true, without rewriting the channel value |
 | `output_signal_strength` | Numeric string or output syntax, up to 1024 code points / 4096 UTF-8 bytes, such as `"8"`, `"${库存[0]}"`, or `"${strength($.传感器)}"`. A number or single-element numeric array result is clamped to 0–15, with fractions rounded down; missing values or errors output 0. When set, overrides local activation output without changing incoming wireless strength; directly or indirectly reading its own strength is prohibited. An empty string follows the triggering source's strength; automatic activation without an external strength source defaults to 15 |
 | `show_name` / `show_idle` | boolean; controls the channel title and idle state respectively |
 | `dialogue_show_avatar` / `dialogue_show_name` | boolean; dialogue message avatars and sender names, shown by default |
-| `dialogue_latest_only` | boolean; true shows only the latest message, false shows a history list that can be scrolled directly with the mouse wheel; the message body is always shown. The legacy key `dialogue_show_message` is a synonymous compatibility alias; if both keys are supplied, their values must agree |
+| `dialogue_latest_only` | true shows the latest message. false shows the scrollable history. |
 | `dialogue_replies` | String array of simple dialogue replies; shares storage with `presets`, so both cannot be supplied in the same update |
 | `dialogue_send_avatar` / `dialogue_send_name` | string; avatar/name used when the bridge sends a reply. The avatar may be `item:minecraft:apple` or `player:UUID`; empty values use anonymous identity without inferring a player |
 | `dialogue_allow_clear` | boolean; enables a clear button on the dialogue screen that clears both history and the channel value; interaction permissions still apply |
 | `display_output_syntax` | boolean; displays the evaluated result of the channel's output syntax. Enabling it disables screen interaction; the calculated result cannot be treated as an editable raw value |
-| `interaction_enabled` / `change_confirmation` | boolean; controls whether players can interact and whether value changes require confirmation; does not restrict CC value writes |
-| `integer_adjustment` / `sensitivity` | boolean / positive finite number; preferences for adjusting numbers on the screen |
+| `interaction_enabled` / `change_confirmation` | Interaction defaults to on and confirmation to off. Neither setting affects CC writes. |
+| `integer_adjustment` / `sensitivity` | Integer adjustment defaults to on. Sensitivity must be a positive finite number. |
 | `charset` | Nonempty string, up to 32 characters; character set for screen text adjustment |
-| `minimum` / `maximum` | Finite lower/upper bounds. Bar charts and gauges require the minimum to be less than the maximum; a legacy unbounded range is automatically set to 0–15 when entering a chart mode |
+| `minimum` / `maximum` | Use finite bounds. Bars and gauges require a minimum below the maximum. |
 | `bar_horizontal` | boolean; horizontal bar chart |
-| `chart_components` | Contiguous array of up to 8 `{name,minimum,maximum}` entries; used by bar charts, gauges, and array switches. Names are limited to 16 characters. Omitted bounds use the effective channel range; switches use 0–1 for legacy unbounded ranges |
+| `chart_components` | A contiguous array of `{name,minimum,maximum}` entries. Bars, gauges and trends accept up to 9 entries, switches up to 8. Names may contain up to 16 characters. Omitted bounds use the channel range. |
 | `presets` | String array of up to 32 entries; used for default-mode options, logistics supply groups, or simple dialogue replies. Each entry is limited to 1024 code points, with a total limit of 8192 code points |
 | `control_color` / `background_color` / `other_color` | Integer RGB, such as `0x88CC66`; `-1` restores the default. Controls widgets, the screen background, and foreground elements such as text, numbers, and gauge needles, respectively |
 | `control_palette` / `background_palette` | Built-in palette number 0–3; an RGB color takes precedence when set |
@@ -1221,7 +1245,7 @@ The map configuration GUI offers "Dynamic mode" to rotate the map with the Sable
 
 Activation conditions reference channels on this bridge, for example `${温度} ≥ 30 & ${开关} = true` or `${number($.温度)} > 25 || ${模式} = "手动"`. Self-references read the raw value; references to other channels read their effective output. Single-element arrays can be compared directly; arrays with multiple elements require selection or aggregation. Supported operators are `=` / `==`, `!=`, `<`, `>`, `>=` / `≥`, `<=` / `≤`, `!`, `&` / `&&`, `||`, and parentheses, with precedence in this order: parentheses, NOT, comparison, AND, OR. A true condition activates continuously; an empty output-strength setting defaults to 15. If a strength expression is set, its result determines the output. False conditions, missing values, or errors release the condition source without affecting other sources. An empty condition disables it. Checks run within budget only when referenced data changes. The GUI, `.bridge` files, and `set_display` share this configuration; a syntax error rejects the entire save.
 
-In output syntax, `add(a,b,...)` accepts two or more arguments, up to 8 by default; `sub`, `mul`, and `div` remain binary. Single-value channels and one-item JSON arrays need no `[0]` in scalar functions: `${add($.Fuel1,$.Fuel2,$.Fuel3)}`, `${number($.Stock)}` and `${text($)}`. Existing indices remain valid. Scalar contexts unwrap only one array level, covering number/text/boolean conversion, text operations, arithmetic, comparisons, logic, `if` conditions and `switch` selectors. They do not select from larger, empty or nested arrays, or objects. Direct path output, `default/exists/type/json` and `size/sum/avg/min/max/join` retain collection structure. Multicomponent REAL and larger JSON arrays need selection or aggregation. Numeric text still requires `number()` to extract its first numeric fragment, ignoring surrounding text and grouping commas. For example, `1,234,211 su` produces `1234211`; when text contains multiple numbers, only the first is extracted.
+In output syntax, `add(a,b,...)` accepts two or more arguments, up to 8 by default; `sub`, `mul`, and `div` remain binary. Single-value channels and one-item JSON arrays need no `[0]` in scalar functions: `${add($.Fuel1,$.Fuel2,$.Fuel3)}`, `${number($.Stock)}` and `${text($)}`. Scalar contexts unwrap only one array level, covering number/text/boolean conversion, text operations, arithmetic, comparisons, logic, `if` conditions and `switch` selectors. They do not select from larger, empty or nested arrays, or objects. Direct path output, `default/exists/type/json` and `size/sum/avg/min/max/join` retain collection structure. Multicomponent REAL and larger JSON arrays need selection or aggregation. Numeric text still requires `number()` to extract its first numeric fragment, ignoring surrounding text and grouping commas. For example, `1,234,211 su` produces `1234211`; when text contains multiple numbers, only the first is extracted.
 
 Comparisons and logic also work inside output `${...}` expressions and `if` arguments: `=`/`==`, `!=`, `<`, `>`, `<=`/`≤`, `>=`/`≥`, `!`, `&`/`&&`, `||` and parentheses. Precedence: parentheses → `!` → comparison → AND → OR; `&&`/`||` short-circuit. Example: `${if(number($.Stock)>90 && $.Enabled,100,number($.Stock))}`. `number()` extracts `93` from `93%`; comparisons do not automatically convert text. Output rules compute values and do not replace activation conditions or trigger sources.
 
@@ -1242,7 +1266,7 @@ assert(afn.set_display("库存", {
 
 local group = textutils.serializeJSON({name="苹果配送", items={
   {item="minecraft:apple", count=8, address="餐厅"}
-}})
+}}, {unicode_strings=true})
 assert(afn.set_display("配送", {mode="logistics", presets={group}}).success)
 
 assert(afn.set_display("导航", {mode="map", map_source="xaero",
@@ -1251,7 +1275,7 @@ assert(afn.set_display("导航", {mode="map", map_source="xaero",
 
 The logistics screen sends after a player selects a supply group. For active CC dispatch, continue to write a valid statement with `set_value`, then activate it with `pulse`; configuring supply groups alone does not place an order. The stock view parses stock mailbox output and shows only item icons and quantities. The map wheel zooms around the focus, and the middle mouse button only pans. After right-clicking a point or an external ordinary/long signal updates it to different valid coordinates, the view automatically fits only if either point is outside the view; if both are visible, the view stays unchanged. While a map is displayed, horizontal device movement also triggers low-frequency checks: the view is retained if both points are visible and fits only when either point goes outside. No movement means no fitting; middle-button dragging and drafts awaiting confirmation take priority. Identical data and CC writes do not trigger automatic following. When confirmation is enabled, drafts retain the original view; whether to fit is checked only after successful confirmation. Wireless fitting during editing is deferred until the draft ends.
 
-`get_display_channel/set_display_channel/next_display_channel/previous_display_channel` retain the legacy selected-channel semantics and do not move regions on a tiled screen. `set_display_channels/set_channel_displayed` control display eligibility without automatically allocating rectangles. New programs should configure `placements` explicitly.
+Use `get_display_channel`, `set_display_channel`, `next_display_channel` and `previous_display_channel` to read or change the selection. `set_display_channels` and `set_channel_displayed` control which channels can be displayed. `placements` gives the region positions.
 
 
 ### Dialogue screen example
@@ -1272,7 +1296,7 @@ assert(afn.set_display("消息", {
 local message = textutils.serializeJSON({
   avatar="item:minecraft:apple", name="仓库",
   messages={"到货：", {["minecraft:apple"]=8}, "请查收"}
-})
+}, {unicode_strings=true})
 assert(afn.set_value("消息", message).success)
 assert(afn.pulse("消息").success)
 ```
@@ -1291,7 +1315,7 @@ Connected computers can listen for these events.
 | `afn_channel_stopped` | `{channel,type,active=false,strength=0}` |
 | `afn_channel_changed` | Strength changes while active |
 | `afn_channel_value_changed` | Adds `revision,value_present,value_kind,channel_value` |
-| `afn_information_changed` | Legacy compatibility alias of the preceding event |
+| `afn_information_changed` | Alias of `afn_channel_value_changed` |
 | `afn_display_changed` | `{channel}`; an empty string means no selection |
 | `afn_channel_timeout` | A channel or temporary transmission expires; temporary payloads include `operation,handle,active=false` |
 | `afn_channel_rejected` | The current computer's action is rejected; includes `operation,error` and optional `channel` |
@@ -1301,7 +1325,6 @@ Lua module constants:
 ```lua
 local afn = require("afn")
 print(afn.CHANNEL_VALUE_CHANGED)       -- afn_channel_value_changed
-print(afn.LEGACY_INFORMATION_CHANGED) -- afn_information_changed
 
 while true do
   local _, event = os.pullEvent(afn.CHANNEL_VALUE_CHANGED)
@@ -1313,7 +1336,7 @@ Events are bounded, deduplicated state notifications rather than an unlimited me
 
 ## Raw `afn_bridge` peripheral methods
 
-`require("afn")` is a convenience wrapper around the raw peripheral. The channel enable/disable API has been removed. Current raw dynamic method indices are 0–42; screen methods are appended at the end, leaving the names and parameters at indices 0–38 unchanged. The `p` used below is:
+The `afn` module wraps the bridge peripheral. To call its methods directly, first get the peripheral `p`.
 
 ```lua
 local p = peripheral.find("afn_bridge")
@@ -1329,7 +1352,7 @@ Where "failure" in the table says `nil/false`, it means a normal failure result.
 | 2 | `listDisplayChannels()` | Name array | `p.listDisplayChannels()` |
 | 3 | `getChannel(channel)` | Snapshot or nil | `p.getChannel("door")`; unknown name→nil |
 | 4 | `getState(channel)` | Compact state or nil | `p.getState("door")`; unknown name→nil |
-| 5 | `getInformation(channel)` | Legacy value table or nil | Value exists→table; absent/unknown→nil |
+| 5 | `getInformation(channel)` | Information table or nil | Value exists→table; absent/unknown→nil |
 | 6 | `getLastError(channel)` | string or nil | No wireless error→nil |
 | 7 | `getDisplayChannel()` | Name or nil | Selected entry→string; empty list→nil |
 | 8 | `setDisplayChannel(channel)` | boolean | Displayable→true; hidden/unknown→false |
@@ -1346,10 +1369,10 @@ Where "failure" in the table says `nil/false`, it means a normal failure result.
 | 19 | `createChannel(definition)` | Configuration result | Valid v2 table→success; invalid definition→failure table |
 | 20 | `updateChannel(channel,changes)` | Configuration result | Atomic update→success; unknown→failure table |
 | 21 | `removeChannel(channel)` | Configuration result | Deletion→`channel=nil`; unknown→failure table |
-| 22 | `setChannelType(channel,type[,replacement])` | Configuration result | Legacy compatibility intent; missing required replacement→failure |
-| 23 | `setInformationSubtype(channel,subtype[,replacement])` | Configuration result | Legacy compatibility conversion; read-only tag→failure |
+| 22 | `setChannelType(channel,type[,replacement])` | Configuration result | Fails if a required replacement is missing |
+| 23 | `setInformationSubtype(channel,subtype[,replacement])` | Configuration result | Read-only types cannot be converted |
 | 24 | `setSynaxisReceive(channel,enabled[,format[,x,y]])` | Configuration result | Valid value input port→success; invalid coordinates→failure |
-| 25 | `setSynaxisPublish(channel,enabled[,format[,x,y]])` | Configuration result | Valid value output port→success; legacy Pose/Twist→failure |
+| 25 | `setSynaxisPublish(channel,enabled[,format[,x,y]])` | Configuration result | Pose and Twist are unsupported |
 | 26 | `bindRedstone(channel,side,strength)` | Configuration result | `"all","all"`→success; invalid direction raises an error or returns failure |
 | 27 | `unbindRedstone(channel,side)` | Configuration result | Valid selector→success; invalid direction→failure |
 | 28 | `transmit(frequency[,strength[,attach_auth]])` | Temporary result | Success includes handle; invalid frequency→failure table |
@@ -1370,16 +1393,6 @@ Where "failure" in the table says `nil/false`, it means a normal failure result.
 
 Raw methods do not have the wrapper's final `bridge_name` argument, because `p` already represents a specific peripheral.
 
-## Compatibility migration
-
-- Raw indices are 0–42. New screen methods are appended after the existing 0–38, preserving compatibility with function names and parameters in older scripts.
-- `createChannel/updateChannel` use `receive_enabled` to switch between "send only" and "allow sending and receiving"; there is no separate enabled state.
-- `afn.information/set_information` remain available and now map to unified optional values; `value/set_value/clear_value` are recommended.
-- `set_channel_type/set_information_subtype` remain available but are deprecated. They express only legacy intent and cannot restore the mutually exclusive storage model.
-- Snapshots retain `type/subtype/value/attach_auth/revision`, but new programs should read `schema_version=2` and the independent v2 fields.
-- `afn_information_changed` is sent alongside the new `afn_channel_value_changed`, allowing existing listeners to keep working.
-- Saved legacy semantics in which a Synaxis value port also activates the channel are retained until a player or CC explicitly uses the new activation-port settings. Explicitly enabling or disabling activation both complete this migration.
-
 ## Common error codes
 
 | Error code | Meaning |
@@ -1388,7 +1401,7 @@ Raw methods do not have the wrapper's final `bridge_name` argument, because `p` 
 | `revision_conflict` | The value has changed; read it again before recalculating |
 | `information_write_conflict` | A higher-priority source has already written in the same tick |
 | `invalid_information_value` | Invalid type, length, finite-number requirement, or array structure |
-| `information_subtype_read_only` | Legacy coordinate/player values cannot be modified |
+| `information_subtype_read_only` | The channel value type is read-only |
 | `invalid_frequency` | Invalid primary frequency expression |
 | `invalid_secondary` | Invalid secondary mode or manual frequency |
 | `invalid_synaxis_position` | x/y are not paired or are outside 0–112 |
@@ -1402,7 +1415,7 @@ Raw methods do not have the wrapper's final `bridge_name` argument, because `p` 
 | `wireless_unavailable` | The Create wireless runtime is currently unavailable |
 | `invalid_screen_configuration` | Invalid screen field, type, numeric range, or array structure |
 | `invalid_screen_layout` | Duplicate, overlapping, out-of-bounds, or incorrectly sized rectangles |
-| `screen_layout_requires_adaptive_bridge` | Legacy bridges do not support tiled rectangular layouts |
+| `screen_layout_requires_adaptive_bridge` | This device does not support rectangular regions |
 
 ## Frequency expression quick reference
 

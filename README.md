@@ -33,11 +33,13 @@ Dots separate levels. One board stores its main address and up to five aliases, 
 | `[A-C]` | One character from a set / range | `factory.line_[A-C]` |
 | `!` | Exclude current-level entries | `factory.*.!private!test` |
 
-**Senders use selectors; receivers use literal addresses.** Cross-level reception allows a shorter sender address to cover a deeper receiver address. Pairs containing AFN boards match independently of slot order, while both slots still have to match. Plain Create item pairs keep their original order.
+**Senders use selectors; receivers use literal addresses.** A sender named `depot` targets only `depot`. Use `depot.**` to include addresses such as `depot.room.gate`. Pairs containing AFN boards match independently of slot order, while both slots still have to match. Plain Create item pairs keep their original order.
 
 Authentication Boards add an Owner, shared read / write access, a hidden authentication frequency and an installation lock. Matching the public frequency does not bypass authentication. Regular boards have no Owner restriction; interfaces and goggles reveal only information the player may read.
 
 Long signals are off by default. Enable them at both ends with valid Authentication Boards for unlimited distance **within one dimension** and on-demand wake-up of unloaded endpoints. Quota counts devices per Owner: the default is 15 devices, and several channels for the same Owner on one device share one unit. Server settings may change the limits. Bridges use actual boards in channel slots rather than a separate board on the Bridge body.
+
+While a train is stopped at a station, hold a positive long signal on the current schedule step or a registered onboard receiver to keep the carriages and transfer interfaces loaded. Switch it off once transfer finishes. [Loading and unloading a stopped train](./index.en.html#train-long-signal)
 
 ## Mailboxes and channels
 
@@ -47,12 +49,12 @@ Frequencies pair senders with receivers. A channel holds text, a boolean, a numb
 
 ### Mailboxes
 
-Mailboxes transmit both strength and content using the same frequency rules. Choose Receive, Transmit or Transceive mode; Transceive does not directly retransmit incoming signals. Sneak-right-click to configure the mode and content. Directional Mailboxes receive according to incidence angle; Modulating Mailboxes change received strength with sender distance.
+Mailboxes transmit both strength and content using the same frequency rules. Choose Receive, Transmit or Transceive mode; Transceive does not directly retransmit incoming signals. Right-click to configure the mode and content. Directional Mailboxes receive according to incidence angle; Modulating Mailboxes change received strength with sender distance.
 
 ### Send your first message
 
 1. Place two regular Mailboxes and install a board set to `workshop.notice` in each one's frequency slot. Keep the other frequency slot identical at both ends too.
-2. Sneak-right-click the sender, choose Transmit, enter `Warehouse online` and confirm. Set the other Mailbox to Receive.
+2. Right-click the sender, choose Transmit, enter `Warehouse online` and confirm. Set the other Mailbox to Receive.
 3. Power the sender with redstone. The receiver receives both strength and content; open its configuration to see `Warehouse online`.
 4. Edit the content and activate again to send another message. Enable Activate on Edit if submitting an edit should send it immediately.
 
@@ -125,9 +127,9 @@ Sneak-right-click with a Wrench to remove AFN blocks.
 | Device | Purpose |
 | --- | --- |
 | Frequency / Authentication Boards | Addresses, aliases, matching and permissions |
-| Mailbox, Directional / Modulating Mailboxes | Carry values, read attached devices or write data / settings |
+| Mailbox, Directional / Modulating Mailboxes | The standard mailbox reads and writes device data. Directional and modulating receivers support manual or automatic output only. |
 | Logistics Mailbox | Request item lists from a bound Create logistics network |
-| Stock Mailbox | Read selected network items or a container with optional exclusions and output per-type counts or a total |
+| Stock Mailbox | Count items on the list or matching any attribute row. All attributes in a row must match. Networks support the item list only. |
 | Bridge | Expandable screen with channels, redstone, Synaxis and CC:T interfaces |
 | Hidden Channel Configurator | Add receivers to non-AFN faces; weakly activate their host and write to devices |
 | Dynamic Filter | Replace installed filter rules or replenish passage quotas remotely |
@@ -217,16 +219,20 @@ Megaphones still expose their stream address, name, range and broadcast state. A
 
 | Device | Use |
 | --- | --- |
-| Stock Mailbox | Find items by name or ID. A network reports selected types only. Attached containers also allow all items with exclusions. |
+| Stock Mailbox | Pick items or attributes. Click a term to invert it. Preview shorthand or JSON in the bottom bar before applying it. |
 | Logistics Receiving Mailbox | Tune to a Create network and configure the AFN frequencies. Activate with an item list to place an order. |
 
 For 65 iron and 3 copper ingots, array output is `65,3` in Items mode and `2,1` in Stacks mode. Total sends `68`, or `65` with copper excluded. Reference this reading with `$` in conditions and output syntax.
+
+Send `iron_ingot,copper_ingot` to the trigger frequency to read both items once. Send `iron_ingot|save` to save a selection and query it now. Read the reply on the separate outer-slot frequency. [Short options and JSON fields](index.en.html#stock-query)
+
+Use [JSON attribute filters](index.en.html#stock-attributes) to count only matching items, such as damaged tools. Large requests run across multiple ticks and return a complete result.
 
 ## Device guides
 
 ### Bridge
 
-Place bridges facing the same way in a solid rectangle. Sneak-right-click to configure and right-click to interact. Each channel can occupy a separate rectangular region larger than 4 × 4. Old CRT and large bridges remain for save migration.
+Place bridges facing the same way in a solid rectangle. Sneak-right-click to configure and right-click to interact. Each channel can occupy a separate rectangular region larger than 4 × 4.
 
 | Mode | Presentation |
 | --- | --- |
@@ -239,7 +245,7 @@ Place bridges facing the same way in a solid rectangle. Sneak-right-click to con
 | Stock | Item icons and counts from Stock JSON / Map |
 | Dialogue | Pager messages, latest-only / scrollable history and simple replies |
 
-Configure titles, standby labels, interaction, confirmation, controls, background and other foreground colors separately. “Display Output Syntax” presents derived output and disables screen editing. `.bridge` imports / exports carry configuration and data; screen placements are excluded from import.
+Configure titles, standby labels, interaction, confirmation, controls, background and other foreground colors separately. “Display Output Syntax” presents derived output and disables screen editing. `.bridge` files include settings, data and screen regions. Import skips invalid or overlapping regions.
 
 Map scroll zooms around the focused point, middle-drag pans, and recenter restores a useful view. Pending edits retain the view until confirmation. Submitted / external coordinates and device motion trigger a fit only when either point leaves the canvas. GUI entity options control whether screen buttons exist; nearby clicks snap to enabled targets.
 
@@ -265,7 +271,7 @@ A named point may use `{"name":"Warehouse","position":[0,64,0]}` or separate `x`
 
 Lines need two or more vertices; areas need three or more, connected in the given order. `polygons` aliases `areas`; both `lines` and `areas` accept multiple shapes. When lines or areas exist, the device-to-target connection setting is ignored while defined geometry still renders. Lower-right coordinates and distance use the first point and the device itself.
 
-Clicking still replaces channel data with **one coordinate**, rather than appending to the original geometry. Nearby clicks snap to displayed points, including line and area vertices. The in-game Bridge help tab covers every interaction mode, common settings and copyable examples.
+Clicking still replaces channel data with **one coordinate**, rather than appending to the original geometry. Nearby clicks snap to displayed points, including line and area vertices.
 
 ### Dashpanels modules
 
@@ -332,7 +338,7 @@ Hidden faces **weakly activate their host without powering adjacent blocks**. Co
 
 ### Channel Pager
 
-Pagers work in inventory, on lecterns and on Placards. Frequency, name, avatar, ringtone, maximum loops and phrases are per-channel settings. Unread channels get a red dot; incoming messages blink the lamp and ring until acknowledged. Own messages align right and do not light the unread item screen. Right-click the sender avatar to choose a player head or find item icons by name, ID or tag.
+Pagers work in inventory, on lecterns and on Placards. Frequency, name, avatar, ringtone, maximum loops and phrases are per-channel settings. Unread channels get a red dot; incoming messages blink the lamp and ring until acknowledged. Own messages align right and do not light the unread item screen. Right-click your own avatar in chat or channel settings to choose a player head or find item icons by name, ID or tag.
 
 Left-click while holding a Pager to enter quick input; Enter or a second left-click sends a mapped phrase. Mappings are unique within one channel but may be shared across channels. Numeric-only mappings leave movement keys available.
 
@@ -350,11 +356,11 @@ Pagers and Bridge Dialogue share the format below and also accept plain text:
 
 ### Schematic frequency editor
 
-Insert a blank Photomancy manuscript, select a local blueprint from `Sable-Schematics/` in the middle column, and choose **Load manuscript**. Saving binds the manuscript to a new copy. Canceling or removing it discards the draft. Filled blueprints open directly in the editor.
+Choose **Select blueprint** at the top left to browse `schematics/` and `Sable-Schematics/`. Search by folder or file name. Double-click a file or press Enter to open it. The editor saves a copy in the same folder by default. Enter a name at the bottom or enable **Replace** to overwrite the original.
 
-The Blueprint Frequency Editor reads serialized frequencies in Create / Sable blueprints, including hidden faces, nested item contents and native frequency groups. Search and collapse groups, replace items or Space-edit boards. An existing group's empty second slot accepts any frequency item; wholly empty groups are omitted. Authorization binds boards and assigns shared access from a player list. Edit changes dot-separated prefixes / suffixes and globally replaces frequency / alias text.
+The Blueprint Frequency Editor reads serialized frequencies in Create / Sable blueprints, including hidden faces, nested item contents and native frequency groups. Search and collapse groups, replace items or Space-edit boards. An empty slot in an existing group accepts any frequency item; wholly empty groups are omitted. Authorization binds boards and assigns shared access from a player list. Edit changes dot-separated prefixes / suffixes and globally replaces frequency / alias text.
 
-Saving creates a derived blueprint with a short `_afn_` suffix; Create copies live under the schematic directory's `afn` subdirectory. Verified blueprints bind to the actual printer when identified by the server and preserve ACL; unverified copies clear old identities. Other players may build them. Inventories and tickets are not cloned; long-signal quotas are checked again.
+Verified blueprints bind to the actual printer when identified by the server and preserve ACL; unverified copies clear old identities. Other players may build them. Inventories and tickets are not cloned; long-signal quotas are checked again.
 
 ## Tickets and trade
 
@@ -386,7 +392,9 @@ assert(afn.set_value("Notice", "Train approaching").success)
 assert(afn.pulse("Notice", 15, 20).success)
 ```
 
-Connected computers can read and write channel values, activate channels, subscribe to events and configure displays. Lua cannot change, replace or remove auth boards. The old `auth` secondary frequency and temporary auth arguments remain for compatibility.
+Encode maps and mixed arrays with `textutils.serializeJSON(data, {unicode_strings=true})`, then decode the result with `textutils.unserializeJSON(v.value)`. [Map marker example](./FUNCTIONS.en.md#cc-json)
+
+Connected computers can read and write channel values, activate channels, subscribe to events and configure displays. Lua cannot change, replace or remove auth boards.
 
 Synaxis supplies activation input, value input and value output with the applicable Real, Boolean, Vec3 and Quaternion formats; cable ends must agree. Redstone bindings use screen-relative front / back / left / right / up / down, with exact or all strengths.
 
