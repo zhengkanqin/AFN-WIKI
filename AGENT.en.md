@@ -139,6 +139,15 @@ tag:minecraft:logs                                  Tag rule
 {Apple:2, minecraft:bread:1, #minecraft:logs:5}       Quota rules
 ```
 
+**Books and clipboards**  Hold a Book and Quill, a written book or a Create clipboard in your main hand. Aim at a standard mailbox and middle-click to replace the channel value. The item stays intact. Existing activation rules apply. Left-click still pastes settings and right-click copies them.
+
+- Book  Pages are joined with line breaks. Blank pages are preserved. `First stop\nSecond stop`
+- Tasks  Entry order and check marks are preserved. `{"tasks":[{"text":"Load train","checked":false}]}`
+- Address  An unchecked `#North` becomes `North`. Pick one address or all unique addresses. A mixed list also offers all tasks. `{"addresses":["North","South"]}`
+- Schematicannon  Both book and clipboard checklists include missing materials only. Set the default address on the logistics mailbox before activating the sender. `{"items":[{"item":"minecraft:stone","count":70}]}`
+
+Writing requires permission. Automatic reading, blank or oversized input, incomplete checklists, fully stocked builds and orders exceeding the request limits all leave the previous value intact.
+
 Automatic reading samples only checked entries: **one selection passes through unchanged; multiple selections produce JSON**. Selecting all is supported. Keys prefer field names, adding the source only on collisions; whitespace/punctuation becomes underscores. Numbers/booleans/standard JSON retain their types; other data becomes strings. Exceeding the content budget returns `{"error":"content_limit"}` rather than truncated JSON.
 
 ### Query stock over a channel
@@ -281,8 +290,13 @@ iron_ingot,brass_ingot|network|groups|map|names
 
 Attach a mailbox, enable automatic reading and choose fields. A Display Link can also feed the mailbox from another source.
 
+For handheld input, disable Auto Read and hold a book or clipboard in your main hand. Aim at a standard mailbox. When the crosshair turns into a pencil, middle-click to replace the channel value. Existing activation rules apply.
+
 | Target | Data |
 | --- | --- |
+| Vanilla, Book and Quill or written book (held) | Full text with line breaks between pages. Use a lectern for the current page. Schematicannon books list missing materials only. |
+| Create, Clipboard (held) | Tasks retain check marks. Pick one or all unchecked #addresses. Material lists only include missing items. Right-click copies settings and left-click pastes them. Placed clipboards cannot be read automatically. |
+| Lectern | Attach a standard mailbox to a lectern and enable automatic reading. Turning a page updates page_text and page. book_text joins pages with line breaks and keeps blank pages. page starts at 1. pages is the total number of pages. title and author are empty until the book is signed. Removing the book sets has_book to false, resets both page numbers to 0 and clears all text. Select one field for its value or several fields for a JSON object. `{"page_text":"A2","book_text":"A1\nA2","page":2,"pages":2,"title":"AFN","author":"Alex","has_book":true}` |
 | Create Nixie Tube; Speedometer; Stressometer | Current text; RPM; progress bar, percentage, current/total/remaining stress |
 | Packager | Last package address, items and local sequence. Successful unpacking or a packed item reaching the output increments the counter. Identical consecutive packages trigger separate change pulses. |
 | Nameplate (all colors) | Plate text |

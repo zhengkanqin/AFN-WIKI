@@ -5,7 +5,7 @@
 <meta name="description" content="AFN 2.1.0 使用手册。查询频率匹配、信箱读写、桥接器地图、存量与物流、票务交易、Lua 函数、服务器法币和接口。">
 <title>AFN Wiki · 高级频段网络使用手册</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/wiki.css?v=2.1.0-guide3">
-<script src="assets/device-catalog.js?v=2.1.0-guide3" defer></script><script src="assets/syntax-catalog.js?v=2.1.0-guide1" defer></script><script src="assets/wiki.js?v=2.1.0-guide3" defer></script>
+<script src="assets/device-catalog.js?v=2.1.0-guide5" defer></script><script src="assets/syntax-catalog.js?v=2.1.0-guide1" defer></script><script src="assets/wiki.js?v=2.1.0-guide3" defer></script>
 <script data-goatcounter="https://2335987512.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script defer src="assets/device-models.js?v=2.1.0-guide2"></script>
 <script defer src="assets/model-viewer.js?v=2.1.0-guide1"></script>
@@ -149,7 +149,7 @@
 <p><a href="#train-chunk-limits">服务器装卸区块额度</a></p>
 </section>
 
-<section class="chapter" id="mailboxes" data-title="信道 是什么 信箱 发信 收信 数据 激活 例子" aria-labelledby="mailboxes-title">
+<section class="chapter" id="mailboxes" data-title="信道 是什么 信箱 发信 收信 数据 激活 例子 中键 书与笔 成书 剪贴板 讲台 待办 材料清单 物流地址" aria-labelledby="mailboxes-title">
 <div class="section-heading"><span class="chapter-number" aria-hidden="true">04</span><div><span class="eyebrow">信箱与信道</span><h2 id="mailboxes-title">信箱收发</h2></div></div>
 <p>右击信箱，选择发信、收信或收发。收发模式不会把收到的信号原路发回。信道有两个读数，分别是内容和 0～15 的激活强度。填好内容后，激活发信箱才会发送。</p><div class="steps">
 <article class="step-card"><span aria-hidden="true" class="step-number">1</span><h3>发信箱 A</h3><p>频率填 <code>factory.notice</code>，信道值填「苹果已到货」。</p></article>
@@ -200,6 +200,16 @@
 <div class="signal-wire"><span></span><span></span><span></span><small>同频</small></div>
 <div class="mailbox-demo-station"><span class="demo-role">B · 收信箱</span><span class="device-art demo-radio"><img class="demo-radio-art" src="assets/device-mailbox.svg?v=2.1.0-guide1" alt="接收消息的信箱" width="160" height="120" loading="lazy"><svg class="demo-antenna-glow" viewBox="0 0 160 120" fill="none" aria-hidden="true"><g stroke="#a84640" stroke-width="1.7" stroke-linejoin="round"><path d="m41 20 4-3 7 3-4 3Z" fill="#ffb2a2"/><path d="M41 20v7l7 3v-7Z" fill="#f25e58"/><path d="m48 23 4-3v7l-4 3Z" fill="#ff8470"/></g></svg></span><code class="mailbox-frequency">factory.notice</code><div class="mailbox-message mailbox-inbox" aria-live="polite"><small>收到的信道值</small><b id="demo-message-value">尚未收到消息</b></div><div class="demo-control-space"><button type="button" class="mailbox-reset" id="demo-message-reset" disabled>重置演示</button></div></div>
 <p class="demo-status" id="demo-message-status" role="status">拨动拉杆，向 B 发送消息。</p></div><p>信道值可以是文本、布尔值、数字或数值数组。用<a href="#output-syntax">输出语法</a>提取字段，用<a href="#automation">激活条件</a>决定何时发信。文本默认限 1024 个字符，拥塞时大消息会排队，详见<a href="#information-commands">服务器配置</a>。</p><p>定向收信箱按信号来向筛选，调制收信箱按发送距离调节强度。查库存用<a href="#stock-mailbox">存量信箱</a>，下单用<a href="#logistics-mailbox">物流收信箱</a>。</p>
+<h3 id="mailbox-documents">书与剪贴板</h3>
+<p>主手拿书与笔、成书或 Create 剪贴板，对准普通信箱按 <kbd>中键</kbd>。原物品保持不变，信道值会被替换。发信仍按信箱原有的激活规则执行。剪贴板左右键仍用于粘贴和复制配置。</p>
+<div class="table-wrap"><table><thead><tr><th>物品</th><th>写入规则</th><th>信道值示例</th></tr></thead><tbody>
+<tr><td>书本</td><td>全文按页换行，保留空白页。</td><td><code>第一站<br>第二站</code></td></tr>
+<tr><td>待办清单</td><td>保留顺序与勾选状态。</td><td><code>{"tasks":[{"text":"装车","checked":false}]}</code></td></tr>
+<tr><td>物流地址</td><td>未勾选的 <code>#北站</code> 写入为 <code>北站</code>。多条可选一条或全部，重复地址只保留一次。混合清单可选择地址或完整待办。</td><td><code>{"addresses":["北站","南站"]}</code></td></tr>
+<tr><td>蓝图加农炮</td><td>材料书和材料剪贴板只写缺料。先在物流收信箱设置默认地址，再激活发信箱下单。</td><td><code>{"items":[{"item":"minecraft:stone","count":70}]}</code></td></tr>
+</tbody></table></div>
+<p>需要信箱写入权限。自动读取开启、内容为空或超过信道上限时，原值保留。清单不完整、材料已备齐或超出单次物流请求上限时也保留原值。</p>
+<p>想让翻页改变信道值？把信箱贴在<a href="#lectern-read">讲台</a>上，开启自动读取，选择「当前页正文」。</p>
 </section>
 
 <section class="chapter" id="output-syntax" data-title="信道输出语法 函数 数据 路径 JSON number add if switch strength game_time" aria-labelledby="output-syntax-title">
@@ -217,7 +227,8 @@
 
 <section class="chapter" id="data-io" data-title="自动读取 自动输出 机械配置 设备目录" aria-labelledby="data-io-title">
 <div class="section-heading"><span class="chapter-number" aria-hidden="true">07</span><div><span class="eyebrow">信箱与信道</span><h2 id="data-io-title">设备读写查询</h2></div></div>
-<p>把信箱贴在设备上，选「自动读取」采集数据，或选「自动输出」写入收到的值。两者互斥。读取时至少选一项，可全选。单选保留原值，多选输出 JSON。隐藏式信道终端也能自动输出。</p><div class="catalog-shell"><div class="catalog-toolbar"><div class="segmented" id="io-tabs" role="tablist" aria-label="读写方向"><button type="button" class="active" role="tab" aria-selected="true" data-io="read">自动读取</button><button type="button" role="tab" aria-selected="false" data-io="write">自动输出</button></div><label class="catalog-search"><svg class="icon"><use href="#i-search"/></svg><input id="device-search" type="search" placeholder="搜设备、功能或字段…" aria-label="搜索输入输出设备"></label></div><div class="filter-chips" id="device-groups" aria-label="按模组筛选"></div><div class="catalog-meta"><span id="device-count" role="status"></span></div><div id="device-catalog" class="device-catalog"></div><p class="empty-state" id="device-empty" hidden>没有找到这项能力。试试设备名称或字段关键词。</p><button class="button catalog-expand" id="catalog-expand">展开完整目录 ↓</button></div>
+<p>把信箱贴在设备上，选「自动读取」采集数据，或选「自动输出」写入收到的值。两者互斥。读取时至少选一项，可全选。单选保留原值，多选输出 JSON。隐藏式信道终端也能自动输出。</p>
+<p>要从手中写入，先关闭自动读取。主手拿着<a href="#book-read">书与笔、成书</a>或<a href="#clipboard-read">剪贴板</a>，对准普通信箱按<kbd>中键</kbd>。</p><div class="catalog-shell"><div class="catalog-toolbar"><div class="segmented" id="io-tabs" role="tablist" aria-label="读写方向"><button type="button" class="active" role="tab" aria-selected="true" data-io="read">自动读取</button><button type="button" role="tab" aria-selected="false" data-io="write">自动输出</button></div><label class="catalog-search"><svg class="icon"><use href="#i-search"/></svg><input id="device-search" type="search" placeholder="搜设备、功能或字段…" aria-label="搜索输入输出设备"></label></div><div class="filter-chips" id="device-groups" aria-label="按模组筛选"></div><div class="catalog-meta"><span id="device-count" role="status"></span></div><div id="device-catalog" class="device-catalog"></div><p class="empty-state" id="device-empty" hidden>没有找到这项能力。试试设备名称或字段关键词。</p><button class="button catalog-expand" id="catalog-expand">展开完整目录 ↓</button></div>
 <details class="fold" id="dynamic-filter"><summary><span>动态过滤器如何复制规则？</span><span class="fold-sign" aria-hidden="true">+</span></summary><div class="fold-content">
 <p>左侧列出已选属性和参照物品的属性。点击单个属性复制完整 JSON。「复制已选」还会保留匹配模式和反向条件。</p>
 </div></details>

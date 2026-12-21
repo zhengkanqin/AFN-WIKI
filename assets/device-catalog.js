@@ -1983,6 +1983,92 @@ window.AFN_DEVICE_CATALOG = {
           "code": "{\"open\":true,\"ready\":true,\"item\":\"minecraft:sea_lantern\",\"goal\":64,\"received\":16,\"remaining\":48,\"unit_price\":1.25,\"currency\":\"港湾币\"}"
         }
       ]
+    },
+    {
+      "name": "讲台",
+      "group": "原版",
+      "anchor": "lectern-read",
+      "description": "当前页、全部正文、页码、总页数、书名、作者、是否有书",
+      "example": "{\"page_text\":\"A2\",\"book_text\":\"A1\\nA2\",\"page\":2,\"pages\":2,\"title\":\"AFN\",\"author\":\"Alex\",\"has_book\":true}",
+      "sections": [
+        {
+          "heading": "讲台上的书",
+          "paragraphs": [
+            "把普通信箱贴在讲台上，开启自动读取。翻页时 page_text 和 page 随讲台切换。book_text 用换行连接各页，保留空白页。",
+            "page 从 1 开始，pages 是总页数。title 和 author 读取签名后的书名和作者。书与笔没有这两项，返回空文本。",
+            "取走书后，has_book 为 false，页码和总页数为 0，文字字段清空。单选得到原值，多选只组合所选字段。"
+          ],
+          "code": "{\"page_text\":\"A2\",\"book_text\":\"A1\\nA2\",\"page\":2,\"pages\":2,\"title\":\"AFN\",\"author\":\"Alex\",\"has_book\":true}"
+        },
+        {
+          "heading": "取出当前页正文",
+          "code": "${$.page_text}"
+        }
+      ]
+    },
+    {
+      "name": "书与笔、成书（手持）",
+      "group": "原版",
+      "anchor": "book-read",
+      "description": "保存书稿后，主手拿着书与笔或成书，对准普通信箱。准星变成铅笔时按中键，整本正文会一次写入信道值。",
+      "example": "{\"items\":[{\"item\":\"minecraft:iron_ingot\",\"count\":16}]}",
+      "sections": [
+        {
+          "heading": "手持写入",
+          "paragraphs": [
+            "先关闭自动读取。写入需要信箱写入权限，会替换原信道值，发信仍按原激活规则执行。空白或超长内容不会覆盖原值。"
+          ]
+        },
+        {
+          "heading": "整本书与当前页",
+          "paragraphs": [
+            "正文按页换行，保留空白页。只想读取当前页或让信道跟随翻页时，把书放到讲台上，给讲台附上信箱，开启自动读取并勾选「当前页正文」。"
+          ]
+        },
+        {
+          "heading": "蓝图加农炮材料清单",
+          "paragraphs": [
+            "蓝图加农炮生成的材料清单只写入缺少的物品和数量。用物流收信箱下单前，先在接收端设置默认地址。材料已备齐、清单不完整或超出单次订单上限时保留原值。"
+          ],
+          "code": "{\"items\":[{\"item\":\"minecraft:iron_ingot\",\"count\":16}]}"
+        }
+      ]
+    },
+    {
+      "name": "剪贴板（手持）",
+      "group": "机械动力",
+      "anchor": "clipboard-read",
+      "description": "主手拿着剪贴板，对准普通信箱。准星变成铅笔时按中键写入。右键仍复制配置，左键仍粘贴配置。放在世界中的剪贴板不支持自动读取。",
+      "example": "{\"tasks\":[{\"text\":\"装车\",\"checked\":false}]}",
+      "sections": [
+        {
+          "heading": "手持写入",
+          "paragraphs": [
+            "先关闭自动读取。写入需要信箱写入权限，会替换原信道值，发信仍按原激活规则执行。空白或超长内容不会覆盖原值。"
+          ]
+        },
+        {
+          "heading": "待办清单",
+          "paragraphs": [
+            "待办按原顺序写入。text 是条目文字，checked 为 true 表示已勾选。"
+          ],
+          "code": "{\"tasks\":[{\"text\":\"装车\",\"checked\":false}]}"
+        },
+        {
+          "heading": "物流地址",
+          "paragraphs": [
+            "未勾选的 #北站 会写成北站。多个地址去重后可选一条或全部。混有待办时，可选单个地址或整份待办。选择全部地址时得到下列格式。"
+          ],
+          "code": "{\"addresses\":[\"一号仓库\",\"车站\"]}"
+        },
+        {
+          "heading": "蓝图加农炮材料清单",
+          "paragraphs": [
+            "蓝图加农炮生成的材料清单只写入缺少的物品和数量。用物流收信箱下单前，先在接收端设置默认地址。材料已备齐、清单不完整或超出单次订单上限时保留原值。"
+          ],
+          "code": "{\"items\":[{\"item\":\"minecraft:iron_ingot\",\"count\":16}]}"
+        }
+      ]
     }
   ],
   "write": [

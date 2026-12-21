@@ -2001,6 +2001,92 @@ window.AFN_DEVICE_CATALOG = {
           "code": "{\"open\":true,\"ready\":true,\"item\":\"minecraft:sea_lantern\",\"goal\":64,\"received\":16,\"remaining\":48,\"unit_price\":1.25,\"currency\":\"Harbour Mark\"}"
         }
       ]
+    },
+    {
+      "name": "Lectern",
+      "group": "Vanilla",
+      "anchor": "lectern-read",
+      "description": "Current page, full text, page number, page count, title, author and book presence",
+      "example": "{\"page_text\":\"A2\",\"book_text\":\"A1\\nA2\",\"page\":2,\"pages\":2,\"title\":\"AFN\",\"author\":\"Alex\",\"has_book\":true}",
+      "sections": [
+        {
+          "heading": "Book on the lectern",
+          "paragraphs": [
+            "Attach a standard mailbox to a lectern and enable automatic reading. Turning a page updates page_text and page. book_text joins pages with line breaks and keeps blank pages.",
+            "page starts at 1. pages is the total number of pages. title and author are empty until the book is signed.",
+            "Removing the book sets has_book to false, resets both page numbers to 0 and clears all text. Select one field for its value or several fields for a JSON object."
+          ],
+          "code": "{\"page_text\":\"A2\",\"book_text\":\"A1\\nA2\",\"page\":2,\"pages\":2,\"title\":\"AFN\",\"author\":\"Alex\",\"has_book\":true}"
+        },
+        {
+          "heading": "Extract the current page from multiple fields",
+          "code": "${$.page_text}"
+        }
+      ]
+    },
+    {
+      "name": "Book and Quill, Written Book (held)",
+      "group": "Vanilla",
+      "anchor": "book-read",
+      "description": "Save your edits and hold the Book and Quill or written book in your main hand. Aim at a standard mailbox. When the crosshair becomes a pencil, middle-click to write the entire book to the channel.",
+      "example": "{\"items\":[{\"item\":\"minecraft:iron_ingot\",\"count\":16}]}",
+      "sections": [
+        {
+          "heading": "Write from your hand",
+          "paragraphs": [
+            "Turn off Auto Read first. You need write permission. Writing replaces the channel value and uses the existing activation rules. Blank or oversized input leaves the value unchanged."
+          ]
+        },
+        {
+          "heading": "Full text or current page",
+          "paragraphs": [
+            "Pages are separated by line breaks, including blank pages. To follow page turns, place the book on a lectern, attach the mailbox, enable Auto Read and select Current page text."
+          ]
+        },
+        {
+          "heading": "Schematicannon checklist",
+          "paragraphs": [
+            "Schematicannon checklists include only missing items and quantities. Set a default address on the receiving logistics mailbox before ordering. Complete builds, incomplete lists and oversized orders leave the channel unchanged."
+          ],
+          "code": "{\"items\":[{\"item\":\"minecraft:iron_ingot\",\"count\":16}]}"
+        }
+      ]
+    },
+    {
+      "name": "Clipboard (held)",
+      "group": "Create",
+      "anchor": "clipboard-read",
+      "description": "Hold the clipboard in your main hand and aim at a standard mailbox. When the crosshair becomes a pencil, middle-click to write. Right-click still copies settings and left-click pastes them. Placed clipboards do not support Auto Read.",
+      "example": "{\"tasks\":[{\"text\":\"Load train\",\"checked\":false}]}",
+      "sections": [
+        {
+          "heading": "Write from your hand",
+          "paragraphs": [
+            "Turn off Auto Read first. You need write permission. Writing replaces the channel value and uses the existing activation rules. Blank or oversized input leaves the value unchanged."
+          ]
+        },
+        {
+          "heading": "Tasks",
+          "paragraphs": [
+            "Tasks keep their original order. Each entry contains its text and a checked flag. A value of true means the task is checked."
+          ],
+          "code": "{\"tasks\":[{\"text\":\"Load train\",\"checked\":false}]}"
+        },
+        {
+          "heading": "Logistics addresses",
+          "paragraphs": [
+            "An unchecked #North becomes North. Pick one address or all unique addresses. Mixed lists offer a single address or the full task list. Choosing all addresses gives the following format."
+          ],
+          "code": "{\"addresses\":[\"Warehouse 1\",\"Station\"]}"
+        },
+        {
+          "heading": "Schematicannon checklist",
+          "paragraphs": [
+            "Schematicannon checklists include only missing items and quantities. Set a default address on the receiving logistics mailbox before ordering. Complete builds, incomplete lists and oversized orders leave the channel unchanged."
+          ],
+          "code": "{\"items\":[{\"item\":\"minecraft:iron_ingot\",\"count\":16}]}"
+        }
+      ]
     }
   ],
   "write": [
