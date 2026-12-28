@@ -567,7 +567,80 @@
     searchEntries.push({kind, title, text, target, key, haystack: normalized(`${title} ${keywords} ${text}`), ...extras});
   }
 
-  // Use local headings as search targets. A collapsed example is indexed even before it is opened.
+  // Browsers treat each file:// document as an opaque origin. A local JSON link
+  // can open in the current tab instead of downloading. Keep the offline example self-contained.
+  const dispatchFile = $('#channel-data a[download]');
+  if (dispatchFile && location.protocol === 'file:') {
+    const flow = {
+      format: 'afn.flow/2', name: local('派车出队', 'Dispatch'), enabled: true, gate: 'always', control: '', interval: 1,
+      nodes: [
+        {id: 'n1', kind: 'watch', x: 0, y: 24, fold: false,
+          values: {from: local('派车', 'Dispatch'), mode: 'change'}, next: ['n2']},
+        {id: 'n2', kind: 'data_pop', x: 214, y: 0, fold: false,
+          values: {data: local('派车队列', 'Queue'), to: local('当前站点', 'Stop')}, next: [null, null]}
+      ]
+    };
+    dispatchFile.download = dispatchFile.getAttribute('href').split('/').pop();
+    dispatchFile.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(flow, null, 2) + '\n');
+  }
+
+  // The stack is in retrieval order, as in the module. Reading the head never consumes it.
+  const demo = $('.data-demo');
+  if (demo) {
+    const at = selector => $(selector, demo);
+    const input = at('input[type="text"]'), reject = at('[data-refuse]'), order = at('[data-order]');
+    let stack, last, lifo;
+    function paint(result = '', failed = false) {
+      order.textContent = lifo ? local('后进先出', 'LIFO') : local('先进先出', 'FIFO');
+      at('[data-queue-count]').textContent = stack.length + ' / 16';
+      const records = stack.map((value, i) => {
+        const row = document.createElement('li');
+        row.textContent = '[' + i + '] ' + value;
+        return row;
+      });
+      at('[data-stops]').replaceChildren(...records);
+      if (!stack.length) at('[data-stops]').textContent = local('队列为空', 'Empty queue');
+      at('[data-current]').textContent = last || '—';
+      at('[data-next]').textContent = stack[0] || local('无', 'None');
+      at('[data-branch]').textContent = result;
+      at('[data-branch]').classList.toggle('refused', failed);
+    }
+    function reset() {
+      stack = [local('东港', 'Harbor'), local('南站', 'South')];
+      last = '';
+      lifo = false;
+      input.value = local('北门', 'North');
+      reject.checked = false;
+      paint();
+    }
+    function push() {
+      const value = input.value.trim();
+      if (!value) return input.focus();
+      if (stack.length >= 16) return paint(local('入栈失败，队列已满', 'Push failed. Queue full.'), true);
+      if (lifo) stack.unshift(value);
+      else stack.push(value);
+      paint(local('入栈成功', 'Pushed'));
+    }
+    order.addEventListener('click', () => {
+      lifo = !lifo;
+      stack.reverse();
+      paint();
+    });
+    at('[data-push]').addEventListener('click', push);
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.isComposing) push();
+    });
+    at('[data-pop]').addEventListener('click', () => {
+      if (!stack.length) return paint(local('出栈失败，队列为空', 'Pop failed. Queue empty.'), true);
+      if (reject.checked) return paint(local('目标拒收，记录保留', 'Rejected. Record kept.'), true);
+      last = stack.shift();
+      paint(local('出栈成功', 'Delivered'));
+    });
+    at('[data-reset]').addEventListener('click', reset);
+    demo.hidden = false;
+    reset();
+  }
+
   $$('.chapter').forEach(chapter => {
     const name = chapter.id === 'welcome' && english ? 'Advanced Frequency Network' : $('h1,h2', chapter).textContent;
     const parts = [];
@@ -575,7 +648,7 @@
     parts.push(part);
     const selector = 'h3,h4,h5,h6,summary,p,li,tr,aside.note,pre,figcaption,.key-guide,.syntax-basics>div';
     for (const node of $$(selector, chapter)) {
-      if (node.closest('.device-catalog,.function-catalog,.mode-display,.toolbox-grid,.signal-demo,.mailbox-demo')) continue;
+      if (node.closest('.device-catalog,.function-catalog,.mode-display,.toolbox-grid,.signal-demo,.mailbox-demo,.data-demo')) continue;
       if (node.matches('.lua-part>summary, .lua-call>summary')) continue;
       if (node.matches('h3,h4,h5,h6,summary')) {
         const target = node.matches('summary') ? node.parentElement : node;

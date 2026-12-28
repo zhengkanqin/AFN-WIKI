@@ -255,22 +255,37 @@ window.AFN_DEVICE_CATALOG = {
       ]
     },
     {
-      "name": "工厂仪表（读取其连接的工厂面板）",
+      "name": "工厂仪表",
       "group": "机械动力",
-      "description": "物品存量、物品名称与请求状态",
-      "example": "12 · Iron Ingot",
+      "description": "一格可放四个仪表。信箱按连接的表位读写，不可贴在仪表上。",
+      "example": "{\"stock\":12,\"promised\":4,\"missing\":16}",
       "sections": [
         {
-          "heading": "读数说明",
+          "heading": "选择表位",
           "paragraphs": [
-            "物品存量：关联工厂面板的存量计数；物品名称：该面板的目标物品；请求状态：面板的请求 / 满足状态。按读取菜单选择需要的项目。"
+            "把信箱和工厂仪表装在同一平面，朝向一致，相距小于 16 格。先给仪表设好物品，再右击要操作的表位，点「添加新连接」，然后右击信箱。打开信箱，点顶部名称，按坐标和表位选择仪表。选「附着面」可切回背后的方块。",
+            "一个信箱最多连接 64 个表位，一次只操作选中的一个。",
+            "用普通信箱开启自动读取。单选返回原值，多选返回 JSON。读取仪表上次统计的库存，不会额外扫描物流网络。"
           ]
         },
         {
-          "heading": "示例",
-          "code": "12 · Iron Ingot"
+          "heading": "还缺多少",
+          "paragraphs": [
+            "目标为 32 个，已有 12 个，另有 4 个在途。勾选当前库存、在途数量和待补数量，可读出仍缺 16 个。"
+          ],
+          "code": "{\"stock\":12,\"promised\":4,\"missing\":16}"
+        },
+        {
+          "heading": "读取字段",
+          "paragraphs": [
+            "name 为物品名称，item 为物品 ID。count 和 unit 表示目标数与单位，target_items 换算成个。stock 为库存，promised 为在途量，missing 为扣除库存和在途量后的缺口。",
+            "satisfied 表示库存已满足，promised_satisfied 包含在途量。paused 表示请求已暂停，waiting 表示等待网络，unloaded 为未加载的链接数。",
+            "address 为地址，output 为预计产出，interval 为承诺有效期。input_slots 和 inputs 分别列出配料来源与用量。crafting 表示自动合成，restocker 表示补货模式。",
+            "断线后停止读写，重新连接后需再选一次。锁定网络只允许主人操作，信箱还需安装该主人的鉴权频段板。"
+          ]
         }
-      ]
+      ],
+      "anchor": "factory-gauge-read"
     },
     {
       "name": "座椅",
@@ -4666,6 +4681,50 @@ window.AFN_DEVICE_CATALOG = {
           "code": ""
         }
       ]
+    },
+    {
+      "name": "工厂仪表",
+      "group": "机械动力",
+      "description": "通过已连接的信箱修改指定表位。隐藏式信道终端不能代替这条连接。",
+      "example": "{\"item\":\"minecraft:iron_ingot\",\"count\":32,\"unit\":\"items\",\"address\":\"A\"}",
+      "fields": "count, unit, item, address, inputs, output, interval, clear_promises, paused",
+      "sections": [
+        {
+          "heading": "选择表位",
+          "paragraphs": [
+            "把信箱和工厂仪表装在同一平面，朝向一致，相距小于 16 格。先给仪表设好物品，再右击要操作的表位，点「添加新连接」，然后右击信箱。打开信箱，点顶部名称，按坐标和表位选择仪表。选「附着面」可切回背后的方块。",
+            "一个信箱最多连接 64 个表位，一次只操作选中的一个。",
+            "断线后停止读写，重新连接后需再选一次。锁定网络只允许主人操作，信箱还需安装该主人的鉴权频段板。"
+          ]
+        },
+        {
+          "heading": "目标库存与地址",
+          "paragraphs": [
+            "选择自动输出。单发数字改目标数量，保留当前单位。发 32个 或 2组 可同时指定单位。count 可填 0 至 100，0 只监测。",
+            "unit 用 items 或 stacks。item 接受物品 ID 或名称。address 最多 25 个字符，空字符串清空地址。只改发送的字段。",
+            "普通信箱、调制收信箱、定向收信箱都能输出。只有普通信箱支持读取。"
+          ],
+          "code": "{\"item\":\"minecraft:iron_ingot\",\"count\":32,\"unit\":\"items\",\"address\":\"A\"}"
+        },
+        {
+          "heading": "暂停与恢复",
+          "paragraphs": [
+            "发「暂停」或「恢复」，也可用 paused=true 或 paused=false。恢复只撤销这个信箱的暂停，其他红石输入仍有效。"
+          ],
+          "code": "{\"paused\":true}"
+        },
+        {
+          "heading": "配料和在途承诺",
+          "paragraphs": [
+            "inputs 按 input_slots 的顺序填齐已连配料的用量，按 X、Y、Z 和表位排序。每项与 output 均为 1 至 64。自动合成时保留配方，不能改配料、物品或产出。",
+            "同一格按左上、右上、左下、右下排列。下例适用于两条配料连接，分别用 2 个和 1 个，预计产出 4 个，承诺 5 分钟后到期。",
+            "interval 设为 -1 表示不过期，0 为 30 秒，1 至 30 表示分钟。clear_promises=true 会清除当前物品的在途承诺。普通仪表会影响同一网络中该物品的承诺，补货模式只清本表。可能重复补货，请与更换物品分开发送。",
+            "修改补货配置时，配料仪表也要已加载。若配料来自锁定的网络，同样需要该网络主人的授权。"
+          ],
+          "code": "{\"inputs\":[2,1],\"output\":4,\"interval\":5}"
+        }
+      ],
+      "anchor": "factory-gauge-write"
     }
   ]
 };

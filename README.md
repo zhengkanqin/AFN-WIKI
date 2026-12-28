@@ -2,9 +2,9 @@
 
 # AFN · Advanced Frequency Network
 
-**AFN 2.1.0 · Minecraft 1.21.1 · NeoForge · Create 6.0.0+**
+**AFN 2.2.0 · Minecraft 1.21.1 · NeoForge · Create 6.0.0+**
 
-[First circuit](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#quickstart) · [Device lookup](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#data-io) · [Stock and logistics](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#stock-mailbox) · [Bridge displays](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#bridge) · [Tickets](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#ticketing) · [Rail trading](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#trade) · [Server integration](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#server-api) · [Server commands](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#afn-commands)
+[First circuit](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#quickstart) · [Device lookup](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#data-io) · [Stock and logistics](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#stock-mailbox) · [Bridge displays](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#bridge) · [Data module](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#channel-data) · [Tickets](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#ticketing) · [Rail trading](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#trade) · [Server integration](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#server-api) · [Server commands](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#afn-commands)
 
 > Examples may have been tested on a demo build or an older version of AFN. Features and commands may differ in your version. [Official releases · CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-advanced-frequency-network)
 
@@ -140,7 +140,7 @@ Sneak-right-click with a Wrench to remove AFN blocks.
 
 ### Automatic Read
 
-Automatic Read copies data from the attached block into the Mailbox's content. Automatic Output writes current content to the attached device. They are mutually exclusive on one Mailbox. Check readings and modes in the GUI dropdown; you can select all, and at least one stays selected.
+Auto Read and Auto Output use the selected target. Choose one mode and select at least one reading for Auto Read.
 
 One selection keeps the original text; multiple selections produce JSON. Keys use field names where possible, such as `Total`, read with `${$.Total}`. Duplicate names gain a source prefix; spaces and punctuation become underscores. Numbers, booleans and valid JSON objects or arrays keep their types; other content becomes a string. Combined output exceeding 1024 characters or 4096 bytes becomes `{"error":"content_limit"}` instead of truncated JSON.
 
@@ -153,7 +153,8 @@ One selection keeps the original text; multiple selections produce JSON. Keys us
 | Smart Observer / Stockpile Switch | Matching item / fluid counts or lists; inventory fill level |
 | Nixie Tube; Belt / Depot | Displayed content; transported item names |
 | Cuckoo Clock; Train Station / Observer; Elevator Contact | Time; train details / names; current floor |
-| Factory Gauge; Seat | Connected panel stock / request state; passenger name |
+| [Factory Gauge](#factory-gauge) | Select a linked quadrant to read stock, requests and settings |
+| Seat | Passenger name |
 | Stock Ticker / Stock Link | The logistics network's AFN name |
 | Cannon Mount / Fixed Cannon Mount | Ordinary mount actual local yaw, pitch and assembly state; fixed mount integer angle settings within ±45 degrees |
 | Crafts & Additions Accumulator | Exact integer FE for stored energy, total/remaining capacity; percentage or progress bar |
@@ -164,12 +165,43 @@ One selection keeps the original text; multiple selections produce JSON. Keys us
 Flight mods add altitude, velocity, angle, sensor, navigation and gas readings. Availability depends on the block and installed mods; AFN WIKI and the in-game manual list the actual sources.
 All three Flight Control navigation readings can be selected together. Coordinates are empty without a valid target; follow, indefinite orbit and other states without a defined leg completion rate return no progress value.
 
+#### Factory Gauge
+
+A block can hold four gauges. Link a specific quadrant. A mailbox cannot be attached to the gauge itself. Mount both devices on the same plane, facing the same way and less than 16 blocks apart. Set the gauge item. Right-click the desired quadrant, choose Add new connection, then right-click the mailbox. Click the name at the top of the mailbox to select a position and quadrant or switch back to Attached block. Each mailbox can link to 64 quadrants and operates on one at a time.
+
+Standard mailboxes can read and write. Modulating and directional mailboxes can only write. Hidden terminals cannot use this link. One field returns a value, multiple fields return JSON.
+
+- name gives the localized item name and item gives its ID. count and unit store the target setting. target_items converts it to items. stock is on hand, promised is in transit and missing is the remaining shortage after both.
+- satisfied checks stock alone. promised_satisfied also counts deliveries in transit. paused reports the combined pause state. waiting indicates a network wait and unloaded counts unloaded links.
+- address, output and interval give the address, expected yield and promise expiry. input_slots lists sources in the same order as the quantities in inputs. crafting and restocker report crafting and restocking modes.
+
+For a target of 32, selecting stock, promised and missing can return `{"stock":12,"promised":4,"missing":16}`.
+
+Choose Auto Output. A number changes the target and keeps its unit. Send 32 items or 2 stacks to set both. count accepts 0 to 100. Zero only monitors stock. Use items or stacks for unit. item accepts an ID or item name. address takes up to 25 characters. An empty string clears the address. Omitted fields stay unchanged.
+
+```json
+{"item":"minecraft:iron_ingot","count":32,"unit":"items","address":"A"}
+```
+
+Send pause or resume, or use paused=true or paused=false. Resume releases only this mailbox's pause. Other redstone inputs still apply.
+
+Supply one inputs amount per existing ingredient in input_slots order, sorted by X, Y, Z and quadrant. Each amount and output accept 1 to 64. Active crafting recipes protect their item, ingredients and yield. Quadrants are ordered top left, top right, bottom left, bottom right. This example uses two existing inputs, consumes 2 and 1, expects 4 items and sets a 5-minute expiry.
+
+```json
+{"inputs":[2,1],"output":4,"interval":5}
+```
+
+Set interval to -1 for no expiry, 0 for 30 seconds or 1 to 30 for minutes. clear_promises=true clears promises for the current item across the network, or only on this gauge in restocker mode. This can cause duplicate orders. Send it separately from an item change.
+
+Transfers stop when the link breaks. After reconnecting, select the gauge again. For a locked network, the owner must install their authorization board and configure the mailbox. To change restocking settings, the ingredient gauges must be loaded. Their locked networks require the same owner authorization.
+
 ### Automatic Output
 
-Display targets receive text. Machine targets accept a plain primary value or JSON. Hidden terminals share these output adapters.
+Display targets receive text. Machine targets accept a plain primary value or JSON. Hidden terminals can write to their host block. They cannot link to Factory Gauges.
 
 | Target | Example payload | Result |
 | --- | --- | --- |
+| [Factory Gauge](#factory-gauge) | `2 stacks` | Set the linked quadrant’s stock target to two stacks |
 | Nixie Tube / Display Board | `Warehouse online` | Display text; boards also support segment widths, colors and cycling |
 | Rotation Speed Controller | `128` or `{"speed":128}` | Set target RPM |
 | Cannon Mount / Fixed Cannon Mount | `{"target":[100,64,200],"fire_count":1}` | Aim directly at integer world coordinates and fire, or set `yaw/pitch`. Ordinary mounts support decimals and full-circle headings, turn at each input speed (bottom for yaw, side for pitch), and reject the whole command if an axis that must turn has no effective RPM. Inactivity releases control and cancels pending shots. Fixed mounts retain integer ±45-degree settings. Neither compensates ballistics |
@@ -185,7 +217,7 @@ Display targets receive text. Machine targets accept a plain primary value or JS
 | Sequenced Gearshift | Program text or `steps` JSON | Replace its instructions |
 | Note Block, NetMusic Megaphone and addon devices | Their documented fields | Adjust sound / playback and machine settings |
 
-Arm fields `take_positions` / `deposit_positions` are **relative to the arm**; `_absolute` fields are world coordinates. Providing either list for one side replaces that side's targets; an omitted side stays unchanged. Busy arms apply position changes after becoming empty-handed. Item result filters accept IDs, paths and unambiguous localized names.
+Arm fields `take_positions` / `deposit_positions` are **relative to the arm**; `_absolute` fields are world coordinates. Providing either list for one side replaces that side's targets; an omitted side stays unchanged. Busy arms apply position changes after becoming empty-handed. Item result filters accept IDs, paths and item names resolved by AFN.
 
 #### Dynamic Filters
 

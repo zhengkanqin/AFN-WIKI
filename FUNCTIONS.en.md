@@ -1,6 +1,6 @@
 # AFN Bridge Lua Function Manual
 
-**Applies to AFN 2.1.0.** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [Chinese manual](./FUNCTIONS.md) · [English overview](./README.md)
+**Applies to AFN 2.2.0.** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [Chinese manual](./FUNCTIONS.md) · [English overview](./README.md)
 
 > Examples may have been tested on a demo build or an older version of AFN. Features and commands may differ in your version.
 

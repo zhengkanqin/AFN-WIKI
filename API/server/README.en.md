@@ -1,10 +1,18 @@
-# AFN 2.1.0 for servers
+# AFN 2.2.0 for servers
 
 [中文手册](README.md) · [Server overview](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#server-api) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-advanced-frequency-network) · [Example definitions](create_afn-issuance.json) · [Java examples](examples/ShopHooks.java) · [Development files](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API)
 
 > Examples may have been tested on a demo build or an older version of AFN. Features and commands may differ in your version.
 
 Use the same AFN runtime on the server and clients. The examples target Minecraft 1.21.1, Java 21, NeoForge 21.1.218 or newer in the 21.1 line and a matching Create 6 release. Commands require permission level 4. Wireless signals, channel controls and block outputs work without any currency definitions.
+
+For WebSocket messages, personal connections and local endpoint permissions, see [Channel Network Module](https://zhengkanqin.github.io/AFN-WIKI/index.en.html#channel-network).
+
+## AFN configuration files
+
+AFN now uses three TOML files. `create_afn-common.toml` contains instance-local settings such as WebSocket endpoint permissions, wireless liveness caching and diagnostic counters. `create_afn-server.toml` contains server rules for long signals, stock-mailbox budgets, structured rules, information flow and blueprint limits. `create_afn-client.toml` contains only the current client's interface and map preferences.
+
+The older `create_afn-network.toml`, `create_afn-diagnostics.toml` and `create_afn-blueprint-server.toml` are merged before the first config load. Explicit values already present in a new file win, including values deliberately set to a default. The old files are deleted only after the merged file is written and verified. If migration fails, the old files are retained. A world's `serverconfig/create_afn-server.toml` still takes priority over the global server file. A legacy blueprint override is merged only into that save's blueprint section.
 
 <a id="start"></a>
 ## Try a purchase

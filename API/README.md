@@ -1,4 +1,4 @@
-# AFN 2.1.0 开发包 / Development kits
+# AFN 2.2.0 开发包 / Development kits
 
 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-advanced-frequency-network) · [开发包校验值 / SDK checksums](SHA256SUMS.txt)
 

@@ -1,6 +1,6 @@
 # AFN technical reference
 
-**AFN 2.1.0 · Create: Advanced Frequency Network**
+**AFN 2.2.0 · Create: Advanced Frequency Network**
 
 > Examples may have been tested on a demo build or an older version of AFN. Features and commands may differ in your version.
 
@@ -288,7 +288,7 @@ iron_ingot,brass_ingot|network|groups|map|names
 
 ## 7. Automatic reading: what can be read
 
-Attach a mailbox, enable automatic reading and choose fields. A Display Link can also feed the mailbox from another source.
+Attach the mailbox to a device or link a specific Factory Gauge. Enable Auto Read and select the readings.
 
 For handheld input, disable Auto Read and hold a book or clipboard in your main hand. Aim at a standard mailbox. When the crosshair turns into a pencil, middle-click to replace the channel value. Existing activation rules apply.
 
@@ -304,7 +304,9 @@ For handheld input, disable Auto Read and hold a book or clipboard in your main 
 | Smart Observer; Threshold Switch | Matched item/fluid quantity or list, package address; container fill ratio |
 | Belt/Depot/Weighted Ejector; Andesite/Brass Tunnel | Current item name; cumulative count/throughput |
 | Cuckoo Clock; Train Station/Observer; Elevator Contact | Time; station/train state and name; current floor |
-| Boiler Fluid Tank; Factory Gauge; Seat | Boiler state; linked factory-panel items, stock and requests; passenger name |
+| Boiler Fluid Tank | Boiler state |
+| [Factory Gauge](#factory-gauge) | Select a linked quadrant to read stock, requests and settings |
+| Seat | Passenger name |
 | Stock Ticker / Stock Link | AFN name of the associated logistics network; unnamed placeholder text does not automatically merge networks |
 | Aeronautics altitude/speed/attitude/optical/laser sensors | Actual source modes such as altitude/air pressure, speed, attitude, detections/distance |
 | Portable Engine, Docking Connector, Wireless Redstone Typewriter, Helical Gear/Drive Rod | Their respective operating states and input/transmission readings |
@@ -327,12 +329,43 @@ Radar only samples selected fields, sharing 5-tick snapshots. `points_array` ret
 
 NetMusic progress is estimated from the server countdown, not exact audio time. Only checked entries are sampled/lyrics requested. Lyrics are cached asynchronously and available only for supported song sources. Missing lyrics are empty; oversized full lyrics return limit-exceeded text rather than incomplete truncated content.
 
+### Factory Gauge
+
+A block can hold four gauges. Link a specific quadrant. A mailbox cannot be attached to the gauge itself. Mount both devices on the same plane, facing the same way and less than 16 blocks apart. Set the gauge item. Right-click the desired quadrant, choose Add new connection, then right-click the mailbox. Click the name at the top of the mailbox to select a position and quadrant or switch back to Attached block. Each mailbox can link to 64 quadrants and operates on one at a time.
+
+Standard mailboxes can read and write. Modulating and directional mailboxes can only write. Hidden terminals cannot use this link. One field returns a value, multiple fields return JSON.
+
+- name gives the localized item name and item gives its ID. count and unit store the target setting. target_items converts it to items. stock is on hand, promised is in transit and missing is the remaining shortage after both.
+- satisfied checks stock alone. promised_satisfied also counts deliveries in transit. paused reports the combined pause state. waiting indicates a network wait and unloaded counts unloaded links.
+- address, output and interval give the address, expected yield and promise expiry. input_slots lists sources in the same order as the quantities in inputs. crafting and restocker report crafting and restocking modes.
+
+For a target of 32, selecting stock, promised and missing can return `{"stock":12,"promised":4,"missing":16}`.
+
+Choose Auto Output. A number changes the target and keeps its unit. Send 32 items or 2 stacks to set both. count accepts 0 to 100. Zero only monitors stock. Use items or stacks for unit. item accepts an ID or item name. address takes up to 25 characters. An empty string clears the address. Omitted fields stay unchanged.
+
+```json
+{"item":"minecraft:iron_ingot","count":32,"unit":"items","address":"A"}
+```
+
+Send pause or resume, or use paused=true or paused=false. Resume releases only this mailbox's pause. Other redstone inputs still apply.
+
+Supply one inputs amount per existing ingredient in input_slots order, sorted by X, Y, Z and quadrant. Each amount and output accept 1 to 64. Active crafting recipes protect their item, ingredients and yield. Quadrants are ordered top left, top right, bottom left, bottom right. This example uses two existing inputs, consumes 2 and 1, expects 4 items and sets a 5-minute expiry.
+
+```json
+{"inputs":[2,1],"output":4,"interval":5}
+```
+
+Set interval to -1 for no expiry, 0 for 30 seconds or 1 to 30 for minutes. clear_promises=true clears promises for the current item across the network, or only on this gauge in restocker mode. This can cause duplicate orders. Send it separately from an item change.
+
+Transfers stop when the link breaks. After reconnecting, select the gauge again. For a locked network, the owner must install their authorization board and configure the mailbox. To change restocking settings, the ingredient gauges must be loaded. Their locked networks require the same owner authorization.
+
 ## 8. Automatic output: what can be controlled
 
-Mailbox reception → output syntax → attached device; hidden terminals share these output adapters by default. Display targets read text; configuration targets accept common bare values/shorthand or complete/partial JSON, preserving fields not supplied. Items accept registry IDs, shorthand paths and **unique** localized names. Range, ingredients, inventory, assembly and the target machine's own rules still apply.
+A mailbox applies its output syntax and writes to the selected target. Hidden terminals can write to their host block. They cannot link to Factory Gauges. Display targets read text; configuration targets accept common bare values/shorthand or complete/partial JSON, preserving fields not supplied. Items accept registry IDs, shorthand paths and **unique** localized names. Range, ingredients, inventory, assembly and the target machine's own rules still apply.
 
 | Target | Fields / actions |
 | --- | --- |
+| [Factory Gauge](#factory-gauge) | Link a quadrant to set stock target, item, address, ingredients, yield, promise expiry or pause state |
 | Nixie Tube, Display Board; Sign, Lectern, Display Link | Text; Display Boards support multiline text, `[green]`/`[red]`/`[glow]`, and `{ [w=4,cycle=numeric] 03 \| [w=12,right]Copper Ingot }` for segment width/alignment/cycling; Chinese characters usually occupy two cells; normal operation is required |
 | Stock Ticker/Stock Link; Frogport/Postbox | `network` renames the logistics network (matching names merge networks, changing connections); `address` changes the package address |
 | Packager | `{Apple:4}` or `items/address/allow_partial`; insufficient stock rejects the entire order by default; partial fulfillment must be explicitly enabled |
@@ -396,6 +429,28 @@ Names, standby state, interaction, confirmation, background/control/other foregr
 
 On maps, wheel zooms, middle-drag pans and recenter fits the view. Draft views are not taken over before confirmation; after submission/external target/self movement, refitting occurs only when points leave the view. Entity settings control whether corresponding screen buttons appear; clicks near targets snap to them. Lines/areas disable the original self-to-target line; bottom-right information uses the first point and self.
 
+### Channel Data Module
+
+[Queue simulator and node examples](./index.en.html#channel-data)  |  [Dispatch flow](./assets/flows/dispatch.afnc.json)
+
+Attach the module to a bridge on any face except the display. A module owns its data. Compute modules on the same bridge can read and write it. Bridge expressions can only read it. Data entries do not occupy channel slots, have no strength and cannot hold a long signal. Use a real channel to communicate with other bridges, network modules, CC:T or Cimulink.
+
+| Type | Example | Data nodes |
+|---|---|---|
+| Variable | `${Stop}` | Set variable, Copy value, Increment, Compare and set |
+| Stack | `${Queue}` | Push, Pop |
+| List | `${Stops[1]}` | Append, Insert, Replace item, Remove item |
+| Set | `${Allowed}` | Add member, Contains, Remove member |
+| Dictionary | `${Fares.Harbor}` | Put key, Get key, Delete key |
+| Table | `${Schedule[0].Stop}` | Append row, Find row, Update row, Delete row |
+| History | `${Arrivals[0].value}` | Sample, Record, Read recent, Recent mean |
+
+- Stack index 0 is the next delivery. `${Queue}` reads all records. `${size($.Queue)}` counts them. Reading never consumes a record. Pop removes the first item only if its local destination accepts it. Empty stacks, self-transfers and rejected writes take the failure exit.
+- Fixed variables accept writes. Live formulas follow their dependencies. Snapshot captures the evaluated value. A number is available as `${Price[0]}`. Use `${mul($.Count[0], $.Price[0])}` to compute a total. Formula cycles are rejected, including cycles through a channel.
+- Write pushes onto a stack, appends to a list, adds a unique set member or records a history sample. Dictionary input requires `{"key":"Harbor","value":8}`. Append a complete object to a table. Update row can change a subset of fields. History entries have `tick` and `value`, newest first.
+- One module holds 16 entries, 128 total container records and 64 KiB of names, values and formula sources. One dictionary has up to 64 keys. A table has 1–8 columns. Use a path selector if the full container exceeds the server output budget.
+- Data and channels share a case-insensitive namespace. Resolve conflicting names before joining bridges. After a split, data follows its attachment. Existing references do not bind to a different object with the old name. The dropped module retains live contents. Schematic copies use configured defaults and new identities.
+
 ## 10. Shared map data structure
 
 Coordinates are world `x,y,z`. Supports a single point `0,64,0`, flat groups of three `0,64,0,32,64,16`, `[[0,64,0],[32,64,16]]`, `{"name":"Warehouse","position":[0,64,0]}`, or `x/y/z` fields. Complete mixed example:
@@ -418,7 +473,7 @@ Xaero / FTB Chunks reception: the AFN button on either world map opens two frequ
 
 Up to 16 channels share one device registration. Use the same AFN version on both sides.
 
-**Hidden terminal**: right-click a non-AFN block face with the configurator to create/edit; sneak-right-click removes it. Authorization restrictions still apply. Middle-click copies configuration, sneak-middle-click exits; new faces inherit the frequency. Holding the configurator reveals configured/preview faces. Receivers **weakly activate their host without powering its neighbors**; covered faces still receive wirelessly. Output syntax/strength/automatic output can remotely write to the host with the same capabilities as mailbox output. Configuration survives pistons, Create contraptions and Sable physicalization/dephysicalization; only permanent destruction deletes it. No cable-control mod is required.
+**Hidden terminal**: right-click a non-AFN block face with the configurator to create/edit; sneak-right-click removes it. Authorization restrictions still apply. Middle-click copies configuration, sneak-middle-click exits; new faces inherit the frequency. Holding the configurator reveals configured/preview faces. Receivers **weakly activate their host without powering its neighbors**; covered faces still receive wirelessly. Output syntax/strength/automatic output can remotely write to the host using the same commands as attached-block output. Hidden terminals cannot link to Factory Gauges. Configuration survives pistons, Create contraptions and Sable physicalization/dephysicalization; only permanent destruction deletes it. No cable-control mod is required.
 
 ## 12. Pagers and message formats
 

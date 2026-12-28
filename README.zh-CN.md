@@ -2,9 +2,9 @@
 
 # AFN · 高级频段网络
 
-**AFN 2.1.0 · Minecraft 1.21.1 · NeoForge · Create 6.0.0+**
+**AFN 2.2.0 · Minecraft 1.21.1 · NeoForge · Create 6.0.0+**
 
-[点灯入门](https://zhengkanqin.github.io/AFN-WIKI/#quickstart) · [设备读写](https://zhengkanqin.github.io/AFN-WIKI/#data-io) · [存量与物流](https://zhengkanqin.github.io/AFN-WIKI/#stock-mailbox) · [桥接器](https://zhengkanqin.github.io/AFN-WIKI/#bridge) · [票务](https://zhengkanqin.github.io/AFN-WIKI/#ticketing) · [列车交易](https://zhengkanqin.github.io/AFN-WIKI/#trade) · [服务器接入](https://zhengkanqin.github.io/AFN-WIKI/#server-api) · [服务器命令](https://zhengkanqin.github.io/AFN-WIKI/#afn-commands)
+[点灯入门](https://zhengkanqin.github.io/AFN-WIKI/#quickstart) · [设备读写](https://zhengkanqin.github.io/AFN-WIKI/#data-io) · [存量与物流](https://zhengkanqin.github.io/AFN-WIKI/#stock-mailbox) · [桥接器](https://zhengkanqin.github.io/AFN-WIKI/#bridge) · [信道数据元件](https://zhengkanqin.github.io/AFN-WIKI/#channel-data) · [票务](https://zhengkanqin.github.io/AFN-WIKI/#ticketing) · [列车交易](https://zhengkanqin.github.io/AFN-WIKI/#trade) · [服务器接入](https://zhengkanqin.github.io/AFN-WIKI/#server-api) · [服务器命令](https://zhengkanqin.github.io/AFN-WIKI/#afn-commands)
 
 > 文档测试所用的 AFN 可能是 Demo 版或历史版本。功能和命令以你安装的版本为准。 [正式版本 · CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-advanced-frequency-network)
 
@@ -140,7 +140,7 @@ ${$.temperature} ≥ 30 & ${$.ready} = true
 
 ### 自动读取
 
-“自动读取”把附着设备的数据读入信箱；“自动输出”把收到的当前内容写给附着设备。同一台信箱不能同时开启两者。在 GUI 的下拉列表中勾选读取项与模式，可全选，至少保留一项。
+信箱默认读写附着面，可切换到已连接的工厂仪表。「自动读取」和「自动输出」一次只能选一种。读取时至少勾选一项。
 
 单选保留原始文本；多选输出 JSON，键优先用字段名，如“总应力容量”，用 `${$.总应力容量}` 读取。重名时加来源前缀，空白与标点改为下划线。数字、布尔值及标准 JSON 对象、数组保留类型，其他内容作为字符串。多选结果超过 1024 个字符或 4096 字节时输出 `{"error":"content_limit"}`，不截断 JSON。
 
@@ -153,7 +153,8 @@ ${$.temperature} ≥ 30 & ${$.ready} = true
 | 智能侦测器、存量转信器 | 物品 / 流体数量或列表、容器填充比例 |
 | 辉光管；传送带 / 置物台 | 显示内容；当前物品名称 |
 | 布谷鸟钟；列车站 / 侦测器；升降机触点 | 时间；列车概况 / 名称；当前楼层 |
-| 工厂仪表；座椅 | 连接面板的存量与请求状态；乘客名称 |
+| [工厂仪表](#工厂仪表) | 连接指定表位后读取库存、请求和配置 |
+| 座椅 | 乘客名称 |
 | 仓储发报机、仓储链接站 | 所属物流网络的 AFN 名称 |
 | 火炮底座、固定式火炮底座 | 普通底座实际局部水平角、俯仰角与组装状态；固定式底座 ±45° 整数角度设置 |
 | 创想附加蓄电池 | 精确整数 FE：储能、总容量、剩余容量；百分比或进度条 |
@@ -164,12 +165,43 @@ ${$.temperature} ≥ 30 & ${$.ready} = true
 航空学设备还可提供高度、速度、角度、探测结果、导航和气体等读数。实际目录取决于安装的模组，见 AFN WIKI 与游戏内帮助。
 飞控导航终端的三项数据可同时读取；无有效目标时坐标为空，跟随、持续盘旋等没有明确线段完成率的状态不输出进度。
 
+#### 工厂仪表
+
+一格可放四个仪表。信箱按连接的表位读写，不可贴在仪表上。把信箱和工厂仪表装在同一平面，朝向一致，相距小于 16 格。先给仪表设好物品，再右击要操作的表位，点「添加新连接」，然后右击信箱。打开信箱，点顶部名称，按坐标和表位选择仪表。选「附着面」可切回背后的方块。一个信箱最多连接 64 个表位，一次只操作选中的一个。
+
+普通信箱可读写，调制收信箱和定向收信箱只写。隐藏式信道终端没有此连接。单选返回原值，多选返回 JSON。
+
+- name 为物品名称，item 为物品 ID。count 和 unit 表示目标数与单位，target_items 换算成个。stock 为库存，promised 为在途量，missing 为扣除库存和在途量后的缺口。
+- satisfied 表示库存已满足，promised_satisfied 包含在途量。paused 表示请求已暂停，waiting 表示等待网络，unloaded 为未加载的链接数。
+- address 为地址，output 为预计产出，interval 为承诺有效期。input_slots 和 inputs 分别列出配料来源与用量。crafting 表示自动合成，restocker 表示补货模式。
+
+目标为 32 个时，勾选当前库存、在途数量和待补数量，可能收到 `{"stock":12,"promised":4,"missing":16}`。
+
+选择自动输出。单发数字改目标数量，保留当前单位。发 32个 或 2组 可同时指定单位。count 可填 0 至 100，0 只监测。 unit 用 items 或 stacks。item 接受物品 ID 或名称。address 最多 25 个字符，空字符串清空地址。只改发送的字段。
+
+```json
+{"item":"minecraft:iron_ingot","count":32,"unit":"items","address":"A"}
+```
+
+发「暂停」或「恢复」，也可用 paused=true 或 paused=false。恢复只撤销这个信箱的暂停，其他红石输入仍有效。
+
+inputs 按 input_slots 的顺序填齐已连配料的用量，按 X、Y、Z 和表位排序。每项与 output 均为 1 至 64。自动合成时保留配方，不能改配料、物品或产出。 同一格按左上、右上、左下、右下排列。下例适用于两条配料连接，分别用 2 个和 1 个，预计产出 4 个，承诺 5 分钟后到期。
+
+```json
+{"inputs":[2,1],"output":4,"interval":5}
+```
+
+interval 设为 -1 表示不过期，0 为 30 秒，1 至 30 表示分钟。clear_promises=true 会清除当前物品的在途承诺。普通仪表会影响同一网络中该物品的承诺，补货模式只清本表。可能重复补货，请与更换物品分开发送。
+
+断线后停止读写，重新连接后需再选一次。锁定网络只允许主人操作，信箱还需安装该主人的鉴权频段板。修改补货配置时，配料仪表也要已加载。若配料来自锁定的网络，同样需要该网络主人的授权。
+
 ### 自动输出
 
-显示目标接收文字，机器配置目标接收裸值或 JSON；隐藏终端默认具备同一套输出适配。
+显示目标接收文字，机器配置目标接收裸值或 JSON。隐藏终端可写宿主方块，不能连接工厂仪表。
 
 | 输出对象 | 示例内容 | 作用 |
 | --- | --- | --- |
+| [工厂仪表](#工厂仪表) | `2组` | 将已连接表位的库存目标改为两组 |
 | 辉光管、翻牌显示器 | `仓库在线` | 显示文字；翻牌还支持分段宽度、颜色和轮换 |
 | 转速控制器 | `128` 或 `{"speed":128}` | 调整目标转速 |
 | 火炮底座、固定式火炮底座 | `{"target":[100,64,200],"fire_count":1}` | 按世界整数坐标直线瞄准并发射，或用 `yaw/pitch` 调角；普通底座支持小数和整周方位，偏航需底部动力、俯仰需侧向动力，按对应转速逐步到位；需转动的轴无有效转速时整条配置不执行。失活释放并取消待发。固定式仍为 ±45° 整数；均不补偿弹道 |

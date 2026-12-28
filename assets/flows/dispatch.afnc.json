@@ -1,0 +1,39 @@
+{
+  "format": "afn.flow/2",
+  "name": "Dispatch",
+  "enabled": true,
+  "gate": "always",
+  "control": "",
+  "interval": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "kind": "watch",
+      "x": 0,
+      "y": 24,
+      "fold": false,
+      "values": {
+        "from": "Dispatch",
+        "mode": "change"
+      },
+      "next": [
+        "n2"
+      ]
+    },
+    {
+      "id": "n2",
+      "kind": "data_pop",
+      "x": 214,
+      "y": 0,
+      "fold": false,
+      "values": {
+        "data": "Queue",
+        "to": "Stop"
+      },
+      "next": [
+        null,
+        null
+      ]
+    }
+  ]
+}

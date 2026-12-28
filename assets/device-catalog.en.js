@@ -255,22 +255,37 @@ window.AFN_DEVICE_CATALOG = {
       ]
     },
     {
-      "name": "Factory Gauge (reads its connected Factory Panel)",
+      "name": "Factory Gauge",
       "group": "Create",
-      "description": "Item stock, item name and request status",
-      "example": "12 · Iron Ingot",
+      "description": "A block can hold four gauges. Link a specific quadrant. A mailbox cannot be attached to the gauge itself.",
+      "example": "{\"stock\":12,\"promised\":4,\"missing\":16}",
       "sections": [
         {
-          "heading": "Readout reference",
+          "heading": "Choose a quadrant",
           "paragraphs": [
-            "Item stock: native linked panel’s stock count. Item name: its target item. Request status: its current request/fulfilment state."
+            "Mount both devices on the same plane, facing the same way and less than 16 blocks apart. Set the gauge item. Right-click the desired quadrant, choose Add new connection, then right-click the mailbox. Click the name at the top of the mailbox to select a position and quadrant or switch back to Attached block.",
+            "Each mailbox can link to 64 quadrants and operates on one at a time.",
+            "Enable Auto Read on a standard mailbox. One field returns its value, several return JSON. The mailbox uses the latest gauge reading without rescanning the network."
           ]
         },
         {
-          "heading": "Example",
-          "code": "12 · Iron Ingot"
+          "heading": "How many are missing?",
+          "paragraphs": [
+            "For a target of 32 items, 12 in stock and 4 on the way, select stock, promised and missing. The shortage is 16."
+          ],
+          "code": "{\"stock\":12,\"promised\":4,\"missing\":16}"
+        },
+        {
+          "heading": "Reading fields",
+          "paragraphs": [
+            "name gives the localized item name and item gives its ID. count and unit store the target setting. target_items converts it to items. stock is on hand, promised is in transit and missing is the remaining shortage after both.",
+            "satisfied checks stock alone. promised_satisfied also counts deliveries in transit. paused reports the combined pause state. waiting indicates a network wait and unloaded counts unloaded links.",
+            "address, output and interval give the address, expected yield and promise expiry. input_slots lists sources in the same order as the quantities in inputs. crafting and restocker report crafting and restocking modes.",
+            "Transfers stop when the link breaks. After reconnecting, select the gauge again. For a locked network, the owner must install their authorization board and configure the mailbox."
+          ]
         }
-      ]
+      ],
+      "anchor": "factory-gauge-read"
     },
     {
       "name": "Seat",
@@ -4647,6 +4662,50 @@ window.AFN_DEVICE_CATALOG = {
           "code": ""
         }
       ]
+    },
+    {
+      "name": "Factory Gauge",
+      "group": "Create",
+      "description": "Configure one linked quadrant through the mailbox. A hidden terminal cannot replace this connection.",
+      "example": "{\"item\":\"minecraft:iron_ingot\",\"count\":32,\"unit\":\"items\",\"address\":\"A\"}",
+      "fields": "count, unit, item, address, inputs, output, interval, clear_promises, paused",
+      "sections": [
+        {
+          "heading": "Choose a quadrant",
+          "paragraphs": [
+            "Mount both devices on the same plane, facing the same way and less than 16 blocks apart. Set the gauge item. Right-click the desired quadrant, choose Add new connection, then right-click the mailbox. Click the name at the top of the mailbox to select a position and quadrant or switch back to Attached block.",
+            "Each mailbox can link to 64 quadrants and operates on one at a time.",
+            "Transfers stop when the link breaks. After reconnecting, select the gauge again. For a locked network, the owner must install their authorization board and configure the mailbox."
+          ]
+        },
+        {
+          "heading": "Target and address",
+          "paragraphs": [
+            "Choose Auto Output. A number changes the target and keeps its unit. Send 32 items or 2 stacks to set both. count accepts 0 to 100. Zero only monitors stock.",
+            "Use items or stacks for unit. item accepts an ID or item name. address takes up to 25 characters. An empty string clears the address. Omitted fields stay unchanged.",
+            "Standard, Modulating and Directional Mailboxes can write. Only the standard mailbox can read."
+          ],
+          "code": "{\"item\":\"minecraft:iron_ingot\",\"count\":32,\"unit\":\"items\",\"address\":\"A\"}"
+        },
+        {
+          "heading": "Pause and resume",
+          "paragraphs": [
+            "Send pause or resume, or use paused=true or paused=false. Resume releases only this mailbox's pause. Other redstone inputs still apply."
+          ],
+          "code": "{\"paused\":true}"
+        },
+        {
+          "heading": "Ingredients and promises",
+          "paragraphs": [
+            "Supply one inputs amount per existing ingredient in input_slots order, sorted by X, Y, Z and quadrant. Each amount and output accept 1 to 64. Active crafting recipes protect their item, ingredients and yield.",
+            "Quadrants are ordered top left, top right, bottom left, bottom right. This example uses two existing inputs, consumes 2 and 1, expects 4 items and sets a 5-minute expiry.",
+            "Set interval to -1 for no expiry, 0 for 30 seconds or 1 to 30 for minutes. clear_promises=true clears promises for the current item across the network, or only on this gauge in restocker mode. This can cause duplicate orders. Send it separately from an item change.",
+            "To change restocking settings, the ingredient gauges must be loaded. Their locked networks require the same owner authorization."
+          ],
+          "code": "{\"inputs\":[2,1],\"output\":4,\"interval\":5}"
+        }
+      ],
+      "anchor": "factory-gauge-write"
     }
   ]
 };

@@ -1,6 +1,6 @@
 # AFN 桥接器 Lua 函数手册
 
-**适用版本：AFN 2.1.0。** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [中文总览](./README.zh-CN.md) · [English overview](./README.md)
+**适用版本：AFN 2.2.0。** [AFN WIKI](https://zhengkanqin.github.io/AFN-WIKI/) · [中文总览](./README.zh-CN.md) · [English overview](./README.md)
 
 > 文档测试所用的 AFN 可能是 Demo 版或历史版本。功能和命令以你安装的版本为准。
 

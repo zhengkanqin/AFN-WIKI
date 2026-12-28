@@ -1,4 +1,4 @@
-# AFN 2.1.0 服务器接入手册
+# AFN 2.2.0 服务器接入手册
 
 [English](README.en.md) · [Wiki 概览](https://zhengkanqin.github.io/AFN-WIKI/#server-api) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-advanced-frequency-network) · [API 与 Javadoc](https://github.com/zhengkanqin/AFN-WIKI/tree/main/API)
 
@@ -13,6 +13,13 @@
 | 商店收款并给物品，任务发奖或查询玩家余额 | [随身资金](#money) · [Java 示例](examples/ShopHooks.java) |
 | 制作服务器鉴权接收板，向某个频率或全服发信 | [无线广播](#signals) |
 | 改一个信箱或桥接器信道的值，单独激活或定时关闭 | [定向操作](#channels) |
+| 用 WebSocket 收发桥接器信道值，配置内网放行 | [信道网络元件](https://zhengkanqin.github.io/AFN-WIKI/#channel-network) |
+
+## AFN 配置文件
+
+AFN 现在只使用三份 TOML。`create_afn-common.toml` 保存本机设置，包括 WebSocket 放行地址、无线存活检查缓存和诊断统计。`create_afn-server.toml` 保存服务器规则，包括长信号、存量信箱预算、结构化规则、信息流和蓝图限制。`create_afn-client.toml` 只保存当前客户端的界面偏好和地图来源。
+
+旧版的 `create_afn-network.toml`、`create_afn-diagnostics.toml` 和 `create_afn-blueprint-server.toml` 会在启动前自动合并。已有的新文件值优先，包括主动写成默认值的项目。新文件写入并校验成功后旧文件会删除，迁移失败时保留旧文件。存档 `serverconfig/create_afn-server.toml` 仍优先于全局服务器文件，只有旧的蓝图覆盖文件时才会合并对应的蓝图段。
 | 给方块供电，调整转速或写入告示牌 | [世界方块和自动输出](#world) |
 | 接入商店、任务脚本或控制台 | [接入方式](#integration) · [验收与排错](#checks) |
 
@@ -292,7 +299,7 @@ dependencies {
 }
 ```
 
-接入模块若必须使用本手册的功能，可将 `create_afn` 的运行依赖声明为 `[2.1.0,)`。如需可选接入，将引用 AFN 的类单独放在适配层，确认服务器接口存在后再加载。完整示例见 [ShopHooks.java](examples/ShopHooks.java)。
+接入模块若必须使用本手册的功能，可将 `create_afn` 的运行依赖声明为 `[2.2.0,)`。如需可选接入，将引用 AFN 的类单独放在适配层，确认服务器接口存在后再加载。完整示例见 [ShopHooks.java](examples/ShopHooks.java)。
 
 ```java
 var result = AFNMoney.purchase(server, playerId, "example:rail", "23",
@@ -339,7 +346,7 @@ function payFreightReward(player) {
 | 现象 | 优先检查 |
 | --- | --- |
 | `list` 为空 | 当前世界的 `serverconfig` 路径、`reload` 回报、服务端日志里的配置错误。空白世界默认不发行示例币 |
-| 指令不存在或没有权限 | 服务端是否安装 AFN 2.1.0，命令源是否达到 4 级。Java 接入是否发生在服务器主线程 |
+| 指令不存在或没有权限 | 服务端是否安装 AFN 2.2.0，命令源是否达到 4 级。Java 接入是否发生在服务器主线程 |
 | 同名票不计价 | 核对发行人 UUID、完整频率和已登记票面。查看当前币种是否仍启用 |
 | 余额足够却无法成交 | 先用 `preview_take` 或 `preview_buy` 看结果，区分最小单位、实票组合、背包空间和商品容量 |
 | 信号发出但设备不响应 | 核对维度、实际加载状态、两槽顺序、鉴权 UUID、收信开关、输出强度表达式，以及同来源名是否被其他任务替换 |
